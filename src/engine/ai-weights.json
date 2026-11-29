@@ -1,0 +1,16 @@
+{
+  "damageWeight": 3.551,
+  "killBonus": 38.805,
+  "counterPenalty": 1.885,
+  "selfDeathPenalty": 25.554,
+  "objectiveBonus": 61.304,
+  "portalCaptureBonus": 107.764,
+  "villageCaptureBonus": 39.956,
+  "terrainDefenseBonus": 0.806,
+  "advanceWeight": 4.645,
+  "threatPenalty": 1.016,
+  "focusFireBonus": 15.146,
+  "healWeight": 23.304,
+  "curseWeight": 30.019,
+  "rangedKiteBonus": 12.401
+}

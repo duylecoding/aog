@@ -1,0 +1,79 @@
+.shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  gap: 1.25rem;
+  background: var(--bg-obsidian);
+  overflow: auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.9rem;
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-display);
+  color: var(--text-gold);
+  font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+}
+
+.backBtn {
+  padding: 0.55rem 1.05rem;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+.panel {
+  max-width: 780px;
+  width: 100%;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.label {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text-gold);
+}
+
+.select {
+  padding: 0.6rem 0.8rem;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+}
+
+.launchBtn {
+  align-self: flex-start;
+  padding: 0.85rem 1.5rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  color: #16130b;
+  background: linear-gradient(180deg, #f7dd86 0%, #c89b32 100%);
+  border: 1px solid var(--border-gold-bright);
+  border-radius: var(--radius-md);
+}

@@ -1,0 +1,206 @@
+.shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-obsidian);
+  overflow: auto;
+}
+
+.backdropImg,
+.vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.backdropImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.36;
+}
+
+.vignette {
+  background: radial-gradient(circle at 25% 15%, rgba(212, 175, 76, 0.12), rgba(10, 12, 17, 0.82) 60%, rgba(8, 9, 13, 0.96) 100%);
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1rem, 2.5vw, 1.85rem);
+  gap: 1.1rem;
+  max-width: 1360px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border-gold);
+}
+
+.titleGroup { display: flex; flex-direction: column; gap: 0.15rem; }
+
+.heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.5vw, 1.95rem);
+  color: var(--text-gold);
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+.subheading { margin: 0; font-size: 0.86rem; color: var(--text-secondary); }
+
+.backBtn {
+  padding: 0.55rem 1.05rem;
+  background: rgba(24, 27, 35, 0.92);
+  color: var(--text-primary);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.backBtn:hover { background: var(--bg-card-hover); color: var(--text-gold); }
+
+.ongoingBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1.15rem;
+  background: rgba(24, 27, 36, 0.94);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+}
+
+.resumeBtn {
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-gold-bright);
+  background: linear-gradient(180deg, #f5d678, #c5962e);
+  color: #16130b;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1.1rem;
+  align-content: start;
+}
+
+.card {
+  background: rgba(18, 21, 28, 0.94);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  box-shadow: var(--shadow-panel);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-gold-bright);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.72), 0 0 20px rgba(212, 175, 76, 0.16);
+}
+
+.godCard0:hover { border-color: var(--god-saradomin); }
+.godCard1:hover { border-color: var(--god-zamorak); }
+.godCard2:hover { border-color: var(--god-guthix); }
+.godCard4:hover { border-color: var(--god-bandos); }
+
+.regionPreview {
+  position: relative;
+  height: 152px;
+  width: 100%;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-gold);
+  background: #12141b;
+}
+
+.regionImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.95) contrast(1.05);
+  transition: transform 0.25s ease;
+}
+
+.card:hover .regionImg { transform: scale(1.04); }
+
+.regionMask {
+  position: absolute;
+  right: 0.65rem;
+  bottom: 0.45rem;
+  width: 58px;
+  height: 50px;
+  object-fit: contain;
+  opacity: 0.65;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
+  pointer-events: none;
+}
+
+.regionOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 12, 17, 0.1) 0%, rgba(10, 12, 17, 0.84) 100%);
+  pointer-events: none;
+}
+
+.regionLabel {
+  position: absolute;
+  left: 0.85rem;
+  bottom: 0.55rem;
+  right: 4.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text-primary);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+}
+
+.newBadge {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(26, 17, 7, 0.9);
+  border: 1px solid var(--border-gold-bright);
+  color: var(--text-gold);
+  font-weight: 700;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.cardBody { padding: 1rem 1.15rem 1.15rem; display: flex; flex-direction: column; gap: 0.75rem; flex: 1; }
+.cardTop { display: flex; align-items: center; gap: 0.8rem; }
+.orbWrap { width: 46px; height: 46px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.godOrbImg, .bandosCrest { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.75)); }
+.cardHeading { min-width: 0; }
+.cardTitle { margin: 0; font-family: var(--font-display); font-size: 1.16rem; color: var(--text-gold); }
+.badgeRow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-top: 0.15rem; font-size: 0.78rem; color: var(--text-secondary); }
+.godPowerTag { padding: 0.08rem 0.42rem; border-radius: var(--radius-sm); background: rgba(212, 175, 76, 0.12); border: 1px solid var(--border-subtle); color: var(--text-primary); font-size: 0.72rem; }
+.desc { margin: 0; color: var(--text-secondary); font-size: 0.88rem; line-height: 1.45; flex: 1; }
+.progressWrap { display: flex; flex-direction: column; gap: 0.3rem; }
+.progressLabel { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-secondary); }
+.progressBar { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.progressFill { height: 100%; background: linear-gradient(90deg, #c89b32, #f7dd86); }
+.playLabel { align-self: flex-start; padding: 0.48rem 0.95rem; border-radius: var(--radius-sm); background: linear-gradient(180deg, #f2d374, #c5962e); color: #16130b; font-family: var(--font-display); font-weight: 700; font-size: 0.84rem; }

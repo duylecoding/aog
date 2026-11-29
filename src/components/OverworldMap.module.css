@@ -1,0 +1,246 @@
+.shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-obsidian);
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.35rem;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-gold);
+}
+
+.titleBlock h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2.2vw, 1.65rem);
+  color: var(--text-gold);
+}
+
+.titleBlock span { font-size: 0.82rem; color: var(--text-secondary); }
+.headerActions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+.viewToggle { display: inline-flex; gap: 0.25rem; }
+
+.toggleBtn,
+.backBtn {
+  padding: 0.48rem 0.85rem;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.toggleBtnActive {
+  border-color: var(--border-gold);
+  color: var(--text-gold);
+  background: rgba(212, 175, 76, 0.14);
+}
+
+.body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(290px, 360px) 1fr;
+  min-height: 0;
+}
+
+@media (max-width: 860px) {
+  .body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+}
+
+.sidebar {
+  background: var(--bg-panel-solid);
+  border-right: 1px solid var(--border-gold);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow: auto;
+}
+
+.minimap {
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: 196px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-gold);
+  background: #14171c;
+  image-rendering: pixelated;
+  align-self: center;
+}
+
+.sidebarTitleRow { display: flex; flex-direction: column; gap: 0.3rem; }
+.missionTitle { margin: 0; font-family: var(--font-display); font-size: 1.28rem; color: var(--text-gold); }
+.swordRow { display: inline-flex; align-items: center; gap: 0.22rem; }
+.swordIcon { width: 16px; height: 16px; }
+.swordActive { fill: var(--text-gold); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7)); }
+.swordDim { fill: rgba(255, 255, 255, 0.14); }
+.metaChips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.chip {
+  padding: 0.22rem 0.52rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.missionDesc { margin: 0; color: var(--text-primary); font-size: 0.9rem; line-height: 1.48; }
+
+.rewardsBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.55rem 0.7rem;
+  background: rgba(212, 175, 76, 0.08);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.rewardsLabel {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-gold);
+  font-weight: 700;
+}
+
+.rewardList { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+.rewardUnit { display: flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; color: var(--text-primary); font-weight: 600; }
+.rewardPortrait { width: 34px; height: 34px; border-radius: var(--radius-sm); border: 1px solid var(--border-gold); background: #14161c; }
+
+.startBtn {
+  margin-top: auto;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #16130b;
+  background: linear-gradient(180deg, #f7dd86 0%, #c89b32 100%);
+  border: 1px solid var(--border-gold-bright);
+  border-radius: var(--radius-md);
+}
+
+.startBtn:disabled { opacity: 0.45; cursor: not-allowed; }
+.mapStage { padding: 1rem; overflow: auto; background: #14110c; display: flex; }
+
+.parchmentBoard {
+  position: relative;
+  flex: 1;
+  min-height: 480px;
+  border-radius: var(--radius-lg);
+  border: 3px solid var(--border-gold);
+  background: radial-gradient(circle at 50% 45%, rgba(236, 212, 162, 0.94), rgba(186, 150, 96, 0.92) 72%, rgba(128, 95, 52, 0.96) 100%);
+  box-shadow: inset 0 0 64px rgba(45, 29, 12, 0.65), var(--shadow-panel);
+  overflow: hidden;
+}
+
+.regionWatermark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.compassWatermark {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  width: 118px;
+  height: 118px;
+  opacity: 0.34;
+  pointer-events: none;
+}
+
+.pathLayer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.edgeActive { stroke: rgba(184, 121, 24, 0.85); stroke-width: 0.7; filter: drop-shadow(0 0 2px rgba(247, 221, 134, 0.9)); }
+.edgeLocked { stroke: rgba(68, 49, 27, 0.38); stroke-width: 0.45; stroke-dasharray: 1.5 1.2; }
+
+.pinBtn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  z-index: 2;
+}
+
+.pinMarker {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+  border: 2px solid #2b1d0d;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.pinCleared .pinMarker { background: #1d3c28; border-color: var(--border-gold-bright); color: var(--text-gold); }
+.pinAvailable .pinMarker { background: #4a2a0b; border-color: var(--border-gold-bright); animation: pulsePin 1.8s infinite; }
+.pinLocked .pinMarker { background: #3b352d; border-color: #6b6154; color: #b5aa98; opacity: 0.8; }
+.pinSelected .pinMarker { transform: scale(1.22); box-shadow: 0 0 0 3px #fff2bf, 0 4px 14px rgba(0, 0, 0, 0.7); }
+.pinDot { width: 10px; height: 10px; border-radius: 50%; background: var(--border-gold-bright); }
+
+.pinLabel {
+  padding: 0.12rem 0.42rem;
+  border-radius: 4px;
+  background: rgba(24, 18, 12, 0.86);
+  color: var(--text-primary);
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pinSelected .pinLabel { background: #171209; color: var(--text-gold); border: 1px solid var(--border-gold); }
+
+@keyframes pulsePin {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 214, 120, 0.7), 0 3px 8px rgba(0, 0, 0, 0.45); }
+  50% { box-shadow: 0 0 0 6px rgba(245, 214, 120, 0), 0 3px 10px rgba(0, 0, 0, 0.45); }
+}
+
+.missionGrid { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.8rem; align-content: start; }
+
+.missionCard {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.85rem;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.selectedCard { border-color: var(--border-gold-bright); background: var(--bg-card); }
+.lockedCard { opacity: 0.55; }
+.cardHead { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--text-primary); font-size: 0.92rem; }
+.cardSub { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-secondary); }
+.medalGold { color: var(--text-gold); }
+.medalSilver { color: #d0d7e2; }
+.medalBronze { color: #d18a57; }

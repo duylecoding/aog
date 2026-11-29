@@ -1,0 +1,43 @@
+:root {
+  /* Core Surfaces */
+  --bg-obsidian: #0e1015;
+  --bg-panel: rgba(20, 22, 28, 0.92);
+  --bg-panel-solid: #171920;
+  --bg-card: #1e212b;
+  --bg-card-hover: #272b38;
+  --bg-parchment: #241e18;
+
+  /* Borders & Gold Accents */
+  --border-subtle: rgba(212, 175, 76, 0.24);
+  --border-gold: #d4af4c;
+  --border-gold-bright: #f5d678;
+
+  /* Text Hierarchy */
+  --text-primary: #f4ecda;
+  --text-secondary: #b9b19f;
+  --text-muted: #7f796c;
+  --text-gold: #f0cc68;
+
+  /* Semantic Gameplay Colors */
+  --accent-emerald: #3cd478;
+  --accent-crimson: #e04f4f;
+  --accent-sky: #57c2ff;
+  --accent-amber: #eba838;
+
+  /* God Faction Identity */
+  --god-saradomin: #4f94e8;
+  --god-zamorak: #d94848;
+  --god-guthix: #4fb96b;
+  --god-bandos: #d98e2b;
+  --god-seren: #63d1d9;
+  --god-menaphos: #d8b44c;
+  --god-neutral: #8d8b7e;
+
+  /* Typography & Radii */
+  --font-display: 'Cinzel', 'Georgia', 'Times New Roman', serif;
+  --font-body: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.55);
+}

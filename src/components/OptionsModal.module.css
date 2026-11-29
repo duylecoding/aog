@@ -1,0 +1,226 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(6, 7, 10, 0.78);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.modal {
+  width: min(580px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--bg-panel-solid);
+  border: 2px solid var(--border-gold);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  letter-spacing: 0.05em;
+  color: var(--text-gold);
+}
+
+.closeBtn {
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.7rem;
+  font-weight: 700;
+}
+
+.closeBtn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-gold);
+}
+
+.section {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-gold);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.label {
+  font-size: 0.92rem;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.hint {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.sliderWrap {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 190px;
+}
+
+.slider {
+  flex: 1;
+  accent-color: var(--border-gold);
+  cursor: pointer;
+}
+
+.pct {
+  width: 3ch;
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--text-gold);
+  font-weight: 600;
+}
+
+.textInput {
+  min-width: 200px;
+  padding: 0.45rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel-solid);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.textInput:focus {
+  outline: none;
+  border-color: var(--border-gold);
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg-panel-solid);
+}
+
+.segBtn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 0.4rem 0.75rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.segBtn + .segBtn {
+  border-left: 1px solid var(--border-subtle);
+}
+
+.segActive {
+  background: rgba(212, 175, 76, 0.24);
+  color: var(--text-gold);
+}
+
+.toggleBtn {
+  min-width: 72px;
+  padding: 0.38rem 0.8rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel-solid);
+  color: var(--text-secondary);
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.toggleOn {
+  border-color: var(--accent-emerald);
+  background: rgba(60, 212, 120, 0.16);
+  color: var(--accent-emerald);
+}
+
+.dangerZone {
+  border-color: rgba(224, 79, 79, 0.38);
+}
+
+.dangerActions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.dangerBtn {
+  padding: 0.48rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-crimson);
+  background: rgba(224, 79, 79, 0.14);
+  color: #ff9c9c;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.dangerBtn:hover {
+  background: rgba(224, 79, 79, 0.26);
+}
+
+.confirmGroup {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.cancelBtn {
+  padding: 0.48rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel-solid);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.doneBtn {
+  padding: 0.6rem 1.4rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-gold-bright);
+  background: linear-gradient(180deg, #f7dd86 0%, #c89b32 100%);
+  color: #16130b;
+  font-family: var(--font-display);
+  font-weight: 700;
+}

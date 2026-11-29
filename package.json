@@ -1,0 +1,32 @@
+{
+  "name": "armies-of-gielinor",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Modern TypeScript + Canvas2D rewrite of Armies of Gielinor featuring all 3 original campaigns (60 levels) + Wrath of Bandos (17 new strategic RuneScape levels).",
+  "scripts": {
+    "extract": "node tools/extract-assets.js",
+    "train": "node --import ./tools/sim/ts-loader.mjs tools/sim/train-ai.ts",
+    "eval-levels": "node --import ./tools/sim/ts-loader.mjs tools/sim/evaluate-levels.ts",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "jsdom": "^26.1.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.4"
+  }
+}

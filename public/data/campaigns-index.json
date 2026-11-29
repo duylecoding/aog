@@ -1,0 +1,60 @@
+[
+  {
+    "id": "zamorak",
+    "order": 0,
+    "official": true,
+    "name": "Zamorak Returns",
+    "godId": 1,
+    "leader": "Zamorak",
+    "desc": "Zamorak returns from exile! Wielding the Staff of Armadyl, he begins his quest for power...",
+    "missionCount": 17,
+    "startingUnits": [
+      20,
+      21,
+      0
+    ]
+  },
+  {
+    "id": "saradomin",
+    "order": 1,
+    "official": true,
+    "name": "Saradomin Strikes",
+    "godId": 0,
+    "leader": "Saradomin",
+    "desc": "Striding forth, Saradomin wages war on the evil Zamorak...",
+    "missionCount": 21,
+    "startingUnits": [
+      8,
+      0
+    ]
+  },
+  {
+    "id": "guthix",
+    "order": 2,
+    "official": true,
+    "name": "Guthix Awakens",
+    "godId": 2,
+    "leader": "Guthix",
+    "desc": "The end of the 3rd age",
+    "missionCount": 22,
+    "startingUnits": [
+      0
+    ]
+  },
+  {
+    "id": "bandos",
+    "order": 3,
+    "official": false,
+    "name": "Wrath of Bandos",
+    "godId": 4,
+    "leader": "General Graardor",
+    "desc": "The Big High War God calls his legions! Unite the tribes, conquer RuneScape's fiercest monsters, and claim the Seat of War.",
+    "missionCount": 17,
+    "startingUnits": [
+      52,
+      57,
+      53,
+      0
+    ]
+  }
+]
