@@ -73,9 +73,13 @@ export function App() {
     try { setActiveCampaign(await loadCampaign(id)); setScreen('overworld'); } catch (err) { setError(String(err)); }
   };
 
-  const startMission = (camp: CampaignData, mission: MissionDef) => {
+  const startMission = (camp: CampaignData, mission: MissionDef, skirmishDifficulty?: 'casual' | 'tactical' | 'master') => {
     const prog = getCampaignProgress(progress, camp.id);
-    const nextBattle: BattleState = { ...createBattleState(camp, mission, prog.unlockedUnitIds), fogEnabled: profile.options.fogOfWar };
+    const nextBattle: BattleState = {
+      ...createBattleState(camp, mission, prog.unlockedUnitIds),
+      fogEnabled: profile.options.fogOfWar,
+      skirmishDifficulty,
+    };
     setActiveCampaign(camp); setActiveMission(mission); setBattle(nextBattle);
     saveQuickBattle(nextBattle); setQuickBattle(nextBattle); setScreen('battle');
   };
@@ -131,8 +135,8 @@ export function App() {
     view = (
       <BattleScreen
         state={battle} onUpdateState={handleUpdateBattle} onVictoryContinue={handleVictoryContinue}
-        onRestart={() => { if (activeCampaign && activeMission) startMission(activeCampaign, activeMission); }}
-        onExit={() => setScreen(activeCampaign && activeCampaign.id !== TUTORIAL_CAMPAIGN.id ? 'overworld' : 'menu')}
+        onRestart={() => { if (activeCampaign && activeMission) startMission(activeCampaign, activeMission, battle.skirmishDifficulty); }}
+        onExit={() => setScreen(battle.skirmishDifficulty ? 'skirmish' : activeCampaign && activeCampaign.id !== TUTORIAL_CAMPAIGN.id ? 'overworld' : 'menu')}
         coatOfArms={profile.coatOfArms} commanderName={profile.commanderName} options={profile.options}
         tutorialMode={activeCampaign?.id === TUTORIAL_CAMPAIGN.id} onOpenOptions={() => setOptionsOpen(true)}
       />
@@ -142,7 +146,7 @@ export function App() {
   } else if (screen === 'campaigns') {
     view = <CampaignSelect campaigns={campaigns} progress={progress} quickBattle={quickBattle} onSelectCampaign={(id) => void handleSelectCampaign(id)} onResumeBattle={() => void handleResumeBattle()} onBack={() => setScreen('menu')} />;
   } else if (screen === 'skirmish') {
-    view = <SkirmishSetup campaigns={campaigns} customArmy={profile.customArmy} onLoadCampaign={loadCampaign} onStartSkirmish={(camp, mission) => startMission(camp, mission)} onBack={() => setScreen('menu')} />;
+    view = <SkirmishSetup campaigns={campaigns} customArmy={profile.customArmy} onLoadCampaign={loadCampaign} onStartSkirmish={(camp, mission, diff) => startMission(camp, mission, diff)} onBack={() => setScreen('menu')} />;
   } else if (screen === 'heraldry') {
     view = <CoatOfArmsEditor config={profile.coatOfArms} onChange={(coatOfArms) => setProfile((p) => { const n = unlockAchievement({ ...p, coatOfArms }, 'heraldry_artist'); saveProfile(n); return n; })} onBack={() => setScreen('menu')} />;
   } else if (screen === 'army') {

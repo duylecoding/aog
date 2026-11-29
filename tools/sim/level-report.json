@@ -4,21 +4,21 @@
     "missionId": 7,
     "name": "Tribal Reckoning",
     "difficulty": 1,
-    "grade": "A",
+    "grade": "S",
     "flags": [],
     "master": {
       "campaignId": "bandos",
       "missionId": 7,
       "missionName": "Tribal Reckoning",
       "outcome": "victory",
-      "turns": 4,
+      "turns": 5,
       "goldTurnTarget": 12,
-      "damageDealt": 56,
-      "damageTaken": 60,
+      "damageDealt": 47,
+      "damageTaken": 78,
       "unitsLost": 4,
       "enemiesDefeated": 3,
-      "playerHpRemaining": 68,
-      "enemyHpRemaining": 45
+      "playerHpRemaining": 85,
+      "enemyHpRemaining": 57
     },
     "tactical": {
       "campaignId": "bandos",
@@ -27,26 +27,26 @@
       "outcome": "victory",
       "turns": 4,
       "goldTurnTarget": 12,
-      "damageDealt": 56,
-      "damageTaken": 57,
-      "unitsLost": 4,
+      "damageDealt": 57,
+      "damageTaken": 61,
+      "unitsLost": 3,
       "enemiesDefeated": 3,
-      "playerHpRemaining": 75,
-      "enemyHpRemaining": 45
+      "playerHpRemaining": 81,
+      "enemyHpRemaining": 42
     },
     "naive": {
       "campaignId": "bandos",
       "missionId": 7,
       "missionName": "Tribal Reckoning",
-      "outcome": "victory",
-      "turns": 4,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 12,
-      "damageDealt": 46,
-      "damageTaken": 56,
-      "unitsLost": 4,
+      "damageDealt": 34,
+      "damageTaken": 73,
+      "unitsLost": 5,
       "enemiesDefeated": 1,
-      "playerHpRemaining": 14,
-      "enemyHpRemaining": 50
+      "playerHpRemaining": 0,
+      "enemyHpRemaining": 412
     }
   },
   {
@@ -54,7 +54,7 @@
     "missionId": 3,
     "name": "Goblin's Crossing",
     "difficulty": 1,
-    "grade": "A",
+    "grade": "S",
     "flags": [],
     "master": {
       "campaignId": "bandos",
@@ -63,28 +63,14 @@
       "outcome": "victory",
       "turns": 5,
       "goldTurnTarget": 14,
-      "damageDealt": 44,
-      "damageTaken": 79,
+      "damageDealt": 37,
+      "damageTaken": 74,
       "unitsLost": 4,
       "enemiesDefeated": 2,
-      "playerHpRemaining": 95,
-      "enemyHpRemaining": 80
+      "playerHpRemaining": 111,
+      "enemyHpRemaining": 81
     },
     "tactical": {
-      "campaignId": "bandos",
-      "missionId": 3,
-      "missionName": "Goblin's Crossing",
-      "outcome": "victory",
-      "turns": 4,
-      "goldTurnTarget": 14,
-      "damageDealt": 41,
-      "damageTaken": 51,
-      "unitsLost": 3,
-      "enemiesDefeated": 2,
-      "playerHpRemaining": 91,
-      "enemyHpRemaining": 70
-    },
-    "naive": {
       "campaignId": "bandos",
       "missionId": 3,
       "missionName": "Goblin's Crossing",
@@ -92,11 +78,25 @@
       "turns": 5,
       "goldTurnTarget": 14,
       "damageDealt": 39,
-      "damageTaken": 65,
-      "unitsLost": 3,
+      "damageTaken": 79,
+      "unitsLost": 4,
       "enemiesDefeated": 2,
-      "playerHpRemaining": 26,
-      "enemyHpRemaining": 75
+      "playerHpRemaining": 105,
+      "enemyHpRemaining": 81
+    },
+    "naive": {
+      "campaignId": "bandos",
+      "missionId": 3,
+      "missionName": "Goblin's Crossing",
+      "outcome": "stalemate",
+      "turns": 39,
+      "goldTurnTarget": 14,
+      "damageDealt": 21,
+      "damageTaken": 91,
+      "unitsLost": 5,
+      "enemiesDefeated": 1,
+      "playerHpRemaining": 0,
+      "enemyHpRemaining": 774
     }
   },
   {
@@ -111,14 +111,14 @@
       "missionId": 2,
       "missionName": "Barrows Outskirts",
       "outcome": "victory",
-      "turns": 17,
+      "turns": 13,
       "goldTurnTarget": 15,
-      "damageDealt": 227,
-      "damageTaken": 88,
+      "damageDealt": 186,
+      "damageTaken": 89,
       "unitsLost": 4,
-      "enemiesDefeated": 14,
-      "playerHpRemaining": 254,
-      "enemyHpRemaining": 0
+      "enemiesDefeated": 12,
+      "playerHpRemaining": 243,
+      "enemyHpRemaining": 21
     },
     "tactical": {
       "campaignId": "bandos",
@@ -127,11 +127,11 @@
       "outcome": "victory",
       "turns": 12,
       "goldTurnTarget": 15,
-      "damageDealt": 145,
-      "damageTaken": 80,
-      "unitsLost": 5,
-      "enemiesDefeated": 10,
-      "playerHpRemaining": 210,
+      "damageDealt": 193,
+      "damageTaken": 81,
+      "unitsLost": 4,
+      "enemiesDefeated": 12,
+      "playerHpRemaining": 259,
       "enemyHpRemaining": 0
     },
     "naive": {
@@ -141,12 +141,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 15,
-      "damageDealt": 73,
-      "damageTaken": 71,
+      "damageDealt": 114,
+      "damageTaken": 78,
       "unitsLost": 4,
-      "enemiesDefeated": 5,
+      "enemiesDefeated": 9,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 484
+      "enemyHpRemaining": 425
     }
   },
   {
@@ -161,28 +161,28 @@
       "missionId": 9,
       "missionName": "Misty Hollows",
       "outcome": "victory",
-      "turns": 6,
+      "turns": 8,
       "goldTurnTarget": 18,
-      "damageDealt": 50,
-      "damageTaken": 45,
-      "unitsLost": 2,
-      "enemiesDefeated": 3,
-      "playerHpRemaining": 139,
-      "enemyHpRemaining": 125
+      "damageDealt": 85,
+      "damageTaken": 89,
+      "unitsLost": 5,
+      "enemiesDefeated": 5,
+      "playerHpRemaining": 138,
+      "enemyHpRemaining": 143
     },
     "tactical": {
       "campaignId": "bandos",
       "missionId": 9,
       "missionName": "Misty Hollows",
       "outcome": "victory",
-      "turns": 6,
+      "turns": 7,
       "goldTurnTarget": 18,
-      "damageDealt": 57,
-      "damageTaken": 56,
-      "unitsLost": 3,
-      "enemiesDefeated": 3,
+      "damageDealt": 76,
+      "damageTaken": 74,
+      "unitsLost": 4,
+      "enemiesDefeated": 4,
       "playerHpRemaining": 142,
-      "enemyHpRemaining": 125
+      "enemyHpRemaining": 116
     },
     "naive": {
       "campaignId": "bandos",
@@ -191,12 +191,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 18,
-      "damageDealt": 43,
-      "damageTaken": 129,
+      "damageDealt": 71,
+      "damageTaken": 120,
       "unitsLost": 6,
       "enemiesDefeated": 3,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 721
+      "enemyHpRemaining": 1097
     }
   },
   {
@@ -211,28 +211,28 @@
       "missionId": 5,
       "missionName": "Isafdar Ambush",
       "outcome": "victory",
-      "turns": 23,
+      "turns": 24,
       "goldTurnTarget": 18,
-      "damageDealt": 331,
-      "damageTaken": 302,
-      "unitsLost": 19,
-      "enemiesDefeated": 19,
-      "playerHpRemaining": 100,
-      "enemyHpRemaining": 50
+      "damageDealt": 460,
+      "damageTaken": 457,
+      "unitsLost": 20,
+      "enemiesDefeated": 20,
+      "playerHpRemaining": 200,
+      "enemyHpRemaining": 150
     },
     "tactical": {
       "campaignId": "bandos",
       "missionId": 5,
       "missionName": "Isafdar Ambush",
       "outcome": "victory",
-      "turns": 9,
+      "turns": 6,
       "goldTurnTarget": 18,
-      "damageDealt": 136,
-      "damageTaken": 117,
-      "unitsLost": 6,
-      "enemiesDefeated": 8,
-      "playerHpRemaining": 132,
-      "enemyHpRemaining": 42
+      "damageDealt": 60,
+      "damageTaken": 61,
+      "unitsLost": 2,
+      "enemiesDefeated": 3,
+      "playerHpRemaining": 149,
+      "enemyHpRemaining": 150
     },
     "naive": {
       "campaignId": "bandos",
@@ -241,12 +241,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 18,
-      "damageDealt": 74,
-      "damageTaken": 189,
+      "damageDealt": 37,
+      "damageTaken": 166,
       "unitsLost": 7,
-      "enemiesDefeated": 7,
+      "enemiesDefeated": 1,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 414
+      "enemyHpRemaining": 996
     }
   },
   {
@@ -261,28 +261,28 @@
       "missionId": 1,
       "missionName": "Dwarven Tollgate",
       "outcome": "victory",
-      "turns": 13,
+      "turns": 10,
       "goldTurnTarget": 15,
-      "damageDealt": 175,
-      "damageTaken": 206,
-      "unitsLost": 10,
-      "enemiesDefeated": 6,
-      "playerHpRemaining": 102,
-      "enemyHpRemaining": 80
+      "damageDealt": 106,
+      "damageTaken": 178,
+      "unitsLost": 6,
+      "enemiesDefeated": 4,
+      "playerHpRemaining": 140,
+      "enemyHpRemaining": 69
     },
     "tactical": {
       "campaignId": "bandos",
       "missionId": 1,
       "missionName": "Dwarven Tollgate",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "victory",
+      "turns": 16,
       "goldTurnTarget": 15,
-      "damageDealt": 398,
-      "damageTaken": 680,
-      "unitsLost": 37,
-      "enemiesDefeated": 17,
-      "playerHpRemaining": 60,
-      "enemyHpRemaining": 64
+      "damageDealt": 178,
+      "damageTaken": 305,
+      "unitsLost": 11,
+      "enemiesDefeated": 7,
+      "playerHpRemaining": 169,
+      "enemyHpRemaining": 79
     },
     "naive": {
       "campaignId": "bandos",
@@ -291,12 +291,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 15,
-      "damageDealt": 7,
-      "damageTaken": 95,
+      "damageDealt": 8,
+      "damageTaken": 84,
       "unitsLost": 4,
       "enemiesDefeated": 0,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 414
+      "enemyHpRemaining": 416
     }
   },
   {
@@ -315,12 +315,12 @@
       "outcome": "defeat",
       "turns": 8,
       "goldTurnTarget": 20,
-      "damageDealt": 71,
-      "damageTaken": 147,
+      "damageDealt": 59,
+      "damageTaken": 157,
       "unitsLost": 6,
-      "enemiesDefeated": 1,
+      "enemiesDefeated": 0,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 43
+      "enemyHpRemaining": 54
     },
     "tactical": {
       "campaignId": "bandos",
@@ -329,12 +329,12 @@
       "outcome": "victory",
       "turns": 8,
       "goldTurnTarget": 20,
-      "damageDealt": 55,
-      "damageTaken": 84,
-      "unitsLost": 3,
-      "enemiesDefeated": 2,
-      "playerHpRemaining": 36,
-      "enemyHpRemaining": 60
+      "damageDealt": 52,
+      "damageTaken": 106,
+      "unitsLost": 4,
+      "enemiesDefeated": 0,
+      "playerHpRemaining": 24,
+      "enemyHpRemaining": 59
     },
     "naive": {
       "campaignId": "bandos",
@@ -343,12 +343,12 @@
       "outcome": "victory",
       "turns": 8,
       "goldTurnTarget": 20,
-      "damageDealt": 62,
-      "damageTaken": 100,
-      "unitsLost": 4,
-      "enemiesDefeated": 2,
-      "playerHpRemaining": 27,
-      "enemyHpRemaining": 60
+      "damageDealt": 55,
+      "damageTaken": 116,
+      "unitsLost": 5,
+      "enemiesDefeated": 0,
+      "playerHpRemaining": 18,
+      "enemyHpRemaining": 59
     }
   },
   {
@@ -365,26 +365,26 @@
       "outcome": "victory",
       "turns": 16,
       "goldTurnTarget": 20,
-      "damageDealt": 296,
-      "damageTaken": 294,
+      "damageDealt": 232,
+      "damageTaken": 379,
       "unitsLost": 12,
-      "enemiesDefeated": 12,
-      "playerHpRemaining": 148,
-      "enemyHpRemaining": 0
+      "enemiesDefeated": 10,
+      "playerHpRemaining": 139,
+      "enemyHpRemaining": 11
     },
     "tactical": {
       "campaignId": "bandos",
       "missionId": 10,
       "missionName": "Kalphite Nest",
       "outcome": "victory",
-      "turns": 16,
+      "turns": 14,
       "goldTurnTarget": 20,
-      "damageDealt": 293,
-      "damageTaken": 355,
-      "unitsLost": 15,
-      "enemiesDefeated": 10,
-      "playerHpRemaining": 100,
-      "enemyHpRemaining": 0
+      "damageDealt": 224,
+      "damageTaken": 320,
+      "unitsLost": 10,
+      "enemiesDefeated": 9,
+      "playerHpRemaining": 161,
+      "enemyHpRemaining": 9
     },
     "naive": {
       "campaignId": "bandos",
@@ -393,12 +393,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 20,
-      "damageDealt": 77,
+      "damageDealt": 43,
       "damageTaken": 109,
       "unitsLost": 5,
-      "enemiesDefeated": 4,
+      "enemiesDefeated": 2,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 690
+      "enemyHpRemaining": 598
     }
   },
   {
@@ -413,28 +413,28 @@
       "missionId": 11,
       "missionName": "TzHaar Caldera",
       "outcome": "victory",
-      "turns": 9,
+      "turns": 12,
       "goldTurnTarget": 20,
-      "damageDealt": 224,
-      "damageTaken": 195,
-      "unitsLost": 6,
-      "enemiesDefeated": 5,
-      "playerHpRemaining": 107,
-      "enemyHpRemaining": 75
+      "damageDealt": 262,
+      "damageTaken": 295,
+      "unitsLost": 12,
+      "enemiesDefeated": 6,
+      "playerHpRemaining": 96,
+      "enemyHpRemaining": 189
     },
     "tactical": {
       "campaignId": "bandos",
       "missionId": 11,
       "missionName": "TzHaar Caldera",
       "outcome": "victory",
-      "turns": 7,
+      "turns": 6,
       "goldTurnTarget": 20,
-      "damageDealt": 217,
-      "damageTaken": 176,
+      "damageDealt": 187,
+      "damageTaken": 171,
       "unitsLost": 4,
-      "enemiesDefeated": 5,
-      "playerHpRemaining": 110,
-      "enemyHpRemaining": 55
+      "enemiesDefeated": 3,
+      "playerHpRemaining": 117,
+      "enemyHpRemaining": 151
     },
     "naive": {
       "campaignId": "bandos",
@@ -443,12 +443,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 20,
-      "damageDealt": 155,
-      "damageTaken": 238,
+      "damageDealt": 151,
+      "damageTaken": 252,
       "unitsLost": 7,
-      "enemiesDefeated": 3,
+      "enemiesDefeated": 4,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 536
+      "enemyHpRemaining": 1029
     }
   },
   {
@@ -465,26 +465,26 @@
       "outcome": "victory",
       "turns": 18,
       "goldTurnTarget": 22,
-      "damageDealt": 428,
-      "damageTaken": 255,
-      "unitsLost": 10,
-      "enemiesDefeated": 22,
-      "playerHpRemaining": 292,
-      "enemyHpRemaining": 18
+      "damageDealt": 380,
+      "damageTaken": 204,
+      "unitsLost": 7,
+      "enemiesDefeated": 23,
+      "playerHpRemaining": 354,
+      "enemyHpRemaining": 0
     },
     "tactical": {
       "campaignId": "bandos",
       "missionId": 15,
       "missionName": "Kharidian Oasis",
       "outcome": "victory",
-      "turns": 24,
+      "turns": 28,
       "goldTurnTarget": 22,
-      "damageDealt": 566,
-      "damageTaken": 359,
-      "unitsLost": 14,
-      "enemiesDefeated": 29,
-      "playerHpRemaining": 323,
-      "enemyHpRemaining": 10
+      "damageDealt": 526,
+      "damageTaken": 448,
+      "unitsLost": 17,
+      "enemiesDefeated": 34,
+      "playerHpRemaining": 269,
+      "enemyHpRemaining": 3
     },
     "naive": {
       "campaignId": "bandos",
@@ -493,12 +493,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 22,
-      "damageDealt": 188,
-      "damageTaken": 174,
+      "damageDealt": 201,
+      "damageTaken": 170,
       "unitsLost": 5,
       "enemiesDefeated": 14,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 620
+      "enemyHpRemaining": 627
     }
   },
   {
@@ -506,35 +506,37 @@
     "missionId": 12,
     "name": "Crypt of the Six",
     "difficulty": 4,
-    "grade": "S",
-    "flags": [],
+    "grade": "FLAG",
+    "flags": [
+      "UNBEATABLE_BY_MASTER"
+    ],
     "master": {
-      "campaignId": "bandos",
-      "missionId": 12,
-      "missionName": "Crypt of the Six",
-      "outcome": "victory",
-      "turns": 18,
-      "goldTurnTarget": 22,
-      "damageDealt": 477,
-      "damageTaken": 380,
-      "unitsLost": 16,
-      "enemiesDefeated": 17,
-      "playerHpRemaining": 130,
-      "enemyHpRemaining": 61
-    },
-    "tactical": {
       "campaignId": "bandos",
       "missionId": 12,
       "missionName": "Crypt of the Six",
       "outcome": "defeat",
       "turns": 28,
       "goldTurnTarget": 22,
-      "damageDealt": 407,
-      "damageTaken": 581,
+      "damageDealt": 348,
+      "damageTaken": 740,
       "unitsLost": 35,
-      "enemiesDefeated": 19,
+      "enemiesDefeated": 10,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 238
+      "enemyHpRemaining": 473
+    },
+    "tactical": {
+      "campaignId": "bandos",
+      "missionId": 12,
+      "missionName": "Crypt of the Six",
+      "outcome": "defeat",
+      "turns": 25,
+      "goldTurnTarget": 22,
+      "damageDealt": 242,
+      "damageTaken": 769,
+      "unitsLost": 32,
+      "enemiesDefeated": 6,
+      "playerHpRemaining": 0,
+      "enemyHpRemaining": 487
     },
     "naive": {
       "campaignId": "bandos",
@@ -543,12 +545,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 22,
-      "damageDealt": 174,
-      "damageTaken": 229,
+      "damageDealt": 172,
+      "damageTaken": 223,
       "unitsLost": 7,
       "enemiesDefeated": 4,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 622
+      "enemyHpRemaining": 812
     }
   },
   {
@@ -563,14 +565,14 @@
       "missionId": 16,
       "missionName": "Ape Atoll Siege",
       "outcome": "victory",
-      "turns": 9,
+      "turns": 8,
       "goldTurnTarget": 20,
-      "damageDealt": 121,
-      "damageTaken": 181,
-      "unitsLost": 4,
-      "enemiesDefeated": 8,
-      "playerHpRemaining": 120,
-      "enemyHpRemaining": 109
+      "damageDealt": 95,
+      "damageTaken": 157,
+      "unitsLost": 3,
+      "enemiesDefeated": 6,
+      "playerHpRemaining": 151,
+      "enemyHpRemaining": 114
     },
     "tactical": {
       "campaignId": "bandos",
@@ -579,26 +581,26 @@
       "outcome": "victory",
       "turns": 9,
       "goldTurnTarget": 20,
-      "damageDealt": 121,
-      "damageTaken": 181,
-      "unitsLost": 4,
-      "enemiesDefeated": 8,
-      "playerHpRemaining": 120,
-      "enemyHpRemaining": 109
+      "damageDealt": 102,
+      "damageTaken": 170,
+      "unitsLost": 3,
+      "enemiesDefeated": 7,
+      "playerHpRemaining": 154,
+      "enemyHpRemaining": 94
     },
     "naive": {
       "campaignId": "bandos",
       "missionId": 16,
       "missionName": "Ape Atoll Siege",
       "outcome": "victory",
-      "turns": 10,
+      "turns": 13,
       "goldTurnTarget": 20,
       "damageDealt": 80,
-      "damageTaken": 113,
-      "unitsLost": 3,
-      "enemiesDefeated": 9,
-      "playerHpRemaining": 70,
-      "enemyHpRemaining": 188
+      "damageTaken": 174,
+      "unitsLost": 4,
+      "enemiesDefeated": 11,
+      "playerHpRemaining": 6,
+      "enemyHpRemaining": 161
     }
   },
   {
@@ -606,49 +608,51 @@
     "missionId": 14,
     "name": "Dragonfire Peak",
     "difficulty": 4,
-    "grade": "S",
-    "flags": [],
+    "grade": "FLAG",
+    "flags": [
+      "UNBEATABLE_BY_MASTER"
+    ],
     "master": {
       "campaignId": "bandos",
       "missionId": 14,
       "missionName": "Dragonfire Peak",
-      "outcome": "victory",
-      "turns": 6,
+      "outcome": "defeat",
+      "turns": 14,
       "goldTurnTarget": 22,
-      "damageDealt": 106,
-      "damageTaken": 171,
-      "unitsLost": 6,
-      "enemiesDefeated": 2,
-      "playerHpRemaining": 120,
-      "enemyHpRemaining": 90
+      "damageDealt": 167,
+      "damageTaken": 504,
+      "unitsLost": 21,
+      "enemiesDefeated": 3,
+      "playerHpRemaining": 0,
+      "enemyHpRemaining": 186
     },
     "tactical": {
       "campaignId": "bandos",
       "missionId": 14,
       "missionName": "Dragonfire Peak",
       "outcome": "victory",
-      "turns": 6,
+      "turns": 8,
       "goldTurnTarget": 22,
-      "damageDealt": 106,
-      "damageTaken": 171,
-      "unitsLost": 6,
-      "enemiesDefeated": 2,
-      "playerHpRemaining": 120,
-      "enemyHpRemaining": 90
+      "damageDealt": 149,
+      "damageTaken": 255,
+      "unitsLost": 9,
+      "enemiesDefeated": 3,
+      "playerHpRemaining": 143,
+      "enemyHpRemaining": 80
     },
     "naive": {
       "campaignId": "bandos",
       "missionId": 14,
       "missionName": "Dragonfire Peak",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "defeat",
+      "turns": 7,
       "goldTurnTarget": 22,
-      "damageDealt": 95,
-      "damageTaken": 263,
+      "damageDealt": 42,
+      "damageTaken": 240,
       "unitsLost": 7,
-      "enemiesDefeated": 2,
+      "enemiesDefeated": 0,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 531
+      "enemyHpRemaining": 175
     }
   },
   {
@@ -656,35 +660,37 @@
     "missionId": 4,
     "name": "Crossing the Forinthry",
     "difficulty": 4,
-    "grade": "S",
-    "flags": [],
+    "grade": "FLAG",
+    "flags": [
+      "UNBEATABLE_BY_MASTER"
+    ],
     "master": {
       "campaignId": "bandos",
       "missionId": 4,
       "missionName": "Crossing the Forinthry",
-      "outcome": "victory",
-      "turns": 13,
+      "outcome": "defeat",
+      "turns": 28,
       "goldTurnTarget": 26,
-      "damageDealt": 343,
-      "damageTaken": 337,
-      "unitsLost": 10,
-      "enemiesDefeated": 12,
-      "playerHpRemaining": 180,
-      "enemyHpRemaining": 100
+      "damageDealt": 446,
+      "damageTaken": 923,
+      "unitsLost": 34,
+      "enemiesDefeated": 16,
+      "playerHpRemaining": 0,
+      "enemyHpRemaining": 407
     },
     "tactical": {
       "campaignId": "bandos",
       "missionId": 4,
       "missionName": "Crossing the Forinthry",
       "outcome": "victory",
-      "turns": 18,
+      "turns": 19,
       "goldTurnTarget": 26,
-      "damageDealt": 486,
-      "damageTaken": 276,
-      "unitsLost": 7,
-      "enemiesDefeated": 20,
-      "playerHpRemaining": 331,
-      "enemyHpRemaining": 25
+      "damageDealt": 491,
+      "damageTaken": 348,
+      "unitsLost": 9,
+      "enemiesDefeated": 22,
+      "playerHpRemaining": 305,
+      "enemyHpRemaining": 56
     },
     "naive": {
       "campaignId": "bandos",
@@ -694,11 +700,11 @@
       "turns": 39,
       "goldTurnTarget": 26,
       "damageDealt": 73,
-      "damageTaken": 238,
+      "damageTaken": 225,
       "unitsLost": 6,
-      "enemiesDefeated": 4,
+      "enemiesDefeated": 3,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 523
+      "enemyHpRemaining": 601
     }
   },
   {
@@ -708,49 +714,49 @@
     "difficulty": 5,
     "grade": "FLAG",
     "flags": [
-      "STALEMATE_MASTER"
+      "UNBEATABLE_BY_MASTER"
     ],
     "master": {
+      "campaignId": "bandos",
+      "missionId": 0,
+      "missionName": "Kree'arra's Eyrie",
+      "outcome": "defeat",
+      "turns": 5,
+      "goldTurnTarget": 14,
+      "damageDealt": 82,
+      "damageTaken": 167,
+      "unitsLost": 6,
+      "enemiesDefeated": 2,
+      "playerHpRemaining": 0,
+      "enemyHpRemaining": 86
+    },
+    "tactical": {
       "campaignId": "bandos",
       "missionId": 0,
       "missionName": "Kree'arra's Eyrie",
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 14,
-      "damageDealt": 192,
-      "damageTaken": 105,
-      "unitsLost": 4,
+      "damageDealt": 188,
+      "damageTaken": 152,
+      "unitsLost": 5,
       "enemiesDefeated": 5,
-      "playerHpRemaining": 59,
+      "playerHpRemaining": 23,
       "enemyHpRemaining": 54
-    },
-    "tactical": {
-      "campaignId": "bandos",
-      "missionId": 0,
-      "missionName": "Kree'arra's Eyrie",
-      "outcome": "defeat",
-      "turns": 6,
-      "goldTurnTarget": 14,
-      "damageDealt": 137,
-      "damageTaken": 167,
-      "unitsLost": 6,
-      "enemiesDefeated": 4,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 65
     },
     "naive": {
       "campaignId": "bandos",
       "missionId": 0,
       "missionName": "Kree'arra's Eyrie",
       "outcome": "defeat",
-      "turns": 7,
+      "turns": 4,
       "goldTurnTarget": 14,
-      "damageDealt": 203,
-      "damageTaken": 165,
+      "damageDealt": 77,
+      "damageTaken": 169,
       "unitsLost": 6,
-      "enemiesDefeated": 5,
+      "enemiesDefeated": 3,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 33
+      "enemyHpRemaining": 94
     }
   },
   {
@@ -758,7 +764,7 @@
     "missionId": 13,
     "name": "Saradomin's Bastion",
     "difficulty": 5,
-    "grade": "S",
+    "grade": "A",
     "flags": [],
     "master": {
       "campaignId": "bandos",
@@ -767,40 +773,40 @@
       "outcome": "victory",
       "turns": 9,
       "goldTurnTarget": 28,
-      "damageDealt": 212,
-      "damageTaken": 262,
-      "unitsLost": 7,
+      "damageDealt": 206,
+      "damageTaken": 244,
+      "unitsLost": 5,
       "enemiesDefeated": 5,
-      "playerHpRemaining": 310,
-      "enemyHpRemaining": 130
+      "playerHpRemaining": 302,
+      "enemyHpRemaining": 182
     },
     "tactical": {
       "campaignId": "bandos",
       "missionId": 13,
       "missionName": "Saradomin's Bastion",
       "outcome": "victory",
-      "turns": 8,
+      "turns": 9,
       "goldTurnTarget": 28,
-      "damageDealt": 237,
-      "damageTaken": 205,
-      "unitsLost": 6,
+      "damageDealt": 247,
+      "damageTaken": 265,
+      "unitsLost": 7,
       "enemiesDefeated": 6,
-      "playerHpRemaining": 325,
-      "enemyHpRemaining": 110
+      "playerHpRemaining": 287,
+      "enemyHpRemaining": 114
     },
     "naive": {
       "campaignId": "bandos",
       "missionId": 13,
       "missionName": "Saradomin's Bastion",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "victory",
+      "turns": 10,
       "goldTurnTarget": 28,
-      "damageDealt": 174,
-      "damageTaken": 366,
-      "unitsLost": 9,
-      "enemiesDefeated": 5,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 603
+      "damageDealt": 243,
+      "damageTaken": 172,
+      "unitsLost": 4,
+      "enemiesDefeated": 7,
+      "playerHpRemaining": 146,
+      "enemyHpRemaining": 220
     }
   },
   {
@@ -808,35 +814,35 @@
     "missionId": 8,
     "name": "God Wars: Seat of War",
     "difficulty": 5,
-    "grade": "A",
+    "grade": "S",
     "flags": [],
     "master": {
       "campaignId": "bandos",
       "missionId": 8,
       "missionName": "God Wars: Seat of War",
       "outcome": "victory",
-      "turns": 29,
+      "turns": 24,
       "goldTurnTarget": 30,
-      "damageDealt": 682,
-      "damageTaken": 644,
-      "unitsLost": 19,
-      "enemiesDefeated": 21,
-      "playerHpRemaining": 440,
-      "enemyHpRemaining": 70
+      "damageDealt": 530,
+      "damageTaken": 364,
+      "unitsLost": 6,
+      "enemiesDefeated": 23,
+      "playerHpRemaining": 678,
+      "enemyHpRemaining": 206
     },
     "tactical": {
       "campaignId": "bandos",
       "missionId": 8,
       "missionName": "God Wars: Seat of War",
       "outcome": "victory",
-      "turns": 17,
+      "turns": 19,
       "goldTurnTarget": 30,
-      "damageDealt": 564,
-      "damageTaken": 264,
-      "unitsLost": 7,
-      "enemiesDefeated": 14,
-      "playerHpRemaining": 499,
-      "enemyHpRemaining": 40
+      "damageDealt": 683,
+      "damageTaken": 530,
+      "unitsLost": 12,
+      "enemiesDefeated": 17,
+      "playerHpRemaining": 641,
+      "enemyHpRemaining": 25
     },
     "naive": {
       "campaignId": "bandos",
@@ -845,12 +851,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 30,
-      "damageDealt": 463,
-      "damageTaken": 450,
+      "damageDealt": 332,
+      "damageTaken": 455,
       "unitsLost": 8,
-      "enemiesDefeated": 14,
+      "enemiesDefeated": 11,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 810
+      "enemyHpRemaining": 1058
     }
   }
 ]

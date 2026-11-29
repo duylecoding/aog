@@ -11,7 +11,7 @@ interface SkirmishSetupProps {
   campaigns: CampaignIndexEntry[];
   customArmy: CustomArmyConfig;
   onLoadCampaign: (id: string) => Promise<CampaignData>;
-  onStartSkirmish: (campaign: CampaignData, mission: MissionDef) => void;
+  onStartSkirmish: (campaign: CampaignData, mission: MissionDef, difficulty: 'casual' | 'tactical' | 'master') => void;
   onBack: () => void;
 }
 
@@ -68,11 +68,12 @@ export function SkirmishSetup({
   const [selectedCampId, setSelectedCampId] = useState(campaigns[0]?.id ?? 'bandos');
   const [loadedCamp, setLoadedCamp] = useState<CampaignData | null>(null);
   const [selectedMissionId, setSelectedMissionId] = useState<number>(0);
+  const [difficulty, setDifficulty] = useState<'casual' | 'tactical' | 'master'>('tactical');
   const [useCustomArmy, setUseCustomArmy] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!selectedCampId || (loadedCamp && loadedCamp.id === selectedCampId)) return;
+    if (!selectedCampId) return;
     let cancelled = false;
     setLoading(true);
     void onLoadCampaign(selectedCampId)
@@ -85,15 +86,10 @@ export function SkirmishSetup({
         if (!cancelled) setLoading(false);
       });
     return () => { cancelled = true; };
-  }, [selectedCampId, loadedCamp, onLoadCampaign]);
+  }, [selectedCampId, onLoadCampaign]);
 
-  const handleCampaignChange = async (id: string) => {
+  const handleCampaignChange = (id: string) => {
     setSelectedCampId(id);
-    setLoading(true);
-    const data = await onLoadCampaign(id);
-    setLoadedCamp(data);
-    setSelectedMissionId(data.missions[0]?.id ?? 0);
-    setLoading(false);
   };
 
   const handleLaunch = async () => {
@@ -104,9 +100,9 @@ export function SkirmishSetup({
     if (!mission) return;
     if (useCustomArmy) {
       const customized = applyCustomArmy(camp, mission, customArmy);
-      onStartSkirmish(customized.campaign, customized.mission);
+      onStartSkirmish(customized.campaign, customized.mission, difficulty);
     } else {
-      onStartSkirmish(camp, mission);
+      onStartSkirmish(camp, mission, difficulty);
     }
   };
 
@@ -160,6 +156,20 @@ export function SkirmishSetup({
             </select>
           </div>
         )}
+
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="skirmish-diff">Opponent AI Strength</label>
+          <select
+            id="skirmish-diff"
+            className={styles.select}
+            value={difficulty}
+            onChange={(e) => setDifficulty(e.target.value as 'casual' | 'tactical' | 'master')}
+          >
+            <option value="casual">Casual</option>
+            <option value="tactical">Tactical</option>
+            <option value="master">Master (Trained)</option>
+          </select>
+        </div>
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="skirmish-custom-army">

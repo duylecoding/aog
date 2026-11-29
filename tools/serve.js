@@ -19,6 +19,8 @@ const MIME = {
   '.gif': 'image/gif',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
+  '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg',
 };
 
 function openUrl(url) {

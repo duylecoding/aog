@@ -1,7 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { CampaignSelect } from '../components/CampaignSelect';
-import type { CampaignIndexEntry } from '../types/game';
+import { PortalSummonModal } from '../components/PortalSummonModal';
+import { TERRAIN } from '../data/terrain';
+import { createBattleState } from '../engine/battle';
+import type { CampaignData, CampaignIndexEntry } from '../types/game';
 
 const SAMPLE_CAMPAIGNS: CampaignIndexEntry[] = [
   { id: 'zamorak', order: 0, official: true, name: 'Zamorak Returns', godId: 1, leader: 'Zamorak', desc: 'Chaos rises.', missionCount: 17, startingUnits: [19, 20] },
@@ -32,5 +37,41 @@ describe('CampaignSelect UI', () => {
 
     fireEvent.click(screen.getByText('Wrath of Bandos'));
     expect(onSelect).toHaveBeenCalledWith('bandos');
+  });
+
+  it('groups PortalSummonModal units by Faction with type filter pills and summons on click', () => {
+    const camp = JSON.parse(fs.readFileSync(path.resolve('public/data/campaign-saradomin.json'), 'utf8')) as CampaignData;
+    const base = createBattleState(camp, camp.missions[0], [0, 8, 16, 11, 10]);
+    const terrain = new Array<number>(base.w * base.h).fill(TERRAIN.OPEN);
+    const owners = new Array<number>(base.w * base.h).fill(-1);
+    terrain[2 * base.w + 2] = TERRAIN.PORTAL;
+    owners[2 * base.w + 2] = 0;
+    const state = { ...base, terrain, owners, units: [], gold: [220, 100], playerRoster: [0, 8, 16, 11, 10] };
+
+    const onSummon = vi.fn();
+    render(<PortalSummonModal state={state} portal={{ x: 2, y: 2 }} onSummon={onSummon} onClose={vi.fn()} />);
+
+    // Separated by Faction headers (Saradomin + Neutral)
+    expect(screen.getByRole('heading', { name: /Saradomin/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Neutral/i })).toBeInTheDocument();
+    expect(screen.getByText('Captures')).toBeInTheDocument();
+
+    // Filtering by Faction (Neutral) hides Saradomin Paladin and keeps Barbarian
+    fireEvent.click(screen.getByRole('button', { name: /Neutral/i }));
+    expect(screen.queryByText('Paladin')).not.toBeInTheDocument();
+    expect(screen.getByText('Barbarian')).toBeInTheDocument();
+
+    // Switching back to All Factions + filtering by Ranged type keeps Saradomin Ranger (locked at Rank 1!)
+    fireEvent.click(screen.getByRole('button', { name: /All Factions/i }));
+    fireEvent.click(screen.getByRole('button', { name: /🏹 Ranged/i }));
+    expect(screen.queryByText('Paladin')).not.toBeInTheDocument();
+    expect(screen.getByText('Saradomin Ranger')).toBeInTheDocument();
+    expect(screen.getByText('🔒 Rank 2')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Saradomin Ranger/i })).toBeDisabled();
+
+    // Switching back to All Types lets you summon Lv 1 Paladin (which Ranks Up Saradomin -> Lv 2)
+    fireEvent.click(screen.getByRole('button', { name: /All Types/i }));
+    fireEvent.click(screen.getByText('Paladin'));
+    expect(onSummon).toHaveBeenCalledWith(8);
   });
 });

@@ -87,7 +87,16 @@ export function getMoveCost(unit: UnitDef, terrainType: number): number {
 export function getTerrainIncome(terrainType: number): number {
   if (terrainType === TERRAIN.VILLAGE) return 25;
   if (terrainType === TERRAIN.PORTAL) return 50;
+  if (terrainType === TERRAIN.TOWER) return 75;
+  if (terrainType === TERRAIN.TEMPLE) return 75;
+  return 0;
+}
+
+/** Authentic AoG structure capture defense HP (Barbarian Str 5 -> Village 2t, Portal/Tower 3t, Temple 4t). */
+export function getStructureMaxHp(terrainType: number): number {
+  if (terrainType === TERRAIN.VILLAGE) return 10;
+  if (terrainType === TERRAIN.PORTAL) return 15;
   if (terrainType === TERRAIN.TOWER) return 15;
-  if (terrainType === TERRAIN.TEMPLE) return 25;
+  if (terrainType === TERRAIN.TEMPLE) return 20;
   return 0;
 }

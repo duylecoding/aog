@@ -6,6 +6,7 @@ export interface GameOptions {
   aiDifficulty: 'casual' | 'tactical' | 'master';
   fogOfWar: boolean;
   showGridCoords: boolean;
+  showBattlePopup: boolean;
   animationSpeed: 'normal' | 'fast';
 }
 
@@ -62,11 +63,12 @@ export const ACHIEVEMENTS: AchievementDef[] = [
 ];
 
 export const DEFAULT_OPTIONS: GameOptions = {
-  sfxVolume: 0.7,
-  musicVolume: 0.45,
+  sfxVolume: 0.55,
+  musicVolume: 0,
   aiDifficulty: 'tactical',
   fogOfWar: false,
   showGridCoords: false,
+  showBattlePopup: false,
   animationSpeed: 'normal',
 };
 

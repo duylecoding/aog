@@ -1,10 +1,10 @@
-import { getMoveCost, TERRAIN } from '../data/terrain';
-import { getUnitDef, ROLES } from '../data/units';
+import { CAPTURABLE_TERRAINS, getMoveCost, getStructureMaxHp, TERRAIN, TERRAIN_NAMES } from '../data/terrain';
+import { canUnitCapture, getUnitDef, ROLES } from '../data/units';
 import type { BattleState, FloatingText, UnitInstance } from '../types/game';
-import { getSupportTargets, getUnitAt, manhattan } from './grid';
+import { areAllies, getSupportTargets, getUnitAt, manhattan } from './grid';
 
 export type SpecialActionId =
-  | 'raise_skeleton' | 'temp_portal' | 'deploy_cannon' | 'pack_cannon'
+  | 'capture_structure' | 'raise_skeleton' | 'temp_portal' | 'deploy_cannon' | 'pack_cannon'
   | 'breach_wall' | 'support_heal' | 'support_curse';
 
 export interface SpecialActionTarget { x: number; y: number; }
@@ -63,10 +63,76 @@ export function getBreachWallTargets(state: BattleState, unit: UnitInstance): Sp
   return targets;
 }
 
+export function canCaptureHere(state: BattleState, unit: UnitInstance): boolean {
+  if (unit.acted || unit.hp <= 0 || !canUnitCapture(unit.defId)) return false;
+  const idx = unit.y * state.w + unit.x;
+  const t = state.terrain[idx];
+  if (!CAPTURABLE_TERRAINS.has(t)) return false;
+  const own = state.owners[idx];
+  return own < 0 || !areAllies(state, own, unit.owner);
+}
+
+export function applyCaptureStructure(state: BattleState, unitUid: number): BattleState {
+  if (state.status !== 'playing') return state;
+  const unit = state.units.find((u) => u.uid === unitUid && u.hp > 0);
+  if (!unit || unit.owner !== state.activePlayer || !canCaptureHere(state, unit)) return state;
+
+  const idx = unit.y * state.w + unit.x;
+  const terrainType = state.terrain[idx];
+  const maxHp = getStructureMaxHp(terrainType);
+  const curHp = state.captureHp?.[idx] ?? maxHp;
+  const remaining = Math.max(0, curHp - Math.max(1, unit.hp));
+  const captureHp = { ...(state.captureHp ?? {}) };
+  const owners = [...state.owners];
+  const units = state.units.map((u) => (u.uid === unitUid ? { ...u, moved: true, acted: true } : u));
+  const unitName = unit.name || getUnitDef(unit.defId).name;
+  const structName = TERRAIN_NAMES[terrainType] ?? 'Structure';
+
+  if (remaining <= 0) {
+    owners[idx] = unit.owner;
+    delete captureHp[idx];
+    return addBattleEvent(
+      {
+        ...state, owners, captureHp, units, selectedUid: null, selectedPortal: null, undoSnapshot: null,
+        godPower: Math.min(100, state.godPower + (unit.owner === 0 ? 12 : 0)),
+        lastAction: { type: 'ability', fromX: unit.x, fromY: unit.y, toX: unit.x, toY: unit.y, ts: Date.now() },
+      },
+      `${unitName} captured ${structName}!`,
+      { x: unit.x, y: unit.y, text: 'CAPTURED!', kind: 'capture' },
+    );
+  }
+
+  captureHp[idx] = remaining;
+  return addBattleEvent(
+    {
+      ...state, captureHp, units, selectedUid: null, selectedPortal: null, undoSnapshot: null,
+      lastAction: { type: 'ability', fromX: unit.x, fromY: unit.y, toX: unit.x, toY: unit.y, ts: Date.now() },
+    },
+    `${unitName} is capturing ${structName} (${remaining}/${maxHp} HP left).`,
+    { x: unit.x, y: unit.y, text: `CAPTURE ${remaining}/${maxHp}`, kind: 'capture' },
+  );
+}
+
 export function getAvailableSpecialActions(state: BattleState, unit: UnitInstance): SpecialActionInfo[] {
   if (state.status !== 'playing' || unit.hp <= 0 || unit.acted) return [];
   const actions: SpecialActionInfo[] = [];
   const cd = unit.abilityCooldown ?? 0;
+
+  if (canCaptureHere(state, unit)) {
+    const idx = unit.y * state.w + unit.x;
+    const maxHp = getStructureMaxHp(state.terrain[idx]);
+    const rem = state.captureHp?.[idx] ?? maxHp;
+    const turns = Math.ceil(rem / Math.max(1, unit.hp));
+    actions.push({
+      id: 'capture_structure',
+      name: `Capture (-${unit.hp} HP · ${rem}/${maxHp})`,
+      desc: `Deals ${unit.hp} capture progress to this ${TERRAIN_NAMES[state.terrain[idx]] ?? 'structure'} (${turns} turn${turns === 1 ? '' : 's'} left).`,
+      requiresTarget: false,
+      targets: [{ x: unit.x, y: unit.y }],
+      goldCost: 0,
+      cooldown: 0,
+    });
+  }
 
   if ((unit.defId === 21 || unit.defId === 88) && cd === 0 && (state.gold[unit.owner] ?? 0) >= 50) {
     const skelDef = getUnitDef(20);
@@ -74,7 +140,7 @@ export function getAvailableSpecialActions(state: BattleState, unit: UnitInstanc
     if (targets.length > 0) {
       actions.push({
         id: 'raise_skeleton', name: 'Raise Skeleton', requiresTarget: true, targets, goldCost: 50, cooldown: 2,
-        desc: 'Summons a friendly Skeleton on an adjacent tile (50g, 2-turn CD).',
+        desc: 'Summons a friendly Skeleton on an adjacent tile (50★ Mana, 2-turn CD).',
       });
     }
   }
@@ -155,6 +221,9 @@ export function executeSpecialAction(state: BattleState, unitUid: number, target
 
   const unitName = unit.name || getUnitDef(unit.defId).name;
   const hasCoord = targetX !== undefined && targetY !== undefined;
+  if (!hasCoord && canCaptureHere(state, unit)) {
+    return applyCaptureStructure(state, unitUid);
+  }
   const finish = (next: BattleState, toX: number, toY: number, msg: string, txt: string, kind: FloatingText['kind']) =>
     addBattleEvent(
       {
@@ -205,7 +274,7 @@ export function executeSpecialAction(state: BattleState, unitUid: number, target
       gold[unit.owner] -= 50;
       const skeleton: UnitInstance = {
         uid: state.nextUid, defId: 20, owner: unit.owner, x: spot.x, y: spot.y,
-        hp: skelDef.maxStr, maxHp: skelDef.maxStr, moved: true, acted: true, trinket: -1, flags: 0, blessed: false, cursed: false,
+        hp: skelDef.maxStr, maxHp: skelDef.maxStr, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false,
       };
       const units = [...state.units.map((u) => (u.uid === unitUid ? { ...u, moved: true, acted: true, abilityCooldown: 2 } : u)), skeleton];
       return finish({ ...state, gold, nextUid: state.nextUid + 1, units }, spot.x, spot.y, `${unitName} raised a Skeleton!`, 'RAISE!', 'buff');

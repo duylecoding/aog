@@ -116,6 +116,7 @@ export interface UnitInstance {
   blessed: boolean;
   cursed: boolean;
   abilityCooldown?: number;
+  facing?: 'left' | 'right';
 }
 
 export interface CombatPreview {
@@ -128,6 +129,8 @@ export interface CombatPreview {
   canCounter: boolean;
   terrainDefensePct: number;
   attackerHeal?: number;
+  matchupPct?: number;
+  matchupTier?: 'strong' | 'neutral' | 'weak';
 }
 
 export interface LastBattleAction {
@@ -136,6 +139,34 @@ export interface LastBattleAction {
   fromY: number;
   toX: number;
   toY: number;
+  ts: number;
+}
+
+export interface WalkAnimation {
+  uid: number;
+  path: { x: number; y: number }[];
+  startedAt: number;
+}
+
+export interface BattleClashEvent {
+  id: number;
+  theme: number;
+  attackerDefId: number;
+  attackerName: string;
+  attackerOwner: number;
+  attackerHpBefore: number;
+  attackerHpAfter: number;
+  attackerMaxHp: number;
+  defenderDefId: number;
+  defenderName: string;
+  defenderOwner: number;
+  defenderHpBefore: number;
+  defenderHpAfter: number;
+  defenderMaxHp: number;
+  damageToDefender: number;
+  damageToAttacker: number;
+  canCounter: boolean;
+  isRanged: boolean;
   ts: number;
 }
 
@@ -165,7 +196,9 @@ export interface BattleState {
   theme: number;
   terrain: number[];
   owners: number[]; // -1 = neutral, 0 = player, 1+ = enemy factions
+  captureHp?: Record<number, number>; // tile index -> remaining structure HP while being captured
   mods: TileMod[];
+  bones: { x: number; y: number }[];
   units: UnitInstance[];
   nextUid: number;
   turn: number;
@@ -174,8 +207,10 @@ export interface BattleState {
   teams: number[];
   fixedArmy: boolean;
   fogEnabled?: boolean;
-  gold: number[];
-  godPower: number; // 0..100
+  skirmishDifficulty?: 'casual' | 'tactical' | 'master';
+  gold: number[]; // Mana (MP) per faction
+  godPower: number; // God Favour 0..100
+  factionRanks?: Record<number, Record<number, number>>; // playerIdx -> godId -> unlocked rank (1..5)
   playerRoster: number[];
   enemyRosters: Record<number, number[]>;
   factionNames: Record<number, string>;
@@ -183,6 +218,8 @@ export interface BattleState {
   selectedPortal: { x: number; y: number } | null;
   undoSnapshot: BattleState | null;
   lastAction?: LastBattleAction | null;
+  activeWalk?: WalkAnimation | null;
+  lastClash?: BattleClashEvent | null;
   status: 'playing' | 'victory' | 'defeat';
   objectiveText: string;
   damageTaken: number;

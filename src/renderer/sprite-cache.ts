@@ -58,3 +58,12 @@ export function getUnitPortraitImage(defId: number): HTMLImageElement | null {
   if (frame === null) return null;
   return getSpriteImage(SPRITE_CATALOG.unitIcons.frameUrl(frame));
 }
+
+export function getUnitFigureUrl(defId: number): string {
+  const safeId = defId >= 0 && defId < 90 ? defId : 8;
+  return `./assets/units/u_${safeId}.png?v=posed`;
+}
+
+export function getUnitFigureImage(defId: number): HTMLImageElement | null {
+  return getSpriteImage(getUnitFigureUrl(defId));
+}

@@ -22,17 +22,34 @@ function getAudioContextCtor(): AudioCtxCtor | null {
   return w.AudioContext ?? w.webkitAudioContext ?? null;
 }
 
-const PENTATONIC_SCALE = [293.66, 349.23, 392.0, 440.0, 523.25, 587.33, 440.0, 392.0];
-const BASS_DRONE = [146.83, 146.83, 174.61, 130.81];
+const SFX_VARIANTS: Record<SfxName, string[]> = {
+  click: ['click'],
+  select: ['select'],
+  move: ['move', 'move2'],
+  attack: ['attack', 'attack2', 'attack3'],
+  ranged: ['ranged', 'ranged2'],
+  magic: ['magic', 'magic2'],
+  heal: ['heal'],
+  curse: ['curse'],
+  summon: ['summon'],
+  capture: ['capture'],
+  power: ['power'],
+  victory: ['victory'],
+  defeat: ['defeat'],
+  turn: ['turn'],
+};
+
+const ALL_CLIP_KEYS = [...new Set(Object.values(SFX_VARIANTS).flat())];
 
 class FantasySoundEngine {
   private ctx: AudioContext | null = null;
   private sfxGain: GainNode | null = null;
   private musicGain: GainNode | null = null;
-  private sfxVol = 0.7;
-  private musicVol = 0.45;
-  private musicTimer: ReturnType<typeof setInterval> | null = null;
-  private step = 0;
+  private buffers = new Map<string, AudioBuffer>();
+  private loading = new Set<string>();
+  private preloaded = false;
+  private sfxVol = 0.55;
+  private musicVol = 0;
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -55,7 +72,31 @@ class FantasySoundEngine {
     if (this.ctx.state === 'suspended') {
       void this.ctx.resume().catch(() => {});
     }
+    if (!this.preloaded && typeof fetch === 'function') {
+      this.preloaded = true;
+      for (const key of ALL_CLIP_KEYS) void this.loadClip(key);
+    }
     return this.ctx;
+  }
+
+  private async loadClip(key: string): Promise<AudioBuffer | null> {
+    const existing = this.buffers.get(key);
+    if (existing) return existing;
+    if (this.loading.has(key) || !this.ctx || typeof fetch !== 'function') return null;
+    this.loading.add(key);
+    try {
+      const res = await fetch(`./assets/sfx/${key}.wav?v=rs2`);
+      if (!res.ok) return null;
+      const arr = await res.arrayBuffer();
+      if (!this.ctx) return null;
+      const decoded = await this.ctx.decodeAudioData(arr);
+      this.buffers.set(key, decoded);
+      return decoded;
+    } catch {
+      return null;
+    } finally {
+      this.loading.delete(key);
+    }
   }
 
   setVolumes(sfxVol: number, musicVol: number): void {
@@ -69,143 +110,45 @@ class FantasySoundEngine {
     }
   }
 
-  private tone(
-    freq: number,
-    endFreq: number,
-    dur: number,
-    type: OscillatorType,
-    gainVal: number,
-    delay = 0,
-    target: 'sfx' | 'music' = 'sfx',
-  ): void {
-    const ctx = this.ensureContext();
-    const out = target === 'music' ? this.musicGain : this.sfxGain;
-    if (!ctx || !out) return;
-    const t = ctx.currentTime + delay;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(Math.max(30, freq), t);
-    if (endFreq !== freq) {
-      osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), t + dur);
-    }
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(gainVal, t + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(g);
-    g.connect(out);
-    osc.start(t);
-    osc.stop(t + dur + 0.02);
-  }
-
-  private noise(dur: number, filterFreq: number, filterType: BiquadFilterType, gainVal: number, delay = 0): void {
-    const ctx = this.ensureContext();
-    if (!ctx || !this.sfxGain) return;
-    const t = ctx.currentTime + delay;
-    const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) {
-      data[i] = Math.random() * 2 - 1;
-    }
-    const src = ctx.createBufferSource();
+  private playBuffer(buf: AudioBuffer, gainScale = 1, jitter = 0.03): void {
+    if (!this.ctx || !this.sfxGain) return;
+    const src = this.ctx.createBufferSource();
     src.buffer = buf;
-    const filter = ctx.createBiquadFilter();
-    filter.type = filterType;
-    filter.frequency.setValueAtTime(filterFreq, t);
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(gainVal, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(filter);
-    filter.connect(g);
+    if (jitter > 0) src.playbackRate.value = 1 + (Math.random() * 2 - 1) * jitter;
+    const g = this.ctx.createGain();
+    g.gain.value = gainScale;
+    src.connect(g);
     g.connect(this.sfxGain);
-    src.start(t);
-    src.stop(t + dur + 0.02);
+    src.start();
   }
 
   play(sfx: SfxName): void {
     if (this.sfxVol <= 0) return;
     if (!this.ensureContext()) return;
-    switch (sfx) {
-      case 'click':
-        this.tone(680, 410, 0.045, 'triangle', 0.14);
-        break;
-      case 'select':
-        this.tone(523, 784, 0.09, 'triangle', 0.16);
-        break;
-      case 'move':
-        this.tone(130, 68, 0.09, 'sine', 0.18);
-        this.noise(0.06, 900, 'lowpass', 0.08);
-        break;
-      case 'attack':
-        this.noise(0.12, 2400, 'bandpass', 0.28);
-        this.tone(920, 320, 0.12, 'sawtooth', 0.16);
-        this.tone(140, 55, 0.11, 'sine', 0.24);
-        break;
-      case 'ranged':
-        this.tone(340, 145, 0.11, 'triangle', 0.18);
-        this.noise(0.14, 3200, 'highpass', 0.12, 0.03);
-        break;
-      case 'magic':
-        [660, 880, 1175].forEach((f, i) => this.tone(f, f * 1.15, 0.18, 'sine', 0.13, i * 0.04));
-        this.noise(0.22, 2600, 'bandpass', 0.07);
-        break;
-      case 'heal':
-        [523, 659, 784, 1046].forEach((f, i) => this.tone(f, f, 0.22, 'sine', 0.12, i * 0.05));
-        break;
-      case 'curse':
-        this.tone(240, 105, 0.28, 'sawtooth', 0.15);
-        this.tone(225, 98, 0.28, 'triangle', 0.14, 0.03);
-        break;
-      case 'summon':
-        this.tone(110, 220, 0.32, 'triangle', 0.2);
-        this.tone(440, 660, 0.28, 'sine', 0.14, 0.08);
-        break;
-      case 'capture':
-        [392, 587, 784].forEach((f, i) => this.tone(f, f, 0.2, 'triangle', 0.18, i * 0.07));
-        break;
-      case 'power':
-        [220, 330, 440, 660].forEach((f, i) => this.tone(f, f * 1.02, 0.42, 'triangle', 0.14, i * 0.04));
-        break;
-      case 'victory':
-        [523, 659, 784, 1046].forEach((f, i) => this.tone(f, f, 0.32, 'triangle', 0.2, i * 0.11));
-        break;
-      case 'defeat':
-        [440, 392, 349, 262].forEach((f, i) => this.tone(f, f * 0.96, 0.34, 'triangle', 0.18, i * 0.13));
-        break;
-      case 'turn':
-        this.tone(294, 294, 0.14, 'triangle', 0.16);
-        this.tone(440, 440, 0.22, 'triangle', 0.16, 0.09);
-        break;
+
+    const variants = SFX_VARIANTS[sfx];
+    const key = variants[Math.floor(Math.random() * variants.length)];
+    const gain = sfx === 'click' || sfx === 'select' ? 0.65 : sfx === 'move' ? 0.72 : 0.92;
+    const jitter = sfx === 'victory' || sfx === 'capture' || sfx === 'defeat' ? 0 : 0.04;
+    const ready = this.buffers.get(key) ?? this.buffers.get(variants[0]);
+    if (ready) {
+      this.playBuffer(ready, gain, jitter);
+      return;
     }
+
+    // Load the real Jagex WAV and play it immediately once decoded
+    void this.loadClip(key).then((buf) => {
+      if (buf && this.sfxVol > 0) this.playBuffer(buf, gain, jitter);
+    });
   }
 
   startMusic(): void {
-    if (this.musicTimer) return;
+    // Authentic AoG uses silence / SFX rather than artificial WebAudio oscillator music
     this.ensureContext();
-    this.musicTimer = setInterval(() => {
-      if (this.musicVol <= 0 || !this.ctx || this.ctx.state !== 'running') return;
-      const idx = this.step % PENTATONIC_SCALE.length;
-      const note = PENTATONIC_SCALE[(idx + (Math.floor(this.step / 8) % 3)) % PENTATONIC_SCALE.length];
-      // Plucked lute/harp melody
-      if (this.step % 2 === 0 || this.step % 5 === 0) {
-        this.tone(note, note * 0.998, 0.72, 'triangle', 0.09, 0, 'music');
-        this.tone(note * 2, note * 2, 0.35, 'sine', 0.03, 0, 'music');
-      }
-      // Warm medieval bass fifth every 4 beats
-      if (this.step % 4 === 0) {
-        const bass = BASS_DRONE[Math.floor(this.step / 4) % BASS_DRONE.length];
-        this.tone(bass, bass, 1.35, 'sine', 0.08, 0, 'music');
-      }
-      this.step++;
-    }, 420);
   }
 
   stopMusic(): void {
-    if (this.musicTimer) {
-      clearInterval(this.musicTimer);
-      this.musicTimer = null;
-    }
+    // No oscillator music loop to tear down
   }
 }
 

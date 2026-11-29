@@ -121,21 +121,23 @@ const RAW_UNITS: Record<number, RawUnitTuple> = {
 };
 
 const ABILITY_META: Record<number, { name: string; desc: string }> = {
-  0:  { name: 'Heal', desc: 'Restores +6 HP to an adjacent ally.' },
-  1:  { name: 'Mend', desc: 'Restores +6 HP and blesses an adjacent ally.' },
-  2:  { name: 'Dark Pact', desc: 'Curses an enemy within range 2 (-20% defense).' },
-  3:  { name: 'War Curse', desc: 'Strips terrain defense & curses an enemy within range 2.' },
-  4:  { name: 'Boulder Smash', desc: 'Crushing strike dealing +20% bonus damage.' },
+  0:  { name: 'Heal & Bury Bones', desc: 'Heals adjacent allies +3 str/turn and buries adjacent Bones (+1 permanent max str).' },
+  1:  { name: "Nature's Might", desc: 'Grants +5 bonus strength to adjacent allies each turn (decays -1/turn above max).' },
+  2:  { name: 'Reanimate Dead', desc: 'Automatically raises adjacent Bones into free Skeletons and fully heals adjacent Skeletons.' },
+  3:  { name: 'Confuse Aura', desc: 'Strips all terrain defense bonuses from enemies within 2 tiles.' },
+  4:  { name: 'Boulder Smash', desc: 'Heavy Bandos brute that crushes fortifications.' },
   5:  { name: 'Battle Hymn', desc: 'Blesses adjacent allies (+20% damage).' },
-  11: { name: 'Dragonfire', desc: 'Scorches target from range with armor-piercing flame.' },
-  12: { name: 'Earthshaker', desc: 'Mighty titan blow dealing bonus shockwave damage.' },
-  13: { name: 'Inferno', desc: 'Deals bonus fire damage and burns adjacent foes.' },
-  14: { name: 'Root Mend', desc: 'Heals self +4 HP at the start of every turn.' },
-  16: { name: 'Totem Mend', desc: 'Heals an adjacent ally +8 HP and blesses them.' },
+  10: { name: 'Anti-Air Spear', desc: 'Ground warrior capable of intercepting Flying units with 90% Strong advantage.' },
+  11: { name: 'Dragonfire', desc: 'Scorches target from range, ignoring terrain defense.' },
+  12: { name: 'Earthshaker', desc: 'Mighty titan capable of smashing fortress walls.' },
+  13: { name: 'Inferno', desc: 'Deals 20% splash flame damage to enemies adjacent to the target.' },
+  14: { name: 'Root Mend', desc: 'Regenerates +4 strength at the start of every turn.' },
+  16: { name: 'Smoke Cloud', desc: 'Protects allies and disrupts ranged fire.' },
   17: { name: 'Chitin Armor', desc: 'Takes 15% reduced damage from all strikes.' },
-  18: { name: 'Undead Resilience', desc: 'Resists curse and takes reduced chip damage.' },
-  20: { name: 'Amphibious', desc: 'Crosses rivers and water effortlessly.' },
-  22: { name: 'Divine Grace', desc: 'Heals an adjacent ally +8 HP and removes curses.' },
+  18: { name: 'Undead Decay', desc: 'Loses 1 strength per turn unless healed by an adjacent Necromancer.' },
+  20: { name: 'Amphibious', desc: 'Crosses rivers and sea tiles effortlessly.' },
+  21: { name: 'Spined Volley', desc: 'Amphibious warrior that intercepts Flying units with 90% Strong advantage.' },
+  22: { name: 'Divine Grace', desc: 'Heals adjacent allies and removes curses.' },
 };
 
 export const UNITS: Record<number, UnitDef> = Object.fromEntries(
@@ -168,4 +170,22 @@ export const UNITS: Record<number, UnitDef> = Object.fromEntries(
 
 export function getUnitDef(id: number): UnitDef {
   return UNITS[id] ?? UNITS[52];
+}
+
+/** Authentic AoG: only units with flag 512 (Barbarian, Barbarian Chieftain, Barbarian Spearwoman) can capture structures. */
+export function canUnitCapture(defOrId: UnitDef | number): boolean {
+  const def = typeof defOrId === 'number' ? getUnitDef(defOrId) : defOrId;
+  return (def.flags & 512) !== 0;
+}
+
+/** Authentic AoG: Flying units can only be targeted by Ranged, Mages, other Flyers, Anti-Air (flag 2048: Hobgoblin, Dagannoth), or Deployed Cannons. */
+export function canUnitHitFlying(defOrId: UnitDef | number): boolean {
+  const def = typeof defOrId === 'number' ? getUnitDef(defOrId) : defOrId;
+  return (
+    def.role === ROLES.RANGED ||
+    def.role === ROLES.MAGE ||
+    def.role === ROLES.FLYING ||
+    (def.flags & 2048) !== 0 ||
+    def.id === 75
+  );
 }

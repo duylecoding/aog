@@ -12,12 +12,6 @@ export interface OptionsModalProps {
   onClose: () => void;
 }
 
-const DIFFICULTIES: { id: GameOptions['aiDifficulty']; label: string }[] = [
-  { id: 'casual', label: 'Casual' },
-  { id: 'tactical', label: 'Tactical' },
-  { id: 'master', label: 'Master' },
-];
-
 const SPEEDS: { id: GameOptions['animationSpeed']; label: string }[] = [
   { id: 'normal', label: 'Normal' },
   { id: 'fast', label: 'Fast' },
@@ -99,21 +93,11 @@ export function OptionsModal({
 
         <section className={styles.section}>
           <h3 className={styles.sectionTitle}>Battlefield</h3>
-          <div className={styles.row}>
-            <span className={styles.label}>AI Difficulty</span>
-            <div className={styles.segmented}>
-              {DIFFICULTIES.map((d) => (
-                <button key={d.id} type="button" className={`${styles.segBtn} ${options.aiDifficulty === d.id ? styles.segActive : ''}`} onClick={() => { soundEngine.play('click'); setOption('aiDifficulty', d.id); }}>
-                  {d.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
           {(
             [
               ['fogOfWar', 'Fog of War', 'Conceal distant enemy movements'],
               ['showGridCoords', 'Grid Coordinates', 'Display tile row & column labels'],
+              ['showBattlePopup', 'Battle Clash Popup', 'Show side-view clash overlay on attacks'],
             ] as const
           ).map(([key, label, hint]) => (
             <div key={key} className={styles.row}>

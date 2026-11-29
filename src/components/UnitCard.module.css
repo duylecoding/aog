@@ -138,3 +138,32 @@
   color: var(--accent-crimson);
   font-weight: 700;
 }
+
+.enemyBanner {
+  padding: 0.24rem 0.48rem;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 168, 48, 0.16);
+  border: 1px solid rgba(255, 184, 72, 0.5);
+  color: #ffd27a;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.matchupStrong {
+  color: var(--accent-emerald);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.matchupNeutral {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.matchupWeak {
+  color: var(--accent-amber);
+  font-size: 0.75rem;
+  font-weight: 800;
+}

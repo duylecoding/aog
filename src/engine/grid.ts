@@ -1,6 +1,6 @@
-import { getMoveCost } from '../data/terrain';
+import { getMoveCost, TERRAIN } from '../data/terrain';
 import { getTrinket } from '../data/trinkets';
-import { getUnitDef } from '../data/units';
+import { canUnitHitFlying, getUnitDef, ROLES } from '../data/units';
 import type { BattleState, UnitInstance } from '../types/game';
 
 export interface TileCoord {
@@ -50,12 +50,16 @@ export function getUnitAt(state: BattleState, x: number, y: number): UnitInstanc
  * Computes the exact Dijkstra walking grid centered on `unit`'s current tile `(unit.x, unit.y)`.
  * Allies can be passed through (not stopped on); enemies block movement; terrain costs follow AoG gm.h.
  */
-export function computeWalkingGrid(state: BattleState, unit: UnitInstance): ReachableMap {
+export function computeWalkingGrid(
+  state: BattleState,
+  unit: UnitInstance,
+  opts?: { ignoreTurnState?: boolean },
+): ReachableMap {
   const costs = new Map<string, number>();
   const parents = new Map<string, TileCoord | null>();
 
   // Deployed Dwarf Cannon (75) is immobile artillery
-  if (unit.moved || unit.acted || unit.hp <= 0 || unit.defId === 75) {
+  if ((!opts?.ignoreTurnState && (unit.moved || unit.acted)) || unit.hp <= 0 || unit.defId === 75) {
     return { costs, parents };
   }
 
@@ -133,6 +137,25 @@ export function reconstructPath(
 }
 
 /**
+ * Returns the unit's effective [minRange, maxRange] from `(fromX, fromY)`.
+ * Authentic AoG: Watchtowers grant +1 maxRange to ranged/mage units (maxRange >= 2).
+ */
+export function getEffectiveRange(
+  state: BattleState,
+  unit: UnitInstance,
+  fromX = unit.x,
+  fromY = unit.y,
+): { minRange: number; maxRange: number } {
+  const def = getUnitDef(unit.defId);
+  if (def.maxRange <= 0) return { minRange: 0, maxRange: 0 };
+  const onTower =
+    fromX >= 0 && fromY >= 0 && fromX < state.w && fromY < state.h &&
+    state.terrain[fromY * state.w + fromX] === TERRAIN.TOWER;
+  const bonus = onTower && def.maxRange >= 2 ? 1 : 0;
+  return { minRange: def.minRange, maxRange: def.maxRange + bonus };
+}
+
+/**
  * Returns enemy units attackable by `unit` from its current position `(fromX, fromY)`.
  */
 export function getAttackableTargets(
@@ -142,14 +165,53 @@ export function getAttackableTargets(
   fromY = unit.y,
 ): UnitInstance[] {
   if (unit.acted || unit.hp <= 0) return [];
-  const def = getUnitDef(unit.defId);
-  if (def.maxRange <= 0) return [];
+  const atkDef = getUnitDef(unit.defId);
+  const { minRange, maxRange } = getEffectiveRange(state, unit, fromX, fromY);
+  if (maxRange <= 0) return [];
 
   return state.units.filter((target) => {
     if (target.hp <= 0 || areAllies(state, target.owner, unit.owner)) return false;
+    const defDef = getUnitDef(target.defId);
+    if (defDef.role === ROLES.FLYING && !canUnitHitFlying(atkDef)) return false;
     const dist = manhattan(fromX, fromY, target.x, target.y);
-    return dist >= def.minRange && dist <= def.maxRange;
+    return dist >= minRange && dist <= maxRange;
   });
+}
+
+/**
+ * Computes a unit's full next-turn movement + attack threat envelope (for enemy inspection!).
+ * `moveKeys`: tiles the unit can walk to next turn; `attackKeys`: tiles it can strike from its
+ * current position or any walkable destination next turn (including Watchtower +1 range).
+ */
+export function computeUnitThreatZone(
+  state: BattleState,
+  unit: UnitInstance,
+): { moveKeys: Set<string>; attackKeys: Set<string> } {
+  const grid = computeWalkingGrid(state, unit, { ignoreTurnState: true });
+  const moveKeys = new Set<string>(grid.costs.keys());
+  const attackKeys = new Set<string>();
+  const origins: TileCoord[] = [{ x: unit.x, y: unit.y }];
+  for (const key of moveKeys) {
+    const [x, y] = key.split(',').map(Number);
+    origins.push({ x, y });
+  }
+  for (const o of origins) {
+    const { minRange, maxRange } = getEffectiveRange(state, unit, o.x, o.y);
+    if (maxRange <= 0) continue;
+    for (let dy = -maxRange; dy <= maxRange; dy++) {
+      const rem = maxRange - Math.abs(dy);
+      for (let dx = -rem; dx <= rem; dx++) {
+        const d = Math.abs(dx) + Math.abs(dy);
+        if (d < minRange || d > maxRange) continue;
+        const tx = o.x + dx;
+        const ty = o.y + dy;
+        if (tx >= 0 && ty >= 0 && tx < state.w && ty < state.h) {
+          attackKeys.add(coordKey(tx, ty));
+        }
+      }
+    }
+  }
+  return { moveKeys, attackKeys };
 }
 
 /**

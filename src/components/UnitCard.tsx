@@ -1,5 +1,5 @@
 import { SPRITE_CATALOG } from '../assets/sprite-manifest';
-import { getTerrainDefenseBonusPct, TERRAIN_NAMES } from '../data/terrain';
+import { getTerrainDefenseBonusPct, TERRAIN, TERRAIN_NAMES } from '../data/terrain';
 import { getTrinket } from '../data/trinkets';
 import { getUnitDef, ROLE_NAMES } from '../data/units';
 import type { CombatPreview, UnitInstance } from '../types/game';
@@ -9,6 +9,7 @@ interface UnitCardProps {
   unit: UnitInstance;
   terrainType: number;
   combatPreview?: CombatPreview | null;
+  isEnemyInspect?: boolean;
 }
 
 const ICON_FALLBACK: Record<number, number> = {
@@ -29,14 +30,20 @@ function getUnitIconUrl(defId: number): string {
   return SPRITE_CATALOG.unitIcons.frameUrl(frame);
 }
 
-export function UnitCard({ unit, terrainType, combatPreview }: UnitCardProps) {
+export function UnitCard({ unit, terrainType, combatPreview, isEnemyInspect }: UnitCardProps) {
   const def = getUnitDef(unit.defId);
   const trinket = getTrinket(unit.trinket);
   const defBonus = getTerrainDefenseBonusPct(terrainType);
   const displayName = unit.name || def.name;
+  const effMaxRange = def.maxRange + (terrainType === TERRAIN.TOWER && def.maxRange >= 2 ? 1 : 0);
 
   return (
     <div className={styles.card}>
+      {isEnemyInspect && (
+        <div className={styles.enemyBanner}>
+          Enemy Threat Next Turn · Amber = Move · Red = Attack
+        </div>
+      )}
       <div className={styles.top}>
         <div className={styles.identity}>
           <div className={styles.portraitFrame}>
@@ -61,10 +68,12 @@ export function UnitCard({ unit, terrainType, combatPreview }: UnitCardProps) {
       </div>
 
       <div className={styles.stats}>
+        <span className={styles.statPill}>Lv {def.level}</span>
         <span className={styles.statPill}>{ROLE_NAMES[def.role]}</span>
         <span className={styles.statPill}>Move {def.speed}</span>
         <span className={styles.statPill}>
-          Range {def.minRange === def.maxRange ? def.maxRange : `${def.minRange}–${def.maxRange}`}
+          Range {def.minRange === effMaxRange ? effMaxRange : `${def.minRange}–${effMaxRange}`}
+          {terrainType === TERRAIN.TOWER && def.maxRange >= 2 ? ' (+1 Tower)' : ''}
         </span>
         <span className={styles.statPill}>
           {TERRAIN_NAMES[terrainType] ?? 'Terrain'} ({defBonus > 0 ? `+${defBonus}% def` : '0% def'})
@@ -85,6 +94,23 @@ export function UnitCard({ unit, terrainType, combatPreview }: UnitCardProps) {
 
       {combatPreview && (
         <div className={styles.preview}>
+          {combatPreview.matchupTier && combatPreview.matchupPct !== undefined && (
+            <span
+              className={
+                combatPreview.matchupTier === 'strong'
+                  ? styles.matchupStrong
+                  : combatPreview.matchupTier === 'weak'
+                    ? styles.matchupWeak
+                    : styles.matchupNeutral
+              }
+            >
+              {combatPreview.matchupTier === 'strong'
+                ? `▲ Strong Matchup (${Math.round(combatPreview.matchupPct * 100)}%)`
+                : combatPreview.matchupTier === 'weak'
+                  ? `▼ Weak Matchup (${Math.round(combatPreview.matchupPct * 100)}%)`
+                  : `● Neutral Matchup (${Math.round(combatPreview.matchupPct * 100)}%)`}
+            </span>
+          )}
           <span className={styles.deal}>
             Deal {combatPreview.damageToDefender} dmg {combatPreview.defenderDies ? '(KO!)' : ''}
           </span>
