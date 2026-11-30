@@ -1,0 +1,182 @@
+import type { BattleState, UnitInstance } from '@/domain/types';
+import { areAllies, computeVisibility } from '../engine';
+import { drawActionFx, drawFloatingTexts } from './effects';
+import { TILE_H, TILE_W, tileToScreen, type Camera } from './iso';
+import { computeTacticalOverlay, drawRangeAimGuides, drawTileOverlays } from './overlays';
+import { drawBones, drawBorderSlab, drawTileGround } from './terrain-ground';
+import { drawCaptureProgressBar, drawTileProp } from './terrain-props';
+import { drawUnit } from './unit-draw';
+
+export interface RenderOptions {
+  hoveredTile: { x: number; y: number } | null;
+  timeSec: number;
+  showGridCoords?: boolean;
+  playerColor?: string;
+  animationSpeed?: 'normal' | 'fast';
+}
+
+function drawSortedBorderSlabs(
+  ctx: CanvasRenderingContext2D, slabs: { x: number; y: number; idx: number }[],
+  cam: Camera, width: number, height: number, hw: number, hh: number,
+): void {
+  slabs.sort((a, b) => a.x + a.y - (b.x + b.y));
+  for (const s of slabs) {
+    const { sx, sy } = tileToScreen(s.x, s.y, cam, width, height);
+    if (sx < -hw * 2 || sx > width + hw * 2 || sy < -hh * 4 || sy > height + hh * 4) continue;
+    drawBorderSlab(ctx, s.idx, sx, sy, hw, hh);
+  }
+}
+
+export function renderBattleCanvas(
+  ctx: CanvasRenderingContext2D, state: BattleState, cam: Camera,
+  width: number, height: number, opts: RenderOptions,
+): void {
+  const bg = ctx.createRadialGradient(width / 2, height / 2, 40, width / 2, height / 2, Math.max(width, height) * 0.72);
+  bg.addColorStop(0, '#1c1d24');
+  bg.addColorStop(1, '#0c0d11');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, width, height);
+
+  const hw = (TILE_W / 2) * cam.zoom;
+  const hh = (TILE_H / 2) * cam.zoom;
+  const visibility = state.fogEnabled ? computeVisibility(state) : null;
+  const ov = computeTacticalOverlay(state, opts.hoveredTile);
+
+  // Pass 1: Back border slabs, isometric ground tiles, front border slabs
+  const backBorder: { x: number; y: number; idx: number }[] = [];
+  for (let i = -1; i <= state.w; i++) backBorder.push({ x: i, y: -1, idx: i + 1 });
+  for (let j = 0; j < state.h; j++) backBorder.push({ x: -1, y: j, idx: j + 5 });
+  drawSortedBorderSlabs(ctx, backBorder, cam, width, height, hw, hh);
+
+  for (let y = 0; y < state.h; y++) {
+    for (let x = 0; x < state.w; x++) {
+      const { sx, sy } = tileToScreen(x, y, cam, width, height);
+      if (sx < -hw * 2 || sx > width + hw * 2 || sy < -hh * 4 || sy > height + hh * 4) continue;
+      drawTileGround(ctx, state, x, y, state.terrain[y * state.w + x], state.theme, sx, sy, hw, hh, opts.timeSec);
+    }
+  }
+
+  const frontBorder: { x: number; y: number; idx: number }[] = [];
+  for (let j = 0; j <= state.h; j++) frontBorder.push({ x: state.w, y: j, idx: j + 2 });
+  for (let i = -1; i < state.w; i++) frontBorder.push({ x: i, y: state.h, idx: i + 7 });
+  drawSortedBorderSlabs(ctx, frontBorder, cam, width, height, hw, hh);
+
+  // Pass 2: Tactical overlays, preview walk path & Bones
+  drawTileOverlays(ctx, state, ov, visibility, opts.hoveredTile, opts.showGridCoords, cam, width, height, hw, hh, opts.timeSec);
+
+  if (ov.previewPath.length >= 2) {
+    ctx.save();
+    ctx.beginPath();
+    ov.previewPath.forEach((pt, idx) => {
+      const { sx, sy } = tileToScreen(pt.x, pt.y, cam, width, height);
+      if (idx === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
+    });
+    ctx.strokeStyle = '#ffe56b';
+    ctx.lineWidth = Math.max(2.5, 4 * cam.zoom);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  for (const b of state.bones ?? []) {
+    if (visibility && visibility[b.y * state.w + b.x] === 0) continue;
+    const { sx, sy } = tileToScreen(b.x, b.y, cam, width, height);
+    drawBones(ctx, sx, sy, hw, hh);
+  }
+
+  // Pass 3: Depth-sorted 2.5D props, structures & animated units interleaved by (x + y)
+  const nowMs = Date.now();
+  const stepMs = opts.animationSpeed === 'fast' ? 65 : 115;
+  const unitBuckets = new Map<number, { unit: UnitInstance; drawX: number; drawY: number; walkFrac: number; lungeX: number; lungeY: number; isAlly: boolean }[]>();
+  const act = state.lastAction;
+  const actAge = act && act.type === 'attack' ? (nowMs - act.ts) / 1000 : 99;
+  const actDur = opts.animationSpeed === 'fast' ? 0.2 : 0.3;
+
+  for (const unit of state.units) {
+    if (unit.hp <= 0) continue;
+    const isAlly = unit.owner !== 0 && areAllies(state, 0, unit.owner);
+    if (visibility && unit.owner !== 0 && !isAlly && visibility[unit.y * state.w + unit.x] === 0) continue;
+
+    let drawX = unit.x;
+    let drawY = unit.y;
+    let walkFrac = -1;
+    if (state.activeWalk && state.activeWalk.uid === unit.uid && state.activeWalk.path.length >= 2) {
+      const elapsed = Math.max(0, nowMs - state.activeWalk.startedAt);
+      const segments = state.activeWalk.path.length - 1;
+      if (elapsed < segments * stepMs) {
+        const segFloat = elapsed / stepMs;
+        const segIdx = Math.min(segments - 1, Math.floor(segFloat));
+        const frac = segFloat - segIdx;
+        const from = state.activeWalk.path[segIdx];
+        const to = state.activeWalk.path[segIdx + 1];
+        drawX = from.x + (to.x - from.x) * frac;
+        drawY = from.y + (to.y - from.y) * frac;
+        walkFrac = frac;
+      }
+    }
+
+    let lungeX = 0;
+    let lungeY = 0;
+    if (act && actAge >= 0 && actAge < actDur) {
+      const k = Math.sin((actAge / actDur) * Math.PI);
+      const fromPt = tileToScreen(act.fromX, act.fromY, cam, width, height);
+      const toPt = tileToScreen(act.toX, act.toY, cam, width, height);
+      const dx = toPt.sx - fromPt.sx;
+      const dy = toPt.sy - fromPt.sy;
+      const len = Math.max(1, Math.hypot(dx, dy));
+      if (unit.x === act.fromX && unit.y === act.fromY) {
+        lungeX = (dx / len) * hw * 0.42 * k;
+        lungeY = (dy / len) * hh * 0.42 * k;
+      } else if (unit.x === act.toX && unit.y === act.toY) {
+        lungeX = (dx / len) * hw * 0.2 * k;
+        lungeY = (dy / len) * hh * 0.2 * k;
+      }
+    }
+
+    const d = Math.max(0, Math.min(state.w + state.h - 2, Math.floor(drawX + drawY)));
+    const entry = { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly };
+    const bucket = unitBuckets.get(d);
+    if (bucket) bucket.push(entry);
+    else unitBuckets.set(d, [entry]);
+  }
+
+  const maxDiag = state.w + state.h - 2;
+  for (let d = 0; d <= maxDiag; d++) {
+    const xStart = Math.max(0, d - (state.h - 1));
+    const xEnd = Math.min(state.w - 1, d);
+    for (let x = xStart; x <= xEnd; x++) {
+      const y = d - x;
+      const { sx, sy } = tileToScreen(x, y, cam, width, height);
+      if (sx < -hw * 2 || sx > width + hw * 2 || sy < -hh * 4 || sy > height + hh * 4) continue;
+      const idx = y * state.w + x;
+      const tileOwner = state.owners[idx];
+      drawTileProp(ctx, state, x, y, state.terrain[idx], tileOwner, state.theme, state.godId, sx, sy, hw, hh, opts.timeSec, opts.playerColor, tileOwner > 0 && areAllies(state, 0, tileOwner));
+    }
+
+    const bucket = unitBuckets.get(d);
+    if (bucket) {
+      bucket.sort((a, b) => a.drawX + a.drawY - (b.drawX + b.drawY));
+      for (const { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly } of bucket) {
+        const { sx, sy } = tileToScreen(drawX, drawY, cam, width, height);
+        drawUnit(ctx, unit, state.godId, sx, sy, hw, hh, unit.uid === state.selectedUid, ov.attackableIds.has(unit.uid), ov.supportIds.has(unit.uid), opts.timeSec, isAlly, opts.playerColor, { walkFrac, lungeX, lungeY });
+      }
+    }
+  }
+
+  // Pass 4: Structure capture progress bars, combat FX, range sightlines & floating combat popups
+  if (state.captureHp) {
+    for (const [idxStr, rem] of Object.entries(state.captureHp)) {
+      const idx = Number(idxStr);
+      if (visibility && visibility[idx] === 0) continue;
+      const { sx, sy } = tileToScreen(idx % state.w, Math.floor(idx / state.w), cam, width, height);
+      drawCaptureProgressBar(ctx, state.terrain[idx], rem, sx, sy, hw, hh);
+    }
+  }
+  if (state.lastAction) {
+    drawActionFx(ctx, state.lastAction, cam, width, height, hw, hh, nowMs, opts.animationSpeed === 'fast');
+  }
+  drawRangeAimGuides(ctx, ov, cam, width, height, hh, opts.timeSec);
+  drawFloatingTexts(ctx, state, visibility, cam, width, height, hh, nowMs);
+}

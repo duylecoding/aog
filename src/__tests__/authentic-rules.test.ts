@@ -1,18 +1,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { getStructureMaxHp, getTerrainIncome, TERRAIN } from '../data/terrain';
-import { canCaptureHere } from '../engine/abilities';
-import { collectEnemyTurnPlayback, endPlayerTurn } from '../engine/ai';
-import { attackUnit, captureStructure, createBattleState, moveUnit, selectTile, startTurnForPlayer, summonUnitAtPortal } from '../engine/battle';
-import { getAoGClassPct, isConfusedByGoblinPriest, previewCombat } from '../engine/combat';
-import { computeUnitThreatZone, coordKey, getAttackableTargets, getEffectiveRange } from '../engine/grid';
-import { canSummonUnitByRank, getEffectiveFactionRank } from '../engine/ranks';
-import { DEFAULT_OPTIONS } from '../engine/profile';
-import { getUnitDef } from '../data/units';
-import { pickTileOrUnitAtScreen, tileToScreen } from '../renderer/iso';
-import { getFactionColor } from '../renderer/terrain-draw';
-import type { CampaignData } from '../types/game';
+import { getStructureMaxHp, getTerrainDefenseBonusPct, getTerrainIncome, TERRAIN } from '@/domain/terrain';
+import { canCaptureHere } from '@/features/battle/engine';
+import { collectEnemyTurnPlayback, endPlayerTurn, executeAiTurnActions } from '@/features/battle/ai';
+import { attackUnit, captureStructure, createBattleState, moveUnit, selectTile, startTurnForPlayer, summonUnitAtPortal } from '@/features/battle/engine';
+import { getAoGClassPct, isConfusedByGoblinPriest, previewCombat } from '@/features/battle/engine';
+import { computeUnitThreatZone, coordKey, getAttackableTargets, getEffectiveRange } from '@/features/battle/engine';
+import { canSummonUnitByRank, getEffectiveFactionRank } from '@/features/battle/engine';
+import { getPlayerManaIncome } from '@/features/battle/engine';
+import { DEFAULT_OPTIONS } from '@/shared/storage/profile';
+import { getUnitDef, UNIT_FLAGS } from '@/domain/units';
+import { pickTileOrUnitAtScreen, tileToScreen } from '@/features/battle/renderer';
+import { getFactionColor } from '@/features/battle/renderer';
+import type { CampaignData } from '@/domain/types';
 
 function loadBandos(): CampaignData {
   return JSON.parse(fs.readFileSync(path.resolve('public/data/campaign-bandos.json'), 'utf8')) as CampaignData;
@@ -20,10 +21,10 @@ function loadBandos(): CampaignData {
 
 describe('Authentic Armies of Gielinor Rules', () => {
   it('applies exact AoG structure Mana values and halves income on contested structures', () => {
-    expect(getTerrainIncome(TERRAIN.VILLAGE)).toBe(25);
-    expect(getTerrainIncome(TERRAIN.PORTAL)).toBe(50);
-    expect(getTerrainIncome(TERRAIN.TOWER)).toBe(75);
-    expect(getTerrainIncome(TERRAIN.TEMPLE)).toBe(75);
+    expect(getTerrainIncome(TERRAIN.VILLAGE)).toBe(50);
+    expect(getTerrainIncome(TERRAIN.PORTAL)).toBe(75);
+    expect(getTerrainIncome(TERRAIN.TOWER)).toBe(100);
+    expect(getTerrainIncome(TERRAIN.TEMPLE)).toBe(100);
 
     const camp = loadBandos();
     const state = createBattleState(camp, camp.missions[0]);
@@ -34,15 +35,16 @@ describe('Authentic Armies of Gielinor Rules', () => {
     owners[1 * state.w + 1] = 0;
 
     const clean = { ...state, terrain, owners, units: [], gold: [100, 100] };
+    expect(getPlayerManaIncome(clean, 0)).toBe(75);
     const uncontested = startTurnForPlayer(clean, 0);
-    expect(uncontested.gold[0]).toBe(100 + 25 + 25); // base 25 + village 25
+    expect(uncontested.gold[0]).toBe(100 + 25 + 50); // base 25 + village 50
 
     const enemyOnVillage = {
       ...clean,
       units: [{ uid: 99, defId: 52, owner: 1, x: 1, y: 1, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false }],
     };
     const contested = startTurnForPlayer(enemyOnVillage, 0);
-    expect(contested.gold[0]).toBe(100 + 25 + 12); // base 25 + floor(25/2) = 12
+    expect(contested.gold[0]).toBe(100 + 25 + 25); // base 25 + floor(50/2) = 25
   });
 
   it('implements Druid +5 strength buff with -1/turn decay, Skeleton -1/turn decay, Bones, Monk bury, and Necromancer reanimation', () => {
@@ -334,5 +336,65 @@ describe('Authentic Armies of Gielinor Rules', () => {
     const threat = computeUnitThreatZone(inspected, enemyOwl);
     expect(threat.moveKeys.size).toBeGreaterThan(10);
     expect(threat.attackKeys.has(coordKey(enemyOwl.x + 1, enemyOwl.y))).toBe(true);
+  });
+
+  it('grants fortification defense on structures, lets ranged move-and-shoot from afar, and makes VIP bosses fight back', () => {
+    expect(getTerrainDefenseBonusPct(TERRAIN.VILLAGE)).toBe(25);
+    expect(getTerrainDefenseBonusPct(TERRAIN.PORTAL)).toBe(25);
+    expect(getTerrainDefenseBonusPct(TERRAIN.TOWER)).toBe(35);
+    expect(getTerrainDefenseBonusPct(TERRAIN.TEMPLE)).toBe(35);
+
+    const camp = loadBandos();
+    const base = createBattleState(camp, camp.missions[0]);
+    const terrain = new Array<number>(base.w * base.h).fill(TERRAIN.OPEN);
+    terrain[4 * base.w + 6] = TERRAIN.TOWER; // +35% defense!
+
+    // 1. Standing on a Watchtower makes defender noticeably tankier than on Open Plains
+    const openState = {
+      ...base,
+      terrain: new Array<number>(base.w * base.h).fill(TERRAIN.OPEN),
+      units: [
+        { uid: 1, defId: 54, owner: 0, x: 5, y: 4, hp: 20, maxHp: 20, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        { uid: 2, defId: 54, owner: 1, x: 6, y: 4, hp: 20, maxHp: 20, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+      ],
+    };
+    const towerState = { ...openState, terrain };
+    const openDmg = previewCombat(openState, openState.units[0], openState.units[1]).damageToDefender;
+    const towerPrev = previewCombat(towerState, towerState.units[0], towerState.units[1]);
+    expect(towerPrev.terrainDefensePct).toBe(35);
+    expect(towerPrev.damageToDefender).toBeLessThan(openDmg);
+
+    // 2. Ranged move-and-shoot from afar: Saradomin Ranger moves to dist 3, stays selected, and fires cleanly without counter!
+    let rState = {
+      ...base,
+      terrain: new Array<number>(base.w * base.h).fill(TERRAIN.OPEN),
+      units: [
+        { uid: 10, defId: 16, owner: 0, x: 2, y: 4, hp: 20, maxHp: 20, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        { uid: 20, defId: 54, owner: 1, x: 7, y: 4, hp: 20, maxHp: 20, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+      ],
+      selectedUid: 10,
+    };
+    rState = selectTile(rState, 4, 4); // Move into range 3 of (7,4)
+    expect(rState.units.find((u) => u.uid === 10)!.moved).toBe(true);
+    expect(rState.units.find((u) => u.uid === 10)!.acted).toBe(false);
+    expect(rState.selectedUid).toBe(10);
+    rState = selectTile(rState, 7, 4); // Fire from afar (dist 3)!
+    expect(rState.units.find((u) => u.uid === 20)!.hp).toBeLessThan(20);
+    expect(rState.units.find((u) => u.uid === 10)!.hp).toBe(20); // Zero counter-attack!
+
+    // 3. VIP Objective Boss ALWAYS fights back on its turn when an attacker is right next to it (even with a guard alive elsewhere!)
+    const bossState = {
+      ...base,
+      activePlayer: 1,
+      terrain: new Array<number>(base.w * base.h).fill(TERRAIN.OPEN),
+      units: [
+        { uid: 1, defId: 12, owner: 0, x: 5, y: 5, hp: 25, maxHp: 25, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        { uid: 2, defId: 62, owner: 1, x: 6, y: 5, hp: 55, maxHp: 55, moved: false, acted: false, trinket: -1, flags: UNIT_FLAGS.OBJECTIVE, blessed: false, cursed: false },
+        { uid: 3, defId: 52, owner: 1, x: 11, y: 11, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+      ],
+    };
+    const afterBossTurn = executeAiTurnActions(bossState, 1);
+    const knightAfter = afterBossTurn.units.find((u) => u.uid === 1)!;
+    expect(knightAfter.hp).toBeLessThan(25);
   });
 });

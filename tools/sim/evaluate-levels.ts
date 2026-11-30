@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { NAIVE_WEIGHTS, TACTICAL_WEIGHTS, TRAINED_WEIGHTS } from '../../src/engine/ai-weights';
+import { NAIVE_WEIGHTS, TACTICAL_WEIGHTS, TRAINED_WEIGHTS } from '@/features/battle/ai/weights';
 import { loadAllCampaigns, playHeadlessMatch, type MatchResult } from './play-match';
 
 export interface LevelScorecard {

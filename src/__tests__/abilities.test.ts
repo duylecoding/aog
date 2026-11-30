@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { TERRAIN } from '../data/terrain';
-import { executeSpecialAction, getAvailableSpecialAction } from '../engine/abilities';
-import { endPlayerTurn } from '../engine/ai';
+import { TERRAIN } from '@/domain/terrain';
+import { executeSpecialAction, getAvailableSpecialAction } from '@/features/battle/engine';
+import { endPlayerTurn } from '@/features/battle/ai';
 import {
   attackUnit,
   createBattleState,
@@ -13,11 +13,11 @@ import {
   summonUnitAtPortal,
   undoLastMove,
   useSupportAbility,
-} from '../engine/battle';
-import { previewCombat } from '../engine/combat';
-import { computeVisibility } from '../engine/fog';
-import { areAllies, computeWalkingGrid, coordKey, getAttackableTargets, getSupportTargets } from '../engine/grid';
-import type { BattleState, CampaignData, MissionDef } from '../types/game';
+} from '@/features/battle/engine';
+import { previewCombat } from '@/features/battle/engine';
+import { computeVisibility } from '@/features/battle/engine';
+import { areAllies, computeWalkingGrid, coordKey, getAttackableTargets, getSupportTargets } from '@/features/battle/engine';
+import type { BattleState, CampaignData, MissionDef } from '@/domain/types';
 
 function loadBandos(): CampaignData {
   return JSON.parse(fs.readFileSync(path.resolve('public/data/campaign-bandos.json'), 'utf8')) as CampaignData;

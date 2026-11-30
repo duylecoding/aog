@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { TERRAIN } from '../data/terrain';
-import { createBattleState, selectTile } from '../engine/battle';
-import { computeWalkingGrid, coordKey, manhattan, reconstructPath } from '../engine/grid';
-import type { CampaignData } from '../types/game';
+import { TERRAIN } from '@/domain/terrain';
+import { createBattleState, selectTile } from '@/features/battle/engine';
+import { computeWalkingGrid, coordKey, manhattan, reconstructPath } from '@/features/battle/engine';
+import type { CampaignData } from '@/domain/types';
 
 function loadBandos(): CampaignData {
   const raw = fs.readFileSync(path.resolve('public/data/campaign-bandos.json'), 'utf8');

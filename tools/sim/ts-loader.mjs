@@ -5,6 +5,13 @@ import path from 'node:path';
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier.startsWith('@/')) {
+      const target = path.resolve('src', specifier.slice(2));
+      const candidate = fs.existsSync(`${target}.ts`) ? `${target}.ts` : fs.existsSync(`${target}/index.ts`) ? `${target}/index.ts` : target;
+      if (fs.existsSync(candidate)) {
+        return { url: pathToFileURL(candidate).href, shortCircuit: true };
+      }
+    }
     if (
       (specifier.startsWith('./') || specifier.startsWith('../')) &&
       context.parentURL &&
@@ -14,6 +21,10 @@ registerHooks({
       const tsCandidate = path.resolve(parentDir, `${specifier}.ts`);
       if (fs.existsSync(tsCandidate)) {
         return { url: pathToFileURL(tsCandidate).href, shortCircuit: true };
+      }
+      const idxCandidate = path.resolve(parentDir, specifier, 'index.ts');
+      if (fs.existsSync(idxCandidate)) {
+        return { url: pathToFileURL(idxCandidate).href, shortCircuit: true };
       }
     }
     return nextResolve(specifier, context);

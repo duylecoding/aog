@@ -2,11 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { CampaignSelect } from '../components/CampaignSelect';
-import { PortalSummonModal } from '../components/PortalSummonModal';
-import { TERRAIN } from '../data/terrain';
-import { createBattleState } from '../engine/battle';
-import type { CampaignData, CampaignIndexEntry } from '../types/game';
+import { CampaignSelect } from '@/features/campaign/CampaignSelect';
+import { PortalSummonModal } from '@/features/battle/components/PortalSummonModal';
+import { TERRAIN } from '@/domain/terrain';
+import { createBattleState } from '@/features/battle/engine';
+import type { CampaignData, CampaignIndexEntry } from '@/domain/types';
 
 const SAMPLE_CAMPAIGNS: CampaignIndexEntry[] = [
   { id: 'zamorak', order: 0, official: true, name: 'Zamorak Returns', godId: 1, leader: 'Zamorak', desc: 'Chaos rises.', missionCount: 17, startingUnits: [19, 20] },

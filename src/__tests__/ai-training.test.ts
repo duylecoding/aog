@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { TERRAIN } from '../data/terrain';
-import { UNIT_FLAGS } from '../data/units';
-import { endPlayerTurn, executeAiTurnActions } from '../engine/ai';
-import { NAIVE_WEIGHTS, TRAINED_WEIGHTS, WEIGHT_KEYS } from '../engine/ai-weights';
-import { createBattleState } from '../engine/battle';
-import { manhattan } from '../engine/grid';
-import type { CampaignData } from '../types/game';
+import { TERRAIN } from '@/domain/terrain';
+import { UNIT_FLAGS } from '@/domain/units';
+import { endPlayerTurn, executeAiTurnActions } from '@/features/battle/ai';
+import { NAIVE_WEIGHTS, TRAINED_WEIGHTS, WEIGHT_KEYS } from '@/features/battle/ai';
+import { createBattleState } from '@/features/battle/engine';
+import { manhattan } from '@/features/battle/engine';
+import type { CampaignData } from '@/domain/types';
 
 function loadBandos(): CampaignData {
   return JSON.parse(fs.readFileSync(path.resolve('public/data/campaign-bandos.json'), 'utf8')) as CampaignData;

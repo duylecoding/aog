@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { CampaignData, CampaignIndexEntry } from '../types/game';
+import type { CampaignData, CampaignIndexEntry } from '@/domain/types';
 
 describe('Extracted Campaigns Integrity', () => {
   it('includes all 3 official campaigns (60 levels) plus Wrath of Bandos (17 levels) = 77 missions', () => {

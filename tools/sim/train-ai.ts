@@ -5,8 +5,8 @@ import {
   TRAINED_WEIGHTS,
   WEIGHT_KEYS,
   type AiWeights,
-} from '../../src/engine/ai-weights';
-import type { CampaignData, MissionDef } from '../../src/types/game';
+} from '@/features/battle/ai/weights';
+import type { CampaignData, MissionDef } from '@/domain/types';
 import { loadAllCampaigns, playHeadlessMatch } from './play-match';
 
 // Deterministic PRNG (Mulberry32) for reproducible training runs
@@ -155,7 +155,7 @@ export function trainAiLocally(options?: { generations?: number; population?: nu
     );
   }
 
-  const outPath = path.resolve('src/engine/ai-weights.json');
+  const outPath = path.resolve('src/features/battle/ai/weights.json');
   fs.writeFileSync(outPath, `${JSON.stringify(champion, null, 2)}\n`, 'utf8');
   const elapsedSec = ((Date.now() - t0) / 1000).toFixed(2);
   console.log(`Saved trained weights to ${outPath} in ${elapsedSec}s.`);

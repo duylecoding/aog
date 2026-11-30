@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { endPlayerTurn, executeAiTurnActions } from '../../src/engine/ai';
-import type { AiWeights } from '../../src/engine/ai-weights';
-import { createBattleState } from '../../src/engine/battle';
-import type { CampaignData, CampaignIndexEntry, MissionDef } from '../../src/types/game';
+import { endPlayerTurn, executeAiTurnActions } from '@/features/battle/ai/ai';
+import type { AiWeights } from '@/features/battle/ai/weights';
+import { createBattleState } from '@/features/battle/engine/state';
+import type { CampaignData, CampaignIndexEntry, MissionDef } from '@/domain/types';
 
 export interface MatchResult {
   campaignId: string;

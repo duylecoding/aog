@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { endPlayerTurn } from '../engine/ai';
-import { attackUnit, createBattleState, moveUnit, selectTile, summonUnitAtPortal } from '../engine/battle';
-import { computeWalkingGrid, getAttackableTargets } from '../engine/grid';
-import type { CampaignData } from '../types/game';
+import { endPlayerTurn } from '@/features/battle/ai';
+import { attackUnit, createBattleState, moveUnit, selectTile, summonUnitAtPortal } from '@/features/battle/engine';
+import { computeWalkingGrid, getAttackableTargets } from '@/features/battle/engine';
+import type { CampaignData } from '@/domain/types';
 
 function loadCampaign(id: string): CampaignData {
   return JSON.parse(fs.readFileSync(path.resolve(`public/data/campaign-${id}.json`), 'utf8')) as CampaignData;
