@@ -1,10 +1,10 @@
 import { GAME_RULES, UNIT_ID } from '@/domain/constants';
 import { getGodInfo } from '@/domain/gods';
-import { TERRAIN } from '@/domain/terrain';
 import type { BattleState, CampaignData, MissionDef, UnitInstance } from '@/domain/types';
-import { getUnitDef, UNIT_FLAGS } from '@/domain/units';
+import { getUnitDef } from '@/domain/units';
 import { addBattleEvent } from './capture';
-import { areAllies, manhattan } from './grid';
+import { manhattan } from './grid';
+import { checkMissionOutcome, formatObjectiveText, resolveMissionObjective } from './objectives';
 import { createInitialFactionRanks } from './ranks';
 
 export function facingFromDelta(
@@ -14,16 +14,6 @@ export function facingFromDelta(
   if (screenDx < 0) return 'left';
   if (screenDx > 0) return 'right';
   return fallback;
-}
-
-function buildObjectiveText(units: UnitInstance[], terrain: number[], owners: number[], teams: number[]): string {
-  const isEnemy = (o: number) => o >= 0 && (teams[o] ?? o) !== (teams[0] ?? 0);
-  const leaders = units.filter((u) => isEnemy(u.owner) && (u.flags & UNIT_FLAGS.OBJECTIVE) !== 0);
-  if (leaders.length === 1) return `Defeat ${leaders[0].name || getUnitDef(leaders[0].defId).name} to win the battle.`;
-  if (leaders.length > 1) return `Defeat ${leaders.map((l) => l.name || getUnitDef(l.defId).name).join(' & ')} to claim victory.`;
-  return terrain.some((t, i) => t === TERRAIN.PORTAL && isEnemy(owners[i]))
-    ? 'Eliminate all enemy forces or capture their Portal.'
-    : 'Defeat all enemy forces on the battlefield.';
 }
 
 export function createBattleState(campaign: CampaignData, mission: MissionDef, unlockedUnits: number[] = []): BattleState {
@@ -70,6 +60,8 @@ export function createBattleState(campaign: CampaignData, mission: MissionDef, u
 
   const sortedRoster = [...roster].sort((a, b) => getUnitDef(a).level - getUnitDef(b).level || getUnitDef(a).cost - getUnitDef(b).cost);
   const factionRanks = createInitialFactionRanks(numPlayers, sortedRoster, enemyRosters);
+  const objective = resolveMissionObjective(mission, units, map.terrain, owners, teams);
+  const objectiveText = formatObjectiveText({ units, terrain: map.terrain, owners, teams, objective });
 
   return {
     campaignId: campaign.id, missionId: mission.id, missionName: mission.name, missionDesc: mission.desc,
@@ -80,7 +72,7 @@ export function createBattleState(campaign: CampaignData, mission: MissionDef, u
     godPower: GAME_RULES.STARTING_GOD_POWER, factionRanks,
     playerRoster: sortedRoster, enemyRosters, factionNames, selectedUid: null, selectedPortal: null,
     undoSnapshot: null, lastAction: null, activeWalk: null, lastClash: null, status: 'playing',
-    objectiveText: buildObjectiveText(units, map.terrain, owners, teams),
+    objective, objectiveText,
     damageTaken: 0, damageDealt: 0, unitsLost: 0, enemiesDefeated: 0,
     log: [{ id: 1, turn: 1, text: `Battle started: ${mission.name}` }], floating: [], nextEventId: 2,
   };
@@ -88,22 +80,15 @@ export function createBattleState(campaign: CampaignData, mission: MissionDef, u
 
 export function evaluateOutcome(state: BattleState): BattleState {
   if (state.status !== 'playing') return state;
-  const alive = state.units.filter((u) => u.hp > 0);
-  const p0Units = alive.filter((u) => u.owner === 0);
-  const p0Portals = state.terrain.filter((t, i) => (t === TERRAIN.PORTAL || t === TERRAIN.TEMP_PORTAL) && state.owners[i] === 0);
-  if (p0Units.length === 0 && (state.fixedArmy || p0Portals.length === 0 || state.gold[0] < 50)) {
-    return addBattleEvent({ ...state, status: 'defeat', selectedUid: null, selectedPortal: null }, 'Defeat — your forces have fallen.');
+  const objectiveText = formatObjectiveText(state);
+  const res = checkMissionOutcome(state);
+  if (res.status !== 'playing') {
+    return addBattleEvent(
+      { ...state, status: res.status, objectiveText, selectedUid: null, selectedPortal: null },
+      res.reason ?? (res.status === 'victory' ? 'Victory!' : 'Defeat.'),
+    );
   }
-  const isEnemy = (o: number) => o >= 0 && !areAllies(state, o, 0);
-  const hadObj = state.units.some((u) => isEnemy(u.owner) && (u.flags & UNIT_FLAGS.OBJECTIVE) !== 0);
-  const aliveObj = alive.some((u) => isEnemy(u.owner) && (u.flags & UNIT_FLAGS.OBJECTIVE) !== 0);
-  if (hadObj && !aliveObj) return addBattleEvent({ ...state, status: 'victory', selectedUid: null, selectedPortal: null }, 'Victory! Enemy commander defeated.');
-  const enemyUnits = alive.filter((u) => isEnemy(u.owner));
-  const enemyPortals = state.terrain.filter((t, i) => t === TERRAIN.PORTAL && isEnemy(state.owners[i]));
-  if ((enemyUnits.length === 0 && enemyPortals.length === 0) || (!hadObj && enemyUnits.length === 0)) {
-    return addBattleEvent({ ...state, status: 'victory', selectedUid: null, selectedPortal: null }, 'Victory! All enemy forces routed.');
-  }
-  return state;
+  return objectiveText !== state.objectiveText ? { ...state, objectiveText } : state;
 }
 
 export function undoLastMove(state: BattleState): BattleState {

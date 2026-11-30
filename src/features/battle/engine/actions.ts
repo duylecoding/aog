@@ -39,17 +39,19 @@ export function moveUnit(state: BattleState, uid: number, tx: number, ty: number
   return evaluateOutcome(next);
 }
 
-export function captureStructure(state: BattleState, uid: number): BattleState {
-  return evaluateOutcome(applyCaptureStructure(state, uid));
+export function captureStructure(state: BattleState, uid: number, opts?: { allowActed?: boolean }): BattleState {
+  return evaluateOutcome(applyCaptureStructure(state, uid, opts));
 }
 
 export function autoCapturePendingForPlayer(state: BattleState, playerIdx: number): BattleState {
   let next = state;
   if (next.status !== 'playing' || next.activePlayer !== playerIdx) return next;
-  const pending = next.units.filter((u) => u.hp > 0 && u.owner === playerIdx && canCaptureHere(next, u));
+  // Any capturing unit still standing on an enemy/neutral structure ticks capture at end of turn
+  // (even if a Barbarian Spearwoman fired her ranged attack earlier that turn), once per turn!
+  const pending = next.units.filter((u) => u.hp > 0 && u.owner === playerIdx && canCaptureHere(next, u, true));
   for (const u of pending) {
     if (next.status !== 'playing') break;
-    next = captureStructure(next, u.uid);
+    next = captureStructure(next, u.uid, { allowActed: true });
   }
   return next;
 }

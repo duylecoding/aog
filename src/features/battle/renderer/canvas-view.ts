@@ -1,5 +1,6 @@
+import { getStructureMaxHp } from '@/domain/terrain';
 import type { BattleState, UnitInstance } from '@/domain/types';
-import { areAllies, computeVisibility } from '../engine';
+import { areAllies, computeVisibility, getObjectiveStructureTiles, isUnitOccupyingCapturable } from '../engine';
 import { drawActionFx, drawFloatingTexts } from './effects';
 import { TILE_H, TILE_W, tileToScreen, type Camera } from './iso';
 import { computeTacticalOverlay, drawRangeAimGuides, drawTileOverlays } from './overlays';
@@ -165,14 +166,38 @@ export function renderBattleCanvas(
     }
   }
 
-  // Pass 4: Structure capture progress bars, combat FX, range sightlines & floating combat popups
+  // Pass 4: Objective structure beacons, capture progress bars, combat FX, range sightlines & popups
+  for (const idx of getObjectiveStructureTiles(state)) {
+    if (visibility && visibility[idx] === 0) continue;
+    const { sx, sy } = tileToScreen(idx % state.w, Math.floor(idx / state.w), cam, width, height);
+    const bob = Math.sin(opts.timeSec * 4.5 + idx) * 3 * cam.zoom;
+    ctx.save();
+    ctx.font = `800 ${Math.max(12, Math.round(14 * cam.zoom))}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.strokeStyle = 'rgba(0,0,0,0.9)';
+    ctx.lineWidth = 3;
+    ctx.strokeText('★', sx, sy - hh * 2.15 + bob);
+    ctx.fillStyle = '#ffe066';
+    ctx.fillText('★', sx, sy - hh * 2.15 + bob);
+    ctx.restore();
+  }
+  const drawnCaptureIdx = new Set<number>();
   if (state.captureHp) {
     for (const [idxStr, rem] of Object.entries(state.captureHp)) {
       const idx = Number(idxStr);
       if (visibility && visibility[idx] === 0) continue;
+      drawnCaptureIdx.add(idx);
       const { sx, sy } = tileToScreen(idx % state.w, Math.floor(idx / state.w), cam, width, height);
       drawCaptureProgressBar(ctx, state.terrain[idx], rem, sx, sy, hw, hh);
     }
+  }
+  for (const unit of state.units) {
+    if (!isUnitOccupyingCapturable(state, unit)) continue;
+    const idx = unit.y * state.w + unit.x;
+    if (drawnCaptureIdx.has(idx) || (visibility && visibility[idx] === 0)) continue;
+    const { sx, sy } = tileToScreen(unit.x, unit.y, cam, width, height);
+    drawCaptureProgressBar(ctx, state.terrain[idx], getStructureMaxHp(state.terrain[idx]), sx, sy, hw, hh, true);
   }
   if (state.lastAction) {
     drawActionFx(ctx, state.lastAction, cam, width, height, hw, hh, nowMs, opts.animationSpeed === 'fast');

@@ -148,7 +148,7 @@ export function BattleScreen({
         onAiTurn={() => { const afterP0 = executeAiTurnActions(state, 0); applyNext(afterP0); playback.startEnemyPlayback({ ...afterP0, selectedUid: null, selectedPortal: null }, enemyWeights); }}
         onZoom={canvasCtrl.zoomBy}
         onResetCamera={canvasCtrl.resetCamera}
-        onToggleMute={() => { const next = !muted; setMuted(next); soundEngine.setVolumes(next ? 0 : options?.sfxVolume || 0.55, next ? 0 : options?.musicVolume ?? 0); if (!next) soundEngine.play('click'); }}
+        onToggleMute={() => { const next = !muted; setMuted(next); soundEngine.setVolumes(next ? 0 : options?.sfxVolume || 0.55, next ? 0 : options?.musicVolume || 0.35); if (!next) soundEngine.play('click'); }}
         onOpenOptions={onOpenOptions} onRestart={onRestart} onExit={onExit}
       />
 

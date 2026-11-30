@@ -15,18 +15,28 @@ export function addBattleEvent(
   return { ...state, nextEventId: id + 1, log, floating };
 }
 
-export function canCaptureHere(state: BattleState, unit: UnitInstance): boolean {
-  if (unit.acted || unit.hp <= 0 || !canUnitCapture(unit.defId)) return false;
+export function isUnitOccupyingCapturable(state: BattleState, unit: UnitInstance): boolean {
+  if (unit.hp <= 0 || !canUnitCapture(unit.defId)) return false;
   const idx = unit.y * state.w + unit.x;
   if (!CAPTURABLE_TERRAINS.has(state.terrain[idx])) return false;
   const own = state.owners[idx];
   return own < 0 || !areAllies(state, own, unit.owner);
 }
 
-export function applyCaptureStructure(state: BattleState, unitUid: number): BattleState {
+export function canCaptureHere(state: BattleState, unit: UnitInstance, allowActed = false): boolean {
+  if (unit.capturedThisTurn) return false;
+  if (!allowActed && unit.acted) return false;
+  return isUnitOccupyingCapturable(state, unit);
+}
+
+export function applyCaptureStructure(
+  state: BattleState,
+  unitUid: number,
+  opts?: { allowActed?: boolean },
+): BattleState {
   if (state.status !== 'playing') return state;
   const unit = state.units.find((u) => u.uid === unitUid && u.hp > 0);
-  if (!unit || unit.owner !== state.activePlayer || !canCaptureHere(state, unit)) return state;
+  if (!unit || unit.owner !== state.activePlayer || !canCaptureHere(state, unit, opts?.allowActed)) return state;
 
   const idx = unit.y * state.w + unit.x;
   const terrainType = state.terrain[idx];
@@ -35,7 +45,7 @@ export function applyCaptureStructure(state: BattleState, unitUid: number): Batt
   const remaining = Math.max(0, curHp - Math.max(1, unit.hp));
   const captureHp = { ...(state.captureHp ?? {}) };
   const owners = [...state.owners];
-  const units = state.units.map((u) => (u.uid === unitUid ? { ...u, moved: true, acted: true } : u));
+  const units = state.units.map((u) => (u.uid === unitUid ? { ...u, moved: true, acted: true, capturedThisTurn: true } : u));
   const unitName = unit.name || getUnitDef(unit.defId).name;
   const structName = TERRAIN_NAMES[terrainType] ?? 'Structure';
 

@@ -397,4 +397,123 @@ describe('Authentic Armies of Gielinor Rules', () => {
     const knightAfter = afterBossTurn.units.find((u) => u.uid === 1)!;
     expect(knightAfter.hp).toBeLessThan(25);
   });
+
+  it('reliably captures a Portal with Barbarian Spearwoman even when shooting from range, without double-capturing or requiring re-entry', () => {
+    const camp = loadBandos();
+    const base = createBattleState(camp, camp.missions[0]);
+    const terrain = new Array<number>(base.w * base.h).fill(TERRAIN.OPEN);
+    const owners = new Array<number>(base.w * base.h).fill(-1);
+    const portalIdx = 4 * base.w + 4;
+    terrain[portalIdx] = TERRAIN.PORTAL; // 15 HP
+
+    let state = {
+      ...base,
+      terrain,
+      owners,
+      captureHp: {},
+      units: [
+        // Barbarian Spearwoman (defId 3, 7 Str, Range 2-3, Captures) beside Portal
+        { uid: 1, defId: 3, owner: 0, x: 3, y: 4, hp: 7, maxHp: 7, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        // Enemy Goblin at (6, 4) -> range 2 from Portal (4, 4)
+        { uid: 2, defId: 52, owner: 1, x: 6, y: 4, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        // Distant enemy so battle doesn't end immediately when Goblin dies
+        { uid: 3, defId: 52, owner: 1, x: 11, y: 11, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+      ],
+    };
+
+    // Turn 1: Move onto Portal, fire ranged spear at Goblin (acted = true!), then End Turn -> STILL ticks capture (15 -> 8)!
+    state = moveUnit(state, 1, 4, 4);
+    state = attackUnit(state, 1, 2);
+    expect(state.units.find((u) => u.uid === 1)!.acted).toBe(true);
+    state = endPlayerTurn(state);
+    expect(state.captureHp?.[portalIdx]).toBe(8);
+    expect(state.owners[portalIdx]).toBe(-1);
+
+    // Turn 2: Manually click Capture (8 - currentHp), then End Turn -> must NOT double-tick on same turn!
+    const hpT2 = state.units.find((u) => u.uid === 1)!.hp;
+    const expectedAfterT2 = 8 - hpT2;
+    state = captureStructure(state, 1);
+    expect(state.captureHp?.[portalIdx]).toBe(expectedAfterT2);
+    state = endPlayerTurn(state);
+    expect(state.captureHp?.[portalIdx]).toBe(expectedAfterT2);
+    expect(state.owners[portalIdx]).toBe(-1);
+
+    // Turn 3: End Turn while standing on Portal -> finishes capture (1 -> 0) with zero re-entry needed!
+    state = endPlayerTurn(state);
+    expect(state.owners[portalIdx]).toBe(0);
+    expect(state.captureHp?.[portalIdx]).toBeUndefined();
+  });
+
+  it('supports diverse mission objectives: capture_portal, capture_structures, dominate, VIP hero protection, and Bandos variety', () => {
+    const camp = loadBandos();
+    const kinds = new Set(camp.missions.map((m) => m.objective?.kind));
+    expect(kinds.has('dominate')).toBe(true);
+    expect(kinds.has('capture_portal')).toBe(true);
+    expect(kinds.has('capture_structures')).toBe(true);
+    expect(kinds.has('eliminate_all')).toBe(true);
+    expect(kinds.has('defeat_boss')).toBe(true);
+
+    // 1. capture_portal wins immediately upon seizing the last enemy Portal (even while enemies are still alive!)
+    const base = createBattleState(camp, camp.missions[0]);
+    const terrain = new Array<number>(base.w * base.h).fill(TERRAIN.OPEN);
+    const owners = new Array<number>(base.w * base.h).fill(-1);
+    const portalIdx = 4 * base.w + 4;
+    terrain[portalIdx] = TERRAIN.PORTAL;
+    owners[portalIdx] = 1;
+    let pState = {
+      ...base,
+      terrain,
+      owners,
+      objective: { kind: 'capture_portal' as const },
+      captureHp: { [portalIdx]: 5 },
+      units: [
+        { uid: 1, defId: 0, owner: 0, x: 4, y: 4, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        { uid: 2, defId: 54, owner: 1, x: 10, y: 10, hp: 20, maxHp: 20, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+      ],
+    };
+    pState = captureStructure(pState, 1);
+    expect(pState.status).toBe('victory');
+
+    // 2. capture_structures wins upon holding target count of Watchtowers
+    const tTerrain = new Array<number>(base.w * base.h).fill(TERRAIN.OPEN);
+    const tOwners = new Array<number>(base.w * base.h).fill(-1);
+    tTerrain[3 * base.w + 3] = TERRAIN.TOWER;
+    tOwners[3 * base.w + 3] = 0; // already hold 1/2
+    const t2Idx = 4 * base.w + 4;
+    tTerrain[t2Idx] = TERRAIN.TOWER;
+    let tState = {
+      ...base,
+      terrain: tTerrain,
+      owners: tOwners,
+      objective: { kind: 'capture_structures' as const, terrain: TERRAIN.TOWER, count: 2, label: 'both Watchtowers' },
+      captureHp: { [t2Idx]: 5 },
+      units: [
+        { uid: 1, defId: 0, owner: 0, x: 4, y: 4, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        { uid: 2, defId: 54, owner: 1, x: 10, y: 10, hp: 20, maxHp: 20, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+      ],
+    };
+    tState = captureStructure(tState, 1);
+    expect(tState.status).toBe('victory');
+
+    // 3. dominate wins upon controlling targetCount structures simultaneously
+    const dTerrain = new Array<number>(base.w * base.h).fill(TERRAIN.OPEN);
+    const dOwners = new Array<number>(base.w * base.h).fill(-1);
+    dTerrain[1 * base.w + 1] = TERRAIN.VILLAGE; dOwners[1 * base.w + 1] = 0;
+    dTerrain[1 * base.w + 3] = TERRAIN.PORTAL;  dOwners[1 * base.w + 3] = 0;
+    const v3Idx = 4 * base.w + 4;
+    dTerrain[v3Idx] = TERRAIN.VILLAGE;
+    let dState = {
+      ...base,
+      terrain: dTerrain,
+      owners: dOwners,
+      objective: { kind: 'dominate' as const, targetCount: 3 },
+      captureHp: { [v3Idx]: 5 },
+      units: [
+        { uid: 1, defId: 0, owner: 0, x: 4, y: 4, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        { uid: 2, defId: 54, owner: 1, x: 10, y: 10, hp: 20, maxHp: 20, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+      ],
+    };
+    dState = captureStructure(dState, 1);
+    expect(dState.status).toBe('victory');
+  });
 });

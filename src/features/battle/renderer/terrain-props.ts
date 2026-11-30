@@ -107,10 +107,10 @@ export function drawTileProp(
 /** Pass 4 overlay: draws a crisp amber capture meter ABOVE any partially captured structure. */
 export function drawCaptureProgressBar(
   ctx: CanvasRenderingContext2D, terrainType: number, captureRemaining: number,
-  cx: number, cy: number, hw: number, hh: number,
+  cx: number, cy: number, hw: number, hh: number, forceShow = false,
 ): void {
   const maxStructHp = getStructureMaxHp(terrainType);
-  if (maxStructHp <= 0 || captureRemaining >= maxStructHp) return;
+  if (maxStructHp <= 0 || (!forceShow && captureRemaining >= maxStructHp)) return;
   const bw = Math.max(32, hw * 1.15);
   const bh = Math.max(5, hh * 0.3);
   const bx = cx - bw / 2;

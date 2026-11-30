@@ -38,6 +38,7 @@ export function OptionsModal({
   const setOption = <K extends keyof GameOptions>(key: K, value: GameOptions[K]) => {
     const next = { ...options, [key]: value };
     soundEngine.setVolumes(next.sfxVolume, next.musicVolume);
+    if (key === 'musicVolume' && typeof value === 'number' && value > 0) soundEngine.startMusic();
     onUpdateOptions(next);
   };
 

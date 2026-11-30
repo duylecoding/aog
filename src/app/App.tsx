@@ -48,10 +48,15 @@ export function App() {
   const cacheRef = useRef<Map<string, CampaignData>>(new Map());
 
   useEffect(() => { soundEngine.setVolumes(profile.options.sfxVolume, profile.options.musicVolume); }, [profile.options.sfxVolume, profile.options.musicVolume]);
+  useEffect(() => { soundEngine.setMusicMode(screen === 'battle' ? 'battle' : 'menu'); }, [screen]);
   useEffect(() => {
     const startAudio = () => { if (profile.options.musicVolume > 0) soundEngine.startMusic(); };
     window.addEventListener('pointerdown', startAudio, { once: true });
-    return () => window.removeEventListener('pointerdown', startAudio);
+    window.addEventListener('keydown', startAudio, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', startAudio);
+      window.removeEventListener('keydown', startAudio);
+    };
   }, [profile.options.musicVolume]);
   useEffect(() => {
     fetch('./data/campaigns-index.json')

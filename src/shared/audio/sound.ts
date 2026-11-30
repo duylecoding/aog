@@ -1,3 +1,5 @@
+import { MedievalMusicPlayer, type MusicMode } from './music';
+
 export type SfxName =
   | 'click'
   | 'select'
@@ -49,7 +51,8 @@ class FantasySoundEngine {
   private loading = new Set<string>();
   private preloaded = false;
   private sfxVol = 0.55;
-  private musicVol = 0;
+  private musicVol = 0.35;
+  private music = new MedievalMusicPlayer();
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -108,6 +111,11 @@ class FantasySoundEngine {
     if (this.musicGain && this.ctx) {
       this.musicGain.gain.setTargetAtTime(this.musicVol, this.ctx.currentTime, 0.05);
     }
+    if (this.musicVol > 0) {
+      if (this.ctx) this.startMusic();
+    } else {
+      this.stopMusic();
+    }
   }
 
   private playBuffer(buf: AudioBuffer, gainScale = 1, jitter = 0.03): void {
@@ -142,13 +150,18 @@ class FantasySoundEngine {
     });
   }
 
+  setMusicMode(mode: MusicMode): void {
+    this.music.setMode(mode, () => ({ ctx: this.ctx, dest: this.musicGain, vol: this.musicVol }));
+  }
+
   startMusic(): void {
-    // Authentic AoG uses silence / SFX rather than artificial WebAudio oscillator music
-    this.ensureContext();
+    if (this.musicVol <= 0) return;
+    if (!this.ensureContext()) return;
+    this.music.start(() => ({ ctx: this.ctx, dest: this.musicGain, vol: this.musicVol }));
   }
 
   stopMusic(): void {
-    // No oscillator music loop to tear down
+    this.music.stop();
   }
 }
 

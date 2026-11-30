@@ -64,7 +64,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
 
 export const DEFAULT_OPTIONS: GameOptions = {
   sfxVolume: 0.55,
-  musicVolume: 0,
+  musicVolume: 0.35,
   aiDifficulty: 'tactical',
   fogOfWar: false,
   showGridCoords: false,
@@ -91,6 +91,7 @@ export const DEFAULT_PROFILE: PlayerProfile = {
 };
 
 const PROFILE_KEY = 'aog_profile_v2';
+const MUSIC_MIGRATION_KEY = 'aog_music_v3_enabled';
 const PROGRESS_KEY = 'aog_progress_v2';
 const QUICKSAVE_KEY = 'aog_quicksave_v2';
 const MEDAL_RANK: Record<'bronze' | 'silver' | 'gold', number> = { bronze: 1, silver: 2, gold: 3 };
@@ -101,10 +102,15 @@ export function loadProfile(): PlayerProfile {
     const raw = localStorage.getItem(PROFILE_KEY);
     if (!raw) return { ...DEFAULT_PROFILE };
     const parsed = JSON.parse(raw) as Partial<PlayerProfile>;
+    const options = { ...DEFAULT_OPTIONS, ...(parsed.options ?? {}) };
+    if (options.musicVolume === 0 && !localStorage.getItem(MUSIC_MIGRATION_KEY)) {
+      options.musicVolume = DEFAULT_OPTIONS.musicVolume;
+      localStorage.setItem(MUSIC_MIGRATION_KEY, '1');
+    }
     return {
       commanderName: typeof parsed.commanderName === 'string' && parsed.commanderName.trim() ? parsed.commanderName : DEFAULT_PROFILE.commanderName,
       coatOfArms: { ...DEFAULT_COAT_OF_ARMS, ...(parsed.coatOfArms ?? {}) },
-      options: { ...DEFAULT_OPTIONS, ...(parsed.options ?? {}) },
+      options,
       customArmy: { ...DEFAULT_CUSTOM_ARMY, ...(parsed.customArmy ?? {}) },
       unlockedAchievements: Array.isArray(parsed.unlockedAchievements) ? parsed.unlockedAchievements : [],
       highscores: Array.isArray(parsed.highscores) ? parsed.highscores : [],

@@ -66,6 +66,7 @@ export const MOVE_COSTS: number[][] = [
 
 export const CAPTURABLE_TERRAINS = new Set<number>([
   TERRAIN.PORTAL,
+  TERRAIN.TEMP_PORTAL,
   TERRAIN.VILLAGE,
   TERRAIN.TOWER,
   TERRAIN.TEMPLE,
@@ -95,7 +96,7 @@ export function getTerrainIncome(terrainType: number): number {
 
 /** Authentic AoG structure capture defense HP (Barbarian Str 5 -> Village 2t, Portal/Tower 3t, Temple 4t). */
 export function getStructureMaxHp(terrainType: number): number {
-  if (terrainType === TERRAIN.VILLAGE) return 10;
+  if (terrainType === TERRAIN.VILLAGE || terrainType === TERRAIN.TEMP_PORTAL) return 10;
   if (terrainType === TERRAIN.PORTAL) return 15;
   if (terrainType === TERRAIN.TOWER) return 15;
   if (terrainType === TERRAIN.TEMPLE) return 20;

@@ -4,6 +4,7 @@ export * from './capture';
 export * from './combat';
 export * from './fog';
 export * from './grid';
+export * from './objectives';
 export * from './ranks';
 export * from './state';
 export * from './targeting';

@@ -63,7 +63,7 @@ export function applyAuthenticTurnStart(state: BattleState, nextPlayer: number):
       hp = Math.min(u.maxHp, hp + regen);
     }
 
-    return { ...u, hp, moved: false, acted: false, blessed: false, abilityCooldown: Math.max(0, (u.abilityCooldown ?? 0) - 1) };
+    return { ...u, hp, moved: false, acted: false, capturedThisTurn: false, blessed: false, abilityCooldown: Math.max(0, (u.abilityCooldown ?? 0) - 1) };
   });
 
   const activeHelpers = units.filter((u) => u.hp > 0 && u.owner === nextPlayer);

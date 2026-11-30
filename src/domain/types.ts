@@ -63,6 +63,13 @@ export interface FactionDef {
   units: number[];
 }
 
+export type MissionObjective =
+  | { kind: 'defeat_boss' }
+  | { kind: 'capture_portal' }
+  | { kind: 'capture_structures'; terrain: number; count: number; label: string }
+  | { kind: 'dominate'; targetCount: number }
+  | { kind: 'eliminate_all' };
+
 export interface MissionDef {
   id: number;
   mid: number;
@@ -80,6 +87,7 @@ export interface MissionDef {
   flags: number;
   goldTurnTarget: number;
   goldDamageTarget: number;
+  objective?: MissionObjective;
   map: CompactMap;
 }
 
@@ -110,6 +118,7 @@ export interface UnitInstance {
   maxHp: number;
   moved: boolean;
   acted: boolean;
+  capturedThisTurn?: boolean;
   trinket: number;
   flags: number;
   name?: string;
@@ -221,6 +230,7 @@ export interface BattleState {
   activeWalk?: WalkAnimation | null;
   lastClash?: BattleClashEvent | null;
   status: 'playing' | 'victory' | 'defeat';
+  objective: MissionObjective;
   objectiveText: string;
   damageTaken: number;
   damageDealt: number;

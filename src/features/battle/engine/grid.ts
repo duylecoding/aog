@@ -2,7 +2,7 @@ import { GAME_RULES, UNIT_ID } from '@/domain/constants';
 import { getMoveCost } from '@/domain/terrain';
 import { getTrinket } from '@/domain/trinkets';
 import type { BattleState, UnitInstance } from '@/domain/types';
-import { getUnitDef } from '@/domain/units';
+import { getUnitDef, ROLES } from '@/domain/units';
 
 export interface TileCoord {
   x: number;
@@ -40,7 +40,8 @@ export function getUnitAt(state: BattleState, x: number, y: number): UnitInstanc
 
 /**
  * Computes the exact Dijkstra walking grid centered on `unit`'s current tile `(unit.x, unit.y)`.
- * Allies can be passed through (not stopped on); enemies block movement; terrain costs follow AoG gm.h.
+ * Authentic AoG: all units (both friendly and enemy) physically block ground movement paths;
+ * only Flying units can fly over occupied tiles (still cannot land on them).
  */
 export function computeWalkingGrid(
   state: BattleState,
@@ -82,7 +83,7 @@ export function computeWalkingGrid(
       if (stepCost < 0) continue;
 
       const occupant = getUnitAt(state, nx, ny);
-      if (occupant && !areAllies(state, occupant.owner, unit.owner)) continue;
+      if (occupant && def.role !== ROLES.FLYING) continue;
 
       const nextCost = cur.cost + stepCost;
       if (nextCost > budget) continue;
