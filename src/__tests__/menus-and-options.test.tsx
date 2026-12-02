@@ -25,7 +25,7 @@ describe('Options, Skirmish Setup & Battle Undo Critical UI Flows', () => {
     vi.restoreAllMocks();
   });
 
-  it('OptionsModal keeps battle clash popup OFF by default, toggles it, and omits campaign AI strength', () => {
+  it('OptionsModal keeps battle clash popup OFF by default, toggles it, and configures campaign AI difficulty', () => {
     const onUpdate = vi.fn();
     render(
       <OptionsModal
@@ -38,8 +38,9 @@ describe('Options, Skirmish Setup & Battle Undo Critical UI Flows', () => {
       />,
     );
 
-    expect(screen.queryByText(/AI Difficulty/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/AI Strength/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/Campaign AI Difficulty/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Master' }));
+    expect(onUpdate).toHaveBeenCalledWith(expect.objectContaining({ aiDifficulty: 'master' }));
 
     const popupToggle = screen.getByRole('button', { name: /Battle Clash Popup/i });
     expect(popupToggle).toHaveAttribute('aria-pressed', 'false');

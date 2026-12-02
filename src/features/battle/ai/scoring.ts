@@ -1,8 +1,8 @@
-import { GAME_RULES, UNIT_ID } from '@/domain/constants';
+import { ABILITY_ID, GAME_RULES, UNIT_ID } from '@/domain/constants';
 import { CAPTURABLE_TERRAINS, getMoveCost, getTerrainDefenseBonusPct, TERRAIN } from '@/domain/terrain';
 import type { BattleState, UnitDef, UnitInstance } from '@/domain/types';
 import { canUnitCapture, getUnitDef, ROLES, UNIT_FLAGS } from '@/domain/units';
-import { areAllies, getAttackableTargets, getEffectiveRange, manhattan, previewCombat } from '../engine';
+import { areAllies, getAttackableTargets, getEffectiveRange, getEffectiveStrength, isTileSmoked, manhattan, previewCombat } from '../engine';
 import type { AiWeights } from './weights';
 
 const DIRS: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -37,12 +37,17 @@ export function buildGoalDistanceField(state: BattleState, sampleDef: UnitDef, g
 
 export function estimateTileThreat(state: BattleState, x: number, y: number, owner: number): number {
   let threat = 0;
+  const targetSmoked = isTileSmoked(state, x, y);
   for (const enemy of state.units) {
     if (enemy.hp <= 0 || areAllies(state, enemy.owner, owner)) continue;
     const edef = getUnitDef(enemy.defId);
     const d = manhattan(x, y, enemy.x, enemy.y);
-    if (d <= edef.speed + edef.maxRange) {
-      threat += enemy.hp * (d <= edef.maxRange + 1 ? 0.65 : 0.35);
+    const immobilized = (enemy.entangledTurns ?? 0) > 0;
+    if (immobilized && (d < edef.minRange || d > edef.maxRange)) continue;
+    if ((targetSmoked || isTileSmoked(state, enemy.x, enemy.y)) && (edef.minRange > 1 || (immobilized && d > 1))) continue;
+    const reach = immobilized ? edef.maxRange : edef.speed + edef.maxRange;
+    if (d <= reach) {
+      threat += getEffectiveStrength(enemy) * (d <= edef.maxRange + 1 ? 0.65 : 0.35);
     }
   }
   return threat;
@@ -116,9 +121,17 @@ export function scoreCandidateTile(ctx: TileScoreContext, x: number, y: number):
   let score = terrainDef * w.terrainDefenseBonus * (isVipBoss ? 2.6 : def.role === ROLES.SUPPORT ? 1.6 : 1);
   if (tileType === TERRAIN.TOWER && def.maxRange >= 2) score += 24;
 
+  const smoked = isTileSmoked(state, x, y);
+  if (smoked && def.minRange >= 2) score -= 28;
+  else if (smoked && def.minRange <= 1 && enemies.some((e) => getUnitDef(e.defId).maxRange >= 2)) score += 12;
+
   const isCapturer = canUnitCapture(def);
-  if (isCapturer && CAPTURABLE_TERRAINS.has(tileType) && (state.owners[idx] < 0 || !areAllies(state, state.owners[idx], playerIdx))) {
-    score += tileType === TERRAIN.PORTAL ? w.portalCaptureBonus : w.villageCaptureBonus;
+  const isRivalOrNeutral = state.owners[idx] < 0 || !areAllies(state, state.owners[idx], playerIdx);
+  if (isCapturer && CAPTURABLE_TERRAINS.has(tileType) && isRivalOrNeutral) {
+    const isPortal = tileType === TERRAIN.PORTAL || tileType === TERRAIN.TEMP_PORTAL;
+    score += isPortal ? w.portalCaptureBonus : tileType === TERRAIN.TOWER || tileType === TERRAIN.TEMPLE ? w.villageCaptureBonus + 14 : w.villageCaptureBonus;
+  } else if (!isCapturer && (tileType === TERRAIN.PORTAL || tileType === TERRAIN.TEMP_PORTAL) && state.owners[idx] >= 0 && !areAllies(state, state.owners[idx], playerIdx)) {
+    score += 14;
   }
 
   if (isVipBoss && hasLivingGuards) {
@@ -151,7 +164,7 @@ export function scoreCandidateTile(ctx: TileScoreContext, x: number, y: number):
     } else if (allies.length > 0) {
       const adjAllies = allies.filter((a) => manhattan(x, y, a.x, a.y) === 1).length;
       const nearAlly = Math.min(...allies.map((a) => manhattan(x, y, a.x, a.y)));
-      score += adjAllies * 20 - nearAlly * 4;
+      score += adjAllies * (def.abilityId === ABILITY_ID.NATURES_MIGHT ? 24 : 20) - nearAlly * 4;
     }
     score -= threat * Math.max(0.8, w.threatPenalty) * 2.2;
     return score;

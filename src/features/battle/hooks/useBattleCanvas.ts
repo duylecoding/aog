@@ -1,9 +1,45 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject, type PointerEvent, type WheelEvent } from 'react';
 import { DEFAULT_COAT_OF_ARMS, type CoatOfArmsConfig } from '@/domain/heraldry';
 import type { BattleState } from '@/domain/types';
+import { getUnitDef, ROLES } from '@/domain/units';
+import { soundEngine } from '@/shared/audio/sound';
 import type { GameOptions } from '@/shared/storage/profile';
-import { selectTile } from '../engine';
-import { createInitialCamera, pickTileOrUnitAtScreen, renderBattleCanvas, type Camera } from '../renderer';
+import { coordKey, isHumanPlayer, selectTile } from '../engine';
+import { createInitialCamera, pickTileOrUnitAtScreen, renderBattleCanvas, TILE_H, TILE_W, type Camera } from '../renderer';
+
+export function playTransitionSfx(prev: BattleState, next: BattleState): void {
+  if (prev.status === 'playing' && next.status === 'victory') { soundEngine.play('victory'); return; }
+  if (prev.status === 'playing' && next.status === 'defeat') { soundEngine.play('defeat'); return; }
+  if (next.lastAction && next.lastAction.ts !== prev.lastAction?.ts) {
+    if (next.lastAction.type === 'move') soundEngine.play(next.godPower > prev.godPower ? 'capture' : 'move');
+    else if (next.lastAction.type === 'summon') soundEngine.play('summon');
+    else if (next.lastAction.type === 'attack') {
+      const atk = prev.units.find((u) => u.uid === prev.selectedUid) ?? next.units.find((u) => u.x === next.lastAction?.fromX && u.y === next.lastAction?.fromY);
+      const role = atk ? getUnitDef(atk.defId).role : ROLES.MELEE;
+      soundEngine.play(role === ROLES.RANGED ? 'ranged' : role === ROLES.MAGE ? 'magic' : 'attack');
+    } else if (next.lastAction.type === 'ability') {
+      const latest = next.floating[next.floating.length - 1];
+      const txt = latest?.text ?? '';
+      const sfx = latest?.kind === 'capture' ? (txt.includes('TURN') || txt === 'CAPTURED!' ? 'capture' : 'select')
+        : latest?.kind === 'heal' ? 'heal'
+          : txt === 'CURSED' || txt === 'POISONED' || txt === 'WEAKENED' || txt === 'ENTANGLED' || txt === 'PARALYZED!' ? 'curse'
+            : txt === 'RAISE!' || txt === 'RAISED!' || txt === 'PORTAL!' ? 'summon'
+              : latest?.kind === 'gold' || txt.startsWith('RANK') || txt === 'SHIELDED' || txt === 'REFRESH!' || txt === 'EQUIPPED' || txt.includes('PWR') || txt.includes('SPD') || txt === 'VAMPIRIC' || txt === 'CLONE GUARD' ? 'power'
+                : txt === 'BREACHED!' ? 'attack' : 'magic';
+      soundEngine.play(sfx);
+    }
+    return;
+  }
+  if (next.activePlayer === 0 && (prev.activePlayer !== 0 || next.turn > prev.turn)) soundEngine.play('turn');
+  else if (next.selectedUid !== null && next.selectedUid !== prev.selectedUid) soundEngine.play('select');
+  else if (next.selectedPortal !== null && next.selectedPortal !== prev.selectedPortal) soundEngine.play('click');
+}
+
+export interface PendingAbilityState {
+  unitUid: number;
+  label: string;
+  targets: Array<{ x: number; y: number }>;
+}
 
 interface UseBattleCanvasArgs {
   state: BattleState;
@@ -11,6 +47,11 @@ interface UseBattleCanvasArgs {
   optionsRef: MutableRefObject<GameOptions | undefined>;
   crestRef: MutableRefObject<CoatOfArmsConfig | undefined>;
   isOpponentTurn: boolean;
+  pendingAbility?: PendingAbilityState | null;
+  resetVersion?: number;
+  onSelectAbilityTarget?: (tx: number, ty: number) => void;
+  onCancelAbility?: () => void;
+  onCycleReadyUnit?: () => void;
   onUpdateState: (next: BattleState) => void;
   applyNext: (next: BattleState) => void;
 }
@@ -23,18 +64,33 @@ const PAN_MAP: Record<string, [number, number]> = {
 };
 
 export function useBattleCanvas({
-  state, stateRef, optionsRef, crestRef, isOpponentTurn, onUpdateState, applyNext,
+  state, stateRef, optionsRef, crestRef, isOpponentTurn,
+  pendingAbility, resetVersion, onSelectAbilityTarget, onCancelAbility, onCycleReadyUnit, onUpdateState, applyNext,
 }: UseBattleCanvasArgs) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [viewport, setViewport] = useState({ w: window.innerWidth, h: window.innerHeight });
   const [hoveredTile, setHoveredTile] = useState<{ x: number; y: number } | null>(null);
   const hoveredRef = useRef(hoveredTile);
   hoveredRef.current = hoveredTile;
+  const pendingAbilityRef = useRef(pendingAbility ?? null);
+  pendingAbilityRef.current = pendingAbility ?? null;
+  const pendingTargetSet = useMemo(
+    () => (pendingAbility ? new Set(pendingAbility.targets.map((t) => coordKey(t.x, t.y))) : undefined),
+    [pendingAbility],
+  );
+  const pendingTargetSetRef = useRef(pendingTargetSet);
+  pendingTargetSetRef.current = pendingTargetSet;
+  const onSelectAbilityRef = useRef(onSelectAbilityTarget);
+  onSelectAbilityRef.current = onSelectAbilityTarget;
+  const onCancelAbilityRef = useRef(onCancelAbility);
+  onCancelAbilityRef.current = onCancelAbility;
+  const onCycleReadyRef = useRef(onCycleReadyUnit);
+  onCycleReadyRef.current = onCycleReadyUnit;
 
   const focusPoint = useMemo(() => {
     const p0 = state.units.filter((u) => u.owner === 0 && u.hp > 0);
     return p0.length === 0 ? undefined : { x: p0.reduce((s, u) => s + u.x, 0) / p0.length, y: p0.reduce((s, u) => s + u.y, 0) / p0.length };
-  }, [state.campaignId, state.missionId]);
+  }, [state.campaignId, state.missionId, resetVersion]);
 
   const camRef = useRef<Camera>(createInitialCamera(state.w, state.h, window.innerWidth, window.innerHeight, focusPoint));
   const dragRef = useRef({ active: false, moved: false, lastX: 0, lastY: 0 });
@@ -44,7 +100,7 @@ export function useBattleCanvas({
 
   useEffect(() => {
     camRef.current = createInitialCamera(state.w, state.h, viewport.w, viewport.h, focusPoint);
-  }, [state.campaignId, state.missionId]);
+  }, [state.campaignId, state.missionId, resetVersion]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -66,8 +122,12 @@ export function useBattleCanvas({
         const step = 36 / camRef.current.zoom;
         camRef.current.x += dir[0] * step;
         camRef.current.y += dir[1] * step;
-      } else if (e.key === 'Escape' && stateRef.current.activePlayer === 0) {
-        onUpdateState({ ...stateRef.current, selectedUid: null, selectedPortal: null });
+      } else if (e.key === 'Tab' && stateRef.current.status === 'playing' && isHumanPlayer(stateRef.current, stateRef.current.activePlayer)) {
+        e.preventDefault();
+        onCycleReadyRef.current?.();
+      } else if (e.key === 'Escape' && isHumanPlayer(stateRef.current, stateRef.current.activePlayer)) {
+        if (pendingAbilityRef.current) onCancelAbilityRef.current?.();
+        else onUpdateState({ ...stateRef.current, selectedUid: null, selectedPortal: null, selectedEquipmentId: null });
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -94,6 +154,7 @@ export function useBattleCanvas({
         showGridCoords: optionsRef.current?.showGridCoords,
         playerColor: customPrimary,
         animationSpeed: optionsRef.current?.animationSpeed,
+        abilityTargets: pendingAbilityRef.current?.targets,
       });
       rafId = requestAnimationFrame(frame);
     };
@@ -107,6 +168,7 @@ export function useBattleCanvas({
   };
 
   const handlePointerDown = (e: PointerEvent<HTMLCanvasElement>) => {
+    if (e.button === 2) return;
     dragRef.current = { active: true, moved: false, lastX: e.clientX, lastY: e.clientY };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
@@ -125,17 +187,36 @@ export function useBattleCanvas({
         return;
       }
     }
-    const { tx, ty } = pickTileOrUnitAtScreen(stateRef.current, local.x, local.y, camRef.current, viewport.w, viewport.h);
+    const { tx, ty } = pickTileOrUnitAtScreen(
+      stateRef.current, local.x, local.y, camRef.current, viewport.w, viewport.h, pendingTargetSetRef.current,
+    );
     setHoveredTile(tx >= 0 && ty >= 0 && tx < state.w && ty < state.h ? (p) => (p?.x === tx && p?.y === ty ? p : { x: tx, y: ty }) : null);
   };
 
   const handlePointerUp = (e: PointerEvent<HTMLCanvasElement>) => {
+    if (e.button === 2) {
+      if (pendingAbilityRef.current) {
+        onCancelAbilityRef.current?.();
+      } else if (!isOpponentTurn && isHumanPlayer(stateRef.current, stateRef.current.activePlayer) && stateRef.current.selectedEquipmentId != null) {
+        onUpdateState({ ...stateRef.current, selectedEquipmentId: null });
+      }
+      return;
+    }
     const wasDrag = dragRef.current.moved;
     dragRef.current.active = false;
-    if (!wasDrag && !isOpponentTurn && stateRef.current.activePlayer === 0) {
+    if (!wasDrag && !isOpponentTurn && isHumanPlayer(stateRef.current, stateRef.current.activePlayer)) {
       const local = toLocal(e.clientX, e.clientY);
-      const { tx, ty } = pickTileOrUnitAtScreen(stateRef.current, local.x, local.y, camRef.current, viewport.w, viewport.h);
-      if (tx >= 0 && ty >= 0 && tx < state.w && ty < state.h) applyNext(selectTile(stateRef.current, tx, ty));
+      const { tx, ty } = pickTileOrUnitAtScreen(
+        stateRef.current, local.x, local.y, camRef.current, viewport.w, viewport.h, pendingTargetSetRef.current,
+      );
+      if (tx >= 0 && ty >= 0 && tx < state.w && ty < state.h) {
+        if (pendingAbilityRef.current) {
+          if (pendingTargetSetRef.current?.has(coordKey(tx, ty))) onSelectAbilityRef.current?.(tx, ty);
+          else onCancelAbilityRef.current?.();
+        } else {
+          applyNext(selectTile(stateRef.current, tx, ty));
+        }
+      }
     }
   };
 
@@ -147,8 +228,13 @@ export function useBattleCanvas({
     camRef.current.zoom = Math.max(0.45, Math.min(2.2, camRef.current.zoom * factor));
   };
 
+  const focusTile = useCallback((tx: number, ty: number) => {
+    camRef.current.x = -(tx - ty) * (TILE_W / 2);
+    camRef.current.y = -(tx + ty) * (TILE_H / 2);
+  }, []);
+
   return {
-    canvasRef, camRef, viewport, hoveredTile, resetCamera, zoomBy,
+    canvasRef, camRef, viewport, hoveredTile, resetCamera, zoomBy, focusTile,
     handlePointerDown, handlePointerMove, handlePointerUp, handleWheel,
   };
 }

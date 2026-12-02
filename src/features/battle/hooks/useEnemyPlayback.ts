@@ -11,16 +11,19 @@ interface UseEnemyPlaybackArgs {
   viewport: { w: number; h: number };
   campaignId: string;
   missionId: number;
+  resetVersion?: number;
   applyNext: (next: BattleState) => void;
 }
 
 export function useEnemyPlayback({
-  stateRef, optionsRef, camRef, viewport, campaignId, missionId, applyNext,
+  stateRef, optionsRef, camRef, viewport, campaignId, missionId, resetVersion, applyNext,
 }: UseEnemyPlaybackArgs) {
   const [enemyTurnActive, setEnemyTurnActive] = useState(false);
   const playbackRef = useRef<{ queue: BattleState[]; timer: ReturnType<typeof setTimeout> | null }>({ queue: [], timer: null });
+  const sessionRef = useRef(0);
 
   const stopPlayback = useCallback(() => {
+    sessionRef.current += 1;
     if (playbackRef.current.timer) {
       clearTimeout(playbackRef.current.timer);
       playbackRef.current.timer = null;
@@ -29,10 +32,11 @@ export function useEnemyPlayback({
     setEnemyTurnActive(false);
   }, []);
 
-  useEffect(() => stopPlayback, [stopPlayback, campaignId, missionId]);
+  useEffect(() => stopPlayback, [stopPlayback, campaignId, missionId, resetVersion]);
 
   const startEnemyPlayback = useCallback((baseState: BattleState, weights: AiWeights) => {
     stopPlayback();
+    const mySession = sessionRef.current;
     const steps = collectEnemyTurnPlayback(baseState, weights);
     if (steps.length === 0) return;
     if (steps.length === 1) { applyNext(steps[0]); return; }
@@ -40,6 +44,7 @@ export function useEnemyPlayback({
     setEnemyTurnActive(true);
 
     const advance = () => {
+      if (mySession !== sessionRef.current) return;
       const nextRaw = playbackRef.current.queue.shift();
       if (!nextRaw) { setEnemyTurnActive(false); return; }
       const now = Date.now();
@@ -77,5 +82,5 @@ export function useEnemyPlayback({
     if (finalStep) applyNext(finalStep);
   }, [applyNext, stopPlayback]);
 
-  return { enemyTurnActive, startEnemyPlayback, skipEnemyPlayback };
+  return { enemyTurnActive, startEnemyPlayback, skipEnemyPlayback, stopPlayback };
 }

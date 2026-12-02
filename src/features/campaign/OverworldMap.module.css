@@ -94,6 +94,9 @@
   font-size: 0.76rem;
   color: var(--text-secondary);
 }
+.multiBadge { border-color: var(--border-gold); color: var(--text-gold); background: rgba(212, 175, 76, 0.16); font-weight: 700; }
+.equipRewardRow { display: flex; flex-direction: column; gap: 0.28rem; margin-top: 0.15rem; }
+.equipBadge { align-self: flex-start; padding: 0.24rem 0.55rem; border-radius: var(--radius-sm); background: rgba(79, 212, 232, 0.12); border: 1px solid rgba(79, 212, 232, 0.45); color: #8be8f5; font-size: 0.8rem; font-weight: 600; }
 
 .missionDesc { margin: 0; color: var(--text-primary); font-size: 0.9rem; line-height: 1.48; }
 

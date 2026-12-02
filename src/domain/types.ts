@@ -2,48 +2,22 @@ export type GodId = -1 | 0 | 1 | 2 | 3 | 4 | 5;
 
 export type UnitRole = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
+export type UnitFacing = 'se' | 'sw' | 'nw' | 'ne';
+
 export interface UnitDef {
-  id: number;
-  name: string;
-  role: UnitRole;
-  god: GodId;
-  level: number;
-  speed: number;
-  maxStr: number;
-  vision: number;
-  minRange: number;
-  maxRange: number;
-  cost: number;
-  size: number;
-  flags: number;
-  rankReq: number;
-  abilityId: number;
-  abilityName?: string;
-  abilityDesc?: string;
+  id: number; name: string; role: UnitRole; god: GodId; level: number;
+  speed: number; maxStr: number; vision: number; minRange: number; maxRange: number;
+  cost: number; size: number; flags: number; rankReq: number; abilityId: number;
+  abilityName?: string; abilityDesc?: string;
 }
 
 export interface TileMod {
-  x: number;
-  y: number;
-  name?: string;
-  mf: number;
-  ownr: number;
-  tag: number;
-  god: number;
+  x: number; y: number; name?: string; mf: number; ownr: number; tag: number; god: number;
 }
 
 export interface MapUnitSeed {
-  c: number;
-  o: number;
-  str: number;
-  max: number;
-  x: number;
-  y: number;
-  mf: number;
-  tag: number;
-  obj: number;
-  tnk: number;
-  nm?: string;
+  c: number; o: number; str: number; max: number; x: number; y: number;
+  mf: number; tag: number; obj: number; tnk: number; nm?: string;
 }
 
 export interface CompactMap {
@@ -124,8 +98,14 @@ export interface UnitInstance {
   name?: string;
   blessed: boolean;
   cursed: boolean;
+  poisoned?: boolean;
+  druidBuff?: number;
+  entangledTurns?: number;
+  shielded?: boolean;
+  speedBoost?: boolean;
+  vampiric?: boolean;
   abilityCooldown?: number;
-  facing?: 'left' | 'right';
+  facing?: UnitFacing;
 }
 
 export interface CombatPreview {
@@ -216,9 +196,15 @@ export interface BattleState {
   teams: number[];
   fixedArmy: boolean;
   fogEnabled?: boolean;
+  fogOfWar?: boolean;
   skirmishDifficulty?: 'casual' | 'tactical' | 'master';
+  humanPlayers?: number[];
   gold: number[]; // Mana (MP) per faction
   godPower: number; // God Favour 0..100
+  availableEquipment?: number[];
+  usedEquipment?: number[];
+  selectedEquipmentId?: number | null;
+  smokeTiles?: Record<number, number>; // tileIdx -> remaining turns
   factionRanks?: Record<number, Record<number, number>>; // playerIdx -> godId -> unlocked rank (1..5)
   playerRoster: number[];
   enemyRosters: Record<number, number[]>;
@@ -244,6 +230,7 @@ export interface BattleState {
 export interface CampaignProgress {
   completedMissionIds: number[];
   unlockedUnitIds: number[];
+  unlockedTrinketIds?: number[];
   medals: Record<number, 'gold' | 'silver' | 'bronze'>;
 }
 

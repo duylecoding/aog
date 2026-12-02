@@ -59,11 +59,16 @@ export function getUnitPortraitImage(defId: number): HTMLImageElement | null {
   return getSpriteImage(SPRITE_CATALOG.unitIcons.frameUrl(frame));
 }
 
-export function getUnitFigureUrl(defId: number): string {
+export function getUnitFigureUrl(defId: number, back = false): string {
   const safeId = defId >= 0 && defId < 90 ? defId : 8;
-  return `./assets/units/u_${safeId}.png?v=posed`;
+  const suffix = back ? '_b' : '';
+  return `./assets/units/u_${safeId}${suffix}.png?v=posed4`;
 }
 
-export function getUnitFigureImage(defId: number): HTMLImageElement | null {
-  return getSpriteImage(getUnitFigureUrl(defId));
+export function getUnitFigureImage(defId: number, back = false): HTMLImageElement | null {
+  if (back) {
+    const backImg = getSpriteImage(getUnitFigureUrl(defId, true));
+    if (backImg) return backImg;
+  }
+  return getSpriteImage(getUnitFigureUrl(defId, false));
 }

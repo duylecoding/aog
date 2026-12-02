@@ -296,12 +296,11 @@ describe('Interactive BattleScreen Critical Journeys (Real UI + Canvas)', () => 
     hoverTile(canvas, initial, 6, 4);
     expect(screen.getByText(/Watchtower · 🛡 \+35% Def · \+100★\/turn · \+1 Rng/i)).toBeInTheDocument();
 
-    // Move Barbarian onto Village & Capture Turn 1 (10 -> 5 HP)
+    // Move Barbarian onto Village -> 0 progress on landing (no Capture button / running in place!)
     clickTile(canvas, initial, 3, 4);
     clickTile(canvas, initial, 4, 4);
-    fireEvent.click(screen.getByRole('button', { name: /Capture \(-5 HP · 10\/10\)/i }));
     expect(latest.owners[4 * base.w + 4]).toBe(-1);
-    expect(latest.captureHp?.[4 * base.w + 4]).toBe(5);
+    expect(latest.captureHp?.[4 * base.w + 4]).toBeUndefined();
 
     // Click END TURN -> button locks ("ENEMY TURN...") and canvas clicks are blocked during opponent playback!
     fireEvent.click(screen.getByRole('button', { name: /END TURN/i }));
@@ -309,15 +308,18 @@ describe('Interactive BattleScreen Critical Journeys (Real UI + Canvas)', () => 
     clickTile(canvas, initial, 4, 4);
     expect(latest.selectedUid).toBeNull();
 
-    // Advance timers through enemy turn playback -> YOUR TURN returns!
+    // Advance timers through enemy turn playback -> YOUR TURN (Turn 2) ticks 10 -> 5 HP!
     act(() => { vi.advanceTimersByTime(5000); });
     expect(latest.turn).toBe(2);
     expect(latest.activePlayer).toBe(0);
     expect(screen.getByText(/YOUR TURN · Turn 2/i)).toBeInTheDocument();
+    expect(latest.owners[4 * base.w + 4]).toBe(-1);
+    expect(latest.captureHp?.[4 * base.w + 4]).toBe(5);
 
-    // Capture Turn 2 (5 -> 0 HP) -> Village flips & HUD Mana/turn jumps from +25/turn to +75/turn!
-    clickTile(canvas, initial, 4, 4);
-    fireEvent.click(screen.getByRole('button', { name: /Capture \(-5 HP · 5\/10\)/i }));
+    // End Turn 2 without touching Barbarian -> Turn 3 start finishes capture (5 -> 0 HP) & HUD Mana/turn jumps from +25/turn to +75/turn!
+    fireEvent.click(screen.getByRole('button', { name: /END TURN/i }));
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(latest.turn).toBe(3);
     expect(latest.owners[4 * base.w + 4]).toBe(0);
     expect(screen.getByText(/\(\+75\/turn\)/i)).toBeInTheDocument();
   });
@@ -354,5 +356,96 @@ describe('Interactive BattleScreen Critical Journeys (Real UI + Canvas)', () => 
     act(() => { vi.advanceTimersByTime(5000); });
     expect(latest.activePlayer).toBe(0);
     expect(latest.units.find((u) => u.uid === 1)!.hp).toBeLessThan(25);
+  });
+
+  it('Equipment Drawer opens from top bar, shows categories/descriptions/turn-locks, casts self-target Mana Burst, targets & casts Strength M and Spiritual Shield, and shows UnitCard Druid buff & multi-faction strip', () => {
+    const camp = loadBandos();
+    const base = createBattleState(camp, camp.missions[0], [8, 52], [9, 15, 25]);
+    const initial: BattleState = {
+      ...base,
+      turn: 1,
+      numPlayers: 3,
+      teams: [0, 1, 0],
+      factionNames: { 0: 'Bandos', 1: 'Saradomin', 2: 'Allied Goblins' },
+      terrain: new Array<number>(base.w * base.h).fill(TERRAIN.OPEN),
+      owners: new Array<number>(base.w * base.h).fill(-1),
+      gold: [100, 100, 100],
+      units: [
+        { uid: 1, defId: 8, owner: 0, x: 4, y: 4, hp: 10, maxHp: 10, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        { uid: 2, defId: 52, owner: 1, x: 9, y: 9, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        { uid: 3, defId: 52, owner: 2, x: 2, y: 2, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+      ],
+    };
+    let latest = initial;
+    render(<BattleHarness initial={initial} onState={(s) => { latest = s; }} />);
+    const canvas = screen.getByLabelText('Armies of Gielinor tactical battlefield') as HTMLCanvasElement;
+
+    // Multi-faction strip shows all 3 factions + ALLY badge for P2
+    expect(screen.getByRole('region', { name: 'Factions' })).toBeInTheDocument();
+    expect(screen.getByText('ALLY')).toBeInTheDocument();
+
+    // Drawer is closed by default; clicking Equipment toggle opens it
+    expect(screen.queryByRole('dialog', { name: /Tactical Equipment/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Equipment/i }));
+    expect(screen.getByRole('dialog', { name: /Tactical Equipment/i })).toBeInTheDocument();
+    expect(screen.getByText('0 ready / 3 total')).toBeInTheDocument();
+
+    // Verify full readable descriptions, Turn 2+ lock pills, and category filtering
+    expect(screen.getByText(/Channel \+200★ Mana immediately\./i)).toBeInTheDocument();
+    expect(screen.getByText(/Grants \+5 bonus strength/i)).toBeInTheDocument();
+    expect(screen.getAllByText('Turn 2+')).toHaveLength(3);
+    expect(screen.getByRole('button', { name: /Mana Burst/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Strength M/i })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('tab', { name: /Potions/i }));
+    expect(screen.queryByRole('button', { name: /Mana Burst/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Strength M/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /All/i }));
+
+    // Escape closes the drawer
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: /Tactical Equipment/i })).not.toBeInTheDocument();
+
+    // Advance to Turn 2 -> Equipment toggle shows 3 ready & items unlock!
+    fireEvent.click(screen.getByRole('button', { name: /END TURN/i }));
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(latest.turn).toBe(2);
+    expect(screen.getByRole('button', { name: /Equipment\s*3/i })).toBeInTheDocument();
+
+    // Open drawer and cast self-target Mana Burst -> channels +200 Mana, marks Used, and auto-closes drawer!
+    fireEvent.click(screen.getByRole('button', { name: /Equipment/i }));
+    const goldBefore = latest.gold[0];
+    fireEvent.click(screen.getByRole('button', { name: /Mana Burst/i }));
+    expect(latest.gold[0]).toBe(goldBefore + 200);
+    expect(latest.usedEquipment).toContain(9);
+    expect(screen.queryByRole('dialog', { name: /Tactical Equipment/i })).not.toBeInTheDocument();
+
+    // Re-open drawer -> Mana Burst is Used & disabled; clicking Strength M auto-closes & enters targeting mode
+    fireEvent.click(screen.getByRole('button', { name: /Equipment/i }));
+    expect(screen.getByRole('button', { name: /Mana Burst/i })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: /Strength M/i }));
+    expect(screen.queryByRole('dialog', { name: /Tactical Equipment/i })).not.toBeInTheDocument();
+    expect(latest.selectedEquipmentId).toBe(15);
+    expect(screen.getByText(/Casting/i)).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(latest.selectedEquipmentId).toBeNull();
+
+    // Re-open drawer, select Strength M, and cast onto Paladin at (4,4) -> +5 Druid buff!
+    fireEvent.click(screen.getByRole('button', { name: /Equipment/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Strength M/i }));
+    clickTile(canvas, initial, 4, 4);
+    expect(latest.usedEquipment).toContain(15);
+    expect(latest.units.find((u) => u.uid === 1)?.druidBuff).toBe(5);
+
+    // Re-open drawer, select Spiritual Shield, and cast onto Paladin at (4,4) -> Shielded!
+    fireEvent.click(screen.getByRole('button', { name: /Equipment/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Spiritual Shield/i }));
+    clickTile(canvas, initial, 4, 4);
+    expect(latest.units.find((u) => u.uid === 1)?.shielded).toBe(true);
+
+    clickTile(canvas, initial, 4, 4);
+    expect(screen.getByText(/Strength: 10\/10/i)).toBeInTheDocument();
+    expect(screen.getByText(/\(\+5 Druid\)/i)).toBeInTheDocument();
+    expect(screen.getByText('Shielded')).toBeInTheDocument();
   });
 });

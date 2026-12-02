@@ -1,6 +1,6 @@
 import type { BattleState, UnitInstance } from '@/domain/types';
 import { getUnitDef, UNIT_FLAGS } from '@/domain/units';
-import { computeWalkingGrid, coordKey, getAttackableTargets, getSupportTargets } from '../engine';
+import { computeWalkingGrid, coordKey, getAttackableTargets, getEquipmentTargets, getSupportTargets } from '../engine';
 
 export interface Camera {
   /** World-space screen offset in pixels (pre-zoom) */
@@ -52,10 +52,19 @@ function hitTestUnit(
 
 export function pickTileOrUnitAtScreen(
   state: BattleState, sx: number, sy: number, cam: Camera, viewportW: number, viewportH: number,
+  priorityTargets?: Set<string>,
 ): { tx: number; ty: number } {
   const ground = screenToTile(sx, sy, cam, viewportW, viewportH);
+  if (priorityTargets?.has(coordKey(ground.tx, ground.ty))) return ground;
+  if (
+    state.selectedEquipmentId != null &&
+    getEquipmentTargets(state, state.selectedEquipmentId).some((t) => t.x === ground.tx && t.y === ground.ty)
+  ) {
+    return ground;
+  }
+
   const alive = state.units.filter((u) => u.hp > 0).sort((a, b) => (b.x + b.y) - (a.x + a.y));
-  const selected = state.activePlayer === 0 && state.selectedUid !== null
+  const selected = state.selectedEquipmentId == null && !priorityTargets?.size && state.activePlayer === 0 && state.selectedUid !== null
     ? state.units.find((u) => u.uid === state.selectedUid && u.owner === 0 && u.hp > 0)
     : undefined;
 

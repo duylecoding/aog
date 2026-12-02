@@ -49,28 +49,37 @@ export function canSummonUnitByRank(
   return def.level <= getEffectiveFactionRank(state, playerIdx, def.god);
 }
 
+function getHighestSummonableLevel(roster: number[] | undefined, godId: number, curRank: number): number {
+  if (!roster || roster.length === 0) return curRank;
+  const levels = roster.map((id) => getUnitDef(id)).filter((d) => d.god === godId && d.level <= curRank).map((d) => d.level);
+  return levels.length > 0 ? Math.max(...levels) : curRank;
+}
+
 export function willSummonRankUp(
-  state: Pick<BattleState, 'factionRanks'>,
+  state: Pick<BattleState, 'factionRanks'> & Partial<Pick<BattleState, 'playerRoster' | 'enemyRosters'>>,
   playerIdx: number,
   defId: number,
 ): boolean {
   const def = getUnitDef(defId);
   if (def.god < 0) return false;
   const cur = getEffectiveFactionRank(state, playerIdx, def.god);
-  return def.level === cur && cur < GAME_RULES.MAX_FACTION_RANK;
+  if (cur >= GAME_RULES.MAX_FACTION_RANK) return false;
+  const roster = playerIdx === 0 ? state.playerRoster : state.enemyRosters?.[playerIdx];
+  return def.level === getHighestSummonableLevel(roster, def.god, cur);
 }
 
 export function applySummonRankUp(
   factionRanks: Record<number, Record<number, number>> | undefined,
   playerIdx: number,
   defId: number,
+  roster?: number[],
 ): { nextRanks: Record<number, Record<number, number>>; rankedUpTo: number | null } {
   const base = factionRanks ?? {};
   const playerMap = { ...(base[playerIdx] ?? { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1 }) };
   const def = getUnitDef(defId);
   if (def.god >= 0) {
     const cur = playerMap[def.god] ?? 1;
-    if (def.level === cur && cur < GAME_RULES.MAX_FACTION_RANK) {
+    if (cur < GAME_RULES.MAX_FACTION_RANK && def.level === getHighestSummonableLevel(roster, def.god, cur)) {
       playerMap[def.god] = cur + 1;
       return { nextRanks: { ...base, [playerIdx]: playerMap }, rankedUpTo: cur + 1 };
     }

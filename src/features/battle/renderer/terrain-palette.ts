@@ -26,6 +26,11 @@ export const FALLBACK_COLORS: Record<number, string> = {
 };
 
 const FACTION_FLAGS = ['#4ca2ff', '#e04f4f', '#52c46c', '#e6b84c', '#b774f2'];
+const GOD_FLAG_PALETTES: Partial<Record<number, string[]>> = {
+  [GOD_ID.ZAMORAK]: ['#e54d4d', '#4ca2ff', '#52c46c', '#e6b84c', '#b774f2'],
+  [GOD_ID.GUTHIX]: ['#4cc970', '#e04f4f', '#4ca2ff', '#e6b84c', '#b774f2'],
+  [GOD_ID.BANDOS]: ['#e5a034', '#e04f4f', '#52c46c', '#4ca2ff', '#b774f2'],
+};
 const ALLIED_NPC_COLOR = '#4fd4e8';
 
 export interface MapGridRef {
@@ -39,19 +44,17 @@ export function tileAt(grid: MapGridRef, x: number, y: number): number {
   return grid.terrain[y * grid.w + x];
 }
 
+export function getFactionFlagColor(
+  owner: number, godId: number, isAlly?: boolean, playerColorOverride?: string,
+): string {
+  if (owner === 0 && playerColorOverride) return playerColorOverride;
+  if (owner > 0 && isAlly) return ALLIED_NPC_COLOR;
+  const palette = GOD_FLAG_PALETTES[godId] ?? FACTION_FLAGS;
+  return palette[((owner % palette.length) + palette.length) % palette.length];
+}
+
 export function getFactionColor(
   owner: number, godId: number, playerColorOverride?: string, isAlly?: boolean,
 ): string {
-  if (owner === 0) {
-    if (playerColorOverride) return playerColorOverride;
-    if (godId === GOD_ID.SARADOMIN) return '#4ca2ff';
-    if (godId === GOD_ID.ZAMORAK) return '#e54d4d';
-    if (godId === GOD_ID.GUTHIX) return '#4cc970';
-    if (godId === GOD_ID.BANDOS) return '#e5a034';
-    return '#4ca2ff';
-  }
-  if (isAlly) return ALLIED_NPC_COLOR;
-  if (owner === 1 && godId === GOD_ID.ZAMORAK && !playerColorOverride) return '#4ca2ff';
-  if (owner === 2 && godId === GOD_ID.GUTHIX && !playerColorOverride) return '#e04f4f';
-  return FACTION_FLAGS[owner % FACTION_FLAGS.length];
+  return getFactionFlagColor(owner, godId, isAlly, playerColorOverride);
 }

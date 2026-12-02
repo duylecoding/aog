@@ -1,7 +1,8 @@
 import { UNIT_ID } from '@/domain/constants';
-import type { UnitInstance } from '@/domain/types';
+import type { UnitFacing, UnitInstance } from '@/domain/types';
 import { getUnitDef, ROLES, UNIT_FLAGS } from '@/domain/units';
 import { getUnitFigureImage } from '@/shared/assets/sprite-cache';
+import { getEffectiveStrength } from '../engine';
 import { getFactionColor } from './terrain-palette';
 
 function getRoleSymbol(role: number, defId: number): string {
@@ -19,6 +20,37 @@ export interface UnitAnimPose {
   walkFrac?: number;
   lungeX?: number;
   lungeY?: number;
+  facing?: UnitFacing;
+}
+
+function drawStatusRing(
+  ctx: CanvasRenderingContext2D, cx: number, footY: number,
+  rx: number, ry: number, strokeStyle: string, lineWidth: number, dash?: number[],
+): void {
+  ctx.save();
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath();
+  ctx.ellipse(cx, footY, rx, ry, 0, 0, Math.PI * 2);
+  ctx.strokeStyle = strokeStyle;
+  ctx.lineWidth = lineWidth;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawOutlinedText(
+  ctx: CanvasRenderingContext2D, text: string, x: number, y: number, fontSize: number,
+  fillStyle: string, align: CanvasTextAlign = 'center', baseline: CanvasTextBaseline = 'middle', lineWidth = 2.6,
+): void {
+  ctx.save();
+  ctx.font = `800 ${fontSize}px system-ui, sans-serif`;
+  ctx.textAlign = align;
+  ctx.textBaseline = baseline;
+  ctx.lineWidth = lineWidth;
+  ctx.strokeStyle = 'rgba(0,0,0,0.92)';
+  ctx.strokeText(text, x, y);
+  ctx.fillStyle = fillStyle;
+  ctx.fillText(text, x, y);
+  ctx.restore();
 }
 
 export function drawUnit(
@@ -33,7 +65,9 @@ export function drawUnit(
   const isEnemy = unit.owner > 0 && !isAlly;
   const isFlying = def.role === ROLES.FLYING;
   const isSpent = unit.acted && unit.owner === 0;
-  const faceLeft = unit.facing ? unit.facing === 'left' : isEnemy;
+  const facing: UnitFacing = pose?.facing ?? unit.facing ?? (isEnemy ? 'sw' : 'se');
+  const isBack = facing === 'nw' || facing === 'ne';
+  const flipX = facing === 'sw' || facing === 'ne';
   const sizeScale = def.size >= 2 ? 2.9 : def.size === 1 || isBoss ? 2.5 : 2.15;
   const figSize = hw * sizeScale;
   const baseR = hw * (def.size >= 2 ? 0.56 : def.size === 1 || isBoss ? 0.48 : 0.4);
@@ -88,23 +122,35 @@ export function drawUnit(
 
   if (isSelected || isAttackable || isSupportTarget) {
     const pulse = 1 + Math.sin(timeSec * 7) * 0.1;
-    ctx.beginPath();
-    ctx.ellipse(cx, footY, baseR * 1.38 * pulse, baseR * 0.64 * pulse, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = isSelected ? 'rgba(255, 229, 107, 0.92)' : isAttackable ? 'rgba(255, 72, 72, 0.94)' : 'rgba(87, 212, 255, 0.92)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    drawStatusRing(
+      ctx, cx, footY, baseR * 1.38 * pulse, baseR * 0.64 * pulse,
+      isSelected ? 'rgba(255, 229, 107, 0.92)' : isAttackable ? 'rgba(255, 72, 72, 0.94)' : 'rgba(87, 212, 255, 0.92)',
+      2,
+    );
   }
+
+  const druidBuff = unit.druidBuff ?? 0;
+  const entangledTurns = unit.entangledTurns ?? 0;
+  const haloPulse = 0.65 + Math.sin(timeSec * 4.5 + phase) * 0.3;
 
   if (unit.blessed || unit.cursed) {
-    const haloPulse = 0.65 + Math.sin(timeSec * 4.5) * 0.3;
-    ctx.beginPath();
-    ctx.ellipse(cx, footY, baseR * 1.24, baseR * 0.58, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = unit.blessed ? `rgba(86, 240, 158, ${0.8 * haloPulse})` : `rgba(200, 108, 255, ${0.8 * haloPulse})`;
-    ctx.lineWidth = 2.4;
-    ctx.stroke();
+    drawStatusRing(
+      ctx, cx, footY, baseR * 1.24, baseR * 0.58,
+      unit.blessed ? `rgba(86, 240, 158, ${0.8 * haloPulse})` : `rgba(200, 108, 255, ${0.8 * haloPulse})`,
+      2.4,
+    );
+  }
+  if (druidBuff > 0) {
+    drawStatusRing(ctx, cx, footY, baseR * 1.32, baseR * 0.61, `rgba(110, 255, 150, ${0.82 * haloPulse})`, 2.2);
+  }
+  if (unit.shielded) {
+    drawStatusRing(ctx, cx, footY, baseR * 1.18, baseR * 0.54, `rgba(72, 226, 255, ${0.86 * haloPulse})`, 2.2);
+  }
+  if (entangledTurns > 0) {
+    drawStatusRing(ctx, cx, footY, baseR * 1.26, baseR * 0.59, `rgba(218, 132, 255, ${0.88 * haloPulse})`, 2.2, [5, 3]);
   }
 
-  const figure = getUnitFigureImage(unit.defId);
+  const figure = getUnitFigureImage(def.id, isBack);
   const pivotX = cx + lungeX;
   const pivotY = footY + lungeY - hoverLift - strideLift;
   if (figure) {
@@ -112,7 +158,7 @@ export function drawUnit(
     if (isSpent && 'filter' in ctx) ctx.filter = 'saturate(0.32) brightness(0.68)';
     ctx.translate(pivotX, pivotY);
     if (tiltRad !== 0) ctx.rotate(tiltRad);
-    ctx.transform(scaleX * (faceLeft ? -1 : 1), 0, skewX, scaleY, 0, 0);
+    ctx.transform(scaleX * (flipX ? -1 : 1), 0, skewX, scaleY, 0, 0);
     ctx.drawImage(figure, -figSize * 0.5, -figSize * 0.9, figSize, figSize);
     ctx.restore();
   } else {
@@ -170,14 +216,19 @@ export function drawUnit(
     ctx.fill();
   }
 
+  const badgeFont = Math.max(9, Math.round(hw * 0.33));
+  if (entangledTurns > 0) drawOutlinedText(ctx, '⛓', cx - baseR * 0.9, footY - hh * 0.28, badgeFont, '#ffcf70');
+  if (unit.poisoned) drawOutlinedText(ctx, '☠', cx + baseR * 0.9, footY - hh * 0.28, badgeFont, '#5cff6e');
+
+  const strLabel = `${getEffectiveStrength(unit)}`;
   const fontSize = Math.max(9, Math.round(hw * 0.32));
-  ctx.font = `800 ${fontSize}px system-ui, sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'top';
-  ctx.lineWidth = 2.6;
-  ctx.strokeStyle = 'rgba(0,0,0,0.92)';
-  ctx.strokeText(`${unit.hp}`, cx, barY + barH + 1);
-  ctx.fillStyle = unit.hp > unit.maxHp ? '#78f59d' : '#ffffff';
-  ctx.fillText(`${unit.hp}`, cx, barY + barH + 1);
+  const strColor = druidBuff > 0 ? '#6eff96' : unit.hp > unit.maxHp ? '#78f59d' : '#ffffff';
+  drawOutlinedText(ctx, strLabel, cx, barY + barH + 1, fontSize, strColor, 'center', 'top');
+
+  if (druidBuff > 0) {
+    ctx.font = `800 ${fontSize}px system-ui, sans-serif`;
+    const strW = ctx.measureText(strLabel).width;
+    drawOutlinedText(ctx, `+${druidBuff}`, cx + strW * 0.5 + 2, barY + barH + 1, Math.max(8, Math.round(fontSize * 0.78)), '#6eff96', 'left', 'top', 2.2);
+  }
   ctx.restore();
 }

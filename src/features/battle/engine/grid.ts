@@ -51,13 +51,14 @@ export function computeWalkingGrid(
   const costs = new Map<string, number>();
   const parents = new Map<string, TileCoord | null>();
 
-  if ((!opts?.ignoreTurnState && (unit.moved || unit.acted)) || unit.hp <= 0 || unit.defId === UNIT_ID.DWARF_CANNON_DEPLOYED) {
+  if ((!opts?.ignoreTurnState && (unit.moved || unit.acted)) || (unit.entangledTurns ?? 0) > 0 || unit.hp <= 0 || unit.defId === UNIT_ID.DWARF_CANNON_DEPLOYED) {
     return { costs, parents };
   }
 
   const def = getUnitDef(unit.defId);
   const trinket = getTrinket(unit.trinket);
-  const budget = (def.speed + (trinket?.moveBonus ?? 0)) * GAME_RULES.MOVE_COST_SCALE;
+  const speedBonus = (trinket?.moveBonus ?? 0) + (unit.speedBoost ? GAME_RULES.SPEED_BOOST_BONUS : 0);
+  const budget = (def.speed + speedBonus) * GAME_RULES.MOVE_COST_SCALE;
   if (budget <= 0) return { costs, parents };
 
   const startKey = coordKey(unit.x, unit.y);
@@ -79,7 +80,7 @@ export function computeWalkingGrid(
       const ny = cur.y + dy;
       if (nx < 0 || ny < 0 || nx >= state.w || ny >= state.h) continue;
 
-      const stepCost = getMoveCost(def, state.terrain[ny * state.w + nx]);
+      const stepCost = getMoveCost(def, state.terrain[ny * state.w + nx], unit.trinket);
       if (stepCost < 0) continue;
 
       const occupant = getUnitAt(state, nx, ny);
@@ -104,6 +105,14 @@ export function computeWalkingGrid(
   return { costs, parents };
 }
 
+export function getReachableTiles(state: BattleState, unit: UnitInstance): TileCoord[] {
+  const grid = computeWalkingGrid(state, unit);
+  return [...grid.costs.keys()].map((k) => {
+    const [x, y] = k.split(',').map(Number);
+    return { x, y };
+  });
+}
+
 export function reconstructPath(reachable: ReachableMap, targetX: number, targetY: number): TileCoord[] {
   const key = coordKey(targetX, targetY);
   if (!reachable.costs.has(key)) return [];
@@ -117,8 +126,17 @@ export function reconstructPath(reachable: ReachableMap, targetX: number, target
   return path;
 }
 
+/** Returns true when a living enemy occupies the portal tile `(px, py)`, blocking summoning. */
+export function isPortalContested(state: BattleState, px: number, py: number, portalOwner?: number): boolean {
+  const owner = portalOwner ?? state.owners[py * state.w + px];
+  if (owner < 0) return false;
+  const occ = getUnitAt(state, px, py);
+  return Boolean(occ && !areAllies(state, occ.owner, owner));
+}
+
 /** Finds free tiles on or adjacent to a portal where a newly summoned unit can spawn. */
 export function getPortalSpawnTiles(state: BattleState, px: number, py: number, defId: number): TileCoord[] {
+  if (isPortalContested(state, px, py)) return [];
   const def = getUnitDef(defId);
   const candidates: TileCoord[] = [
     { x: px, y: py },

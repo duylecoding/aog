@@ -57,15 +57,27 @@ export function UnitCard({ unit, terrainType, combatPreview, isEnemyInspect }: U
           </div>
           <div className={styles.nameBlock}>
             <span className={styles.name}>{displayName}</span>
-            <span className={styles.hp}>HP {unit.hp}/{unit.maxHp}</span>
+            <span className={styles.hp}>
+              Strength: {unit.hp}/{unit.maxHp}
+              {(unit.druidBuff ?? 0) > 0 && (
+                <span className={styles.druidBonus}> (+{unit.druidBuff} Druid)</span>
+              )}
+            </span>
           </div>
         </div>
-        {(unit.blessed || unit.cursed) && (
-          <span className={unit.blessed ? styles.blessedBadge : styles.cursedBadge}>
-            {unit.blessed ? 'Blessed' : 'Cursed'}
-          </span>
-        )}
       </div>
+
+      {(unit.blessed || unit.cursed || unit.shielded || (unit.entangledTurns ?? 0) > 0 || unit.poisoned || unit.speedBoost || unit.vampiric) && (
+        <div className={styles.statusRow}>
+          {unit.blessed && <span className={styles.blessedBadge}>Blessed</span>}
+          {unit.cursed && <span className={styles.cursedBadge}>Cursed</span>}
+          {unit.shielded && <span className={styles.shieldedBadge}>Shielded</span>}
+          {(unit.entangledTurns ?? 0) > 0 && <span className={styles.entangledBadge}>Entangled</span>}
+          {unit.poisoned && <span className={styles.poisonedBadge}>Poisoned</span>}
+          {unit.speedBoost && <span className={styles.speedBadge}>Speed +2</span>}
+          {unit.vampiric && <span className={styles.vampiricBadge}>Vampiric</span>}
+        </div>
+      )}
 
       <div className={styles.stats}>
         <span className={styles.statPill}>Lv {def.level}</span>

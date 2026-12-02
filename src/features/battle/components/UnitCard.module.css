@@ -65,14 +65,60 @@
   color: var(--accent-emerald);
 }
 
+.druidBonus {
+  color: var(--accent-emerald);
+  font-weight: 800;
+}
+
+.statusRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+}
+
 .blessedBadge,
-.cursedBadge {
+.cursedBadge,
+.shieldedBadge,
+.entangledBadge,
+.poisonedBadge,
+.speedBadge,
+.vampiricBadge {
   font-size: 0.7rem;
   font-weight: 700;
   padding: 0.14rem 0.4rem;
   border-radius: var(--radius-sm);
   text-transform: uppercase;
   letter-spacing: 0.04em;
+}
+
+.shieldedBadge {
+  background: rgba(82, 179, 255, 0.18);
+  border: 1px solid var(--accent-sky);
+  color: var(--accent-sky);
+}
+
+.entangledBadge {
+  background: rgba(245, 166, 35, 0.18);
+  border: 1px solid var(--accent-amber);
+  color: var(--accent-amber);
+}
+
+.poisonedBadge {
+  background: rgba(168, 85, 247, 0.2);
+  border: 1px solid #c084fc;
+  color: #e9d5ff;
+}
+
+.speedBadge {
+  background: rgba(60, 212, 120, 0.18);
+  border: 1px solid var(--accent-emerald);
+  color: var(--accent-emerald);
+}
+
+.vampiricBadge {
+  background: rgba(224, 79, 79, 0.18);
+  border: 1px solid var(--accent-crimson);
+  color: #fca5a5;
 }
 
 .blessedBadge {

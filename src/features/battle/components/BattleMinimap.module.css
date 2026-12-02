@@ -1,0 +1,36 @@
+.wrap {
+  position: relative;
+  align-self: flex-end;
+  padding: 0.3rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0 0.1rem;
+}
+
+.canvas {
+  display: block;
+  width: 156px;
+  height: auto;
+  max-height: 112px;
+  image-rendering: pixelated;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  cursor: crosshair;
+}

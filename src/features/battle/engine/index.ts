@@ -2,6 +2,7 @@ export * from './abilities';
 export * from './actions';
 export * from './capture';
 export * from './combat';
+export * from './equipment';
 export * from './fog';
 export * from './grid';
 export * from './objectives';

@@ -1,4 +1,4 @@
-import { GOD_ID, UNIT_CAPABILITY } from './constants';
+import { ABILITY_ID, GOD_ID, UNIT_CAPABILITY } from './constants';
 import type { UnitDef } from './types';
 
 export const TERRAIN = {
@@ -77,7 +77,10 @@ export function getTerrainDefenseBonusPct(terrainType: number): number {
   return Math.max(0, 100 - dmgPct);
 }
 
-export function getMoveCost(unit: UnitDef, terrainType: number): number {
+export function getMoveCost(unit: UnitDef, terrainType: number, trinketId = -1): number {
+  if (unit.abilityId === ABILITY_ID.EARTHSHAKER && terrainType === TERRAIN.MOUNTAIN) return 3;
+  if (trinketId === 12 && (terrainType === TERRAIN.RIVER || terrainType === TERRAIN.SWAMP) && unit.role !== 6) return 3;
+  if (trinketId === 28 && terrainType === TERRAIN.MOUNTAIN && unit.role !== 6) return 6;
   const base = MOVE_COSTS[unit.role]?.[terrainType] ?? -1;
   if (base < 0 && (unit.flags & UNIT_CAPABILITY.AMPHIBIOUS) !== 0 && (terrainType === TERRAIN.RIVER || terrainType === TERRAIN.SEA)) {
     return 3;
@@ -94,11 +97,10 @@ export function getTerrainIncome(terrainType: number): number {
   return 0;
 }
 
-/** Authentic AoG structure capture defense HP (Barbarian Str 5 -> Village 2t, Portal/Tower 3t, Temple 4t). */
+/** Authentic AoG structure capture defense HP (Barbarian Str 5 -> Village/Tower 2t, Portal 3t, Temple 4t). */
 export function getStructureMaxHp(terrainType: number): number {
-  if (terrainType === TERRAIN.VILLAGE || terrainType === TERRAIN.TEMP_PORTAL) return 10;
+  if (terrainType === TERRAIN.VILLAGE || terrainType === TERRAIN.TEMP_PORTAL || terrainType === TERRAIN.TOWER) return 10;
   if (terrainType === TERRAIN.PORTAL) return 15;
-  if (terrainType === TERRAIN.TOWER) return 15;
   if (terrainType === TERRAIN.TEMPLE) return 20;
   return 0;
 }

@@ -5,7 +5,7 @@ import { getStructureMaxHp, getTerrainDefenseBonusPct, getTerrainIncome, TERRAIN
 import { canCaptureHere } from '@/features/battle/engine';
 import { collectEnemyTurnPlayback, endPlayerTurn, executeAiTurnActions } from '@/features/battle/ai';
 import { attackUnit, captureStructure, createBattleState, moveUnit, selectTile, startTurnForPlayer, summonUnitAtPortal } from '@/features/battle/engine';
-import { getAoGClassPct, isConfusedByGoblinPriest, previewCombat } from '@/features/battle/engine';
+import { getAoGClassPct, getEffectiveStrength, isConfusedByGoblinPriest, previewCombat } from '@/features/battle/engine';
 import { computeUnitThreatZone, coordKey, getAttackableTargets, getEffectiveRange } from '@/features/battle/engine';
 import { canSummonUnitByRank, getEffectiveFactionRank } from '@/features/battle/engine';
 import { getPlayerManaIncome } from '@/features/battle/engine';
@@ -71,8 +71,10 @@ describe('Authentic Armies of Gielinor Rules', () => {
 
     state = startTurnForPlayer(state, 0);
 
-    // 1. Paladin received Druid's +5 Nature's Might (10 -> 15)
-    expect(state.units.find((u) => u.uid === 2)!.hp).toBe(15);
+    // 1. Paladin received Druid's +5 Nature's Might (druidBuff === 5, effective strength 10 -> 15)
+    const paladinBuffed = state.units.find((u) => u.uid === 2)!;
+    expect(paladinBuffed.druidBuff).toBe(5);
+    expect(getEffectiveStrength(paladinBuffed)).toBe(15);
     // 2. Lone Skeleton decayed -1 HP (15 -> 14)
     expect(state.units.find((u) => u.uid === 3)!.hp).toBe(14);
     // 3. Monk buried Bones at (8,8) for permanent +1 maxHp (10 -> 11)
@@ -82,10 +84,12 @@ describe('Authentic Armies of Gielinor Rules', () => {
     expect(state.units.some((u) => u.defId === 20 && u.x === 12 && u.y === 12 && u.hp === 15)).toBe(true);
     expect(state.bones.some((b) => b.x === 12 && b.y === 12)).toBe(false);
 
-    // Move Druid away so next turn Paladin's over-buff decays by -1 (15 -> 14)
+    // Move Druid away so next turn Paladin's druidBuff decays by -1 (5 -> 4, effective strength 14)
     state = { ...state, units: state.units.map((u) => (u.uid === 1 ? { ...u, x: 0, y: 0 } : u)) };
     state = startTurnForPlayer(state, 0);
-    expect(state.units.find((u) => u.uid === 2)!.hp).toBe(14);
+    const paladinDecayed = state.units.find((u) => u.uid === 2)!;
+    expect(paladinDecayed.druidBuff).toBe(4);
+    expect(getEffectiveStrength(paladinDecayed)).toBe(14);
   });
 
   it('grants permanent +1 maxStr on killing blow, drops Bones, applies class triangle, Goblin Priest Confuse aura, and stores walk/clash animation data', () => {
@@ -175,7 +179,7 @@ describe('Authentic Armies of Gielinor Rules', () => {
   it('enforces multi-turn Barbarian structure capture, ranged non-counter & Watchtower +1 range, and dynamic facing', () => {
     expect(getStructureMaxHp(TERRAIN.VILLAGE)).toBe(10);
     expect(getStructureMaxHp(TERRAIN.PORTAL)).toBe(15);
-    expect(getStructureMaxHp(TERRAIN.TOWER)).toBe(15);
+    expect(getStructureMaxHp(TERRAIN.TOWER)).toBe(10);
     expect(getStructureMaxHp(TERRAIN.TEMPLE)).toBe(20);
 
     const camp = loadBandos();
@@ -192,10 +196,10 @@ describe('Authentic Armies of Gielinor Rules', () => {
       owners,
       captureHp: {},
       units: [
-        { uid: 1, defId: 0, owner: 0, x: 3, y: 4, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false, facing: 'right' as const },
-        { uid: 2, defId: 8, owner: 0, x: 4, y: 5, hp: 10, maxHp: 10, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false, facing: 'right' as const },
-        { uid: 3, defId: 16, owner: 0, x: 2, y: 2, hp: 20, maxHp: 20, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false, facing: 'right' as const },
-        { uid: 4, defId: 16, owner: 1, x: 6, y: 2, hp: 20, maxHp: 20, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false, facing: 'left' as const },
+        { uid: 1, defId: 0, owner: 0, x: 3, y: 4, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false, facing: 'nw' as const },
+        { uid: 2, defId: 8, owner: 0, x: 4, y: 5, hp: 10, maxHp: 10, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false, facing: 'se' as const },
+        { uid: 3, defId: 16, owner: 0, x: 2, y: 2, hp: 20, maxHp: 20, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false, facing: 'se' as const },
+        { uid: 4, defId: 16, owner: 1, x: 6, y: 2, hp: 20, maxHp: 20, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false, facing: 'nw' as const },
       ],
     };
 
@@ -209,20 +213,20 @@ describe('Authentic Armies of Gielinor Rules', () => {
     // Non-Barbarian Paladin cannot capture structures
     expect(canCaptureHere(state, { ...state.units[1], x: 4, y: 4 })).toBe(false);
 
-    // Barbarian (5 Str) moves onto Village (10 HP) -> NOT instant-captured, stays ready to capture!
+    // Barbarian (5 Str) moves onto Village (10 HP) -> 0 capture progress on landing!
     state = moveUnit(state, 1, 4, 4);
     expect(state.owners[villageIdx]).toBe(-1);
-    expect(state.units.find((u) => u.uid === 1)!.acted).toBe(false);
-    expect(state.units.find((u) => u.uid === 1)!.facing).toBe('right');
+    expect(state.captureHp?.[villageIdx]).toBeUndefined();
+    expect(state.units.find((u) => u.uid === 1)!.acted).toBe(true);
+    expect(state.units.find((u) => u.uid === 1)!.facing).toBe('se');
 
-    // Capture Turn 1: 10 - 5 = 5 HP remaining
-    state = captureStructure(state, 1);
+    // Start of next turn (Turn 2) -> auto-ticks 5 progress (10 -> 5 HP left)
+    state = startTurnForPlayer(state, 0);
     expect(state.owners[villageIdx]).toBe(-1);
     expect(state.captureHp?.[villageIdx]).toBe(5);
 
-    // Refresh turn -> Capture Turn 2: 5 - 5 = 0 -> captured by Player 0!
+    // Start of Turn 3 -> auto-finishes capture (5 -> 0 HP -> captured by Player 0!) with zero running in place
     state = startTurnForPlayer(state, 0);
-    state = captureStructure(state, 1);
     expect(state.owners[villageIdx]).toBe(0);
     expect(state.captureHp?.[villageIdx]).toBeUndefined();
 
@@ -264,10 +268,16 @@ describe('Authentic Armies of Gielinor Rules', () => {
     const { sx, sy } = tileToScreen(5, 5, cam, 800, 600);
     expect(pickTileOrUnitAtScreen(state, sx, sy, cam, 800, 600)).toEqual({ tx: 5, ty: 5 });
 
-    // Ending turn without manually clicking Capture automatically ticks Portal capture: 15 -> 10 HP!
+    // Turn 1: 0 progress on landing; Turn 2 start: 15 -> 10; Turn 3 start: 10 -> 5; Turn 4 start: 5 -> 0 (CAPTURED!)
     state = endPlayerTurn(state);
     expect(state.captureHp?.[portalIdx]).toBe(10);
     expect(state.owners[portalIdx]).toBe(-1);
+    state = endPlayerTurn(state);
+    expect(state.captureHp?.[portalIdx]).toBe(5);
+    expect(state.owners[portalIdx]).toBe(-1);
+    state = endPlayerTurn(state);
+    expect(state.owners[portalIdx]).toBe(0);
+    expect(state.captureHp?.[portalIdx]).toBeUndefined();
   });
 
   it('enforces faction rank-up progression, full combat triangle, flying immunity with Hobgoblin anti-air, and enemy next-turn threat zones', () => {
@@ -414,31 +424,30 @@ describe('Authentic Armies of Gielinor Rules', () => {
       units: [
         // Barbarian Spearwoman (defId 3, 7 Str, Range 2-3, Captures) beside Portal
         { uid: 1, defId: 3, owner: 0, x: 3, y: 4, hp: 7, maxHp: 7, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
-        // Enemy Goblin at (6, 4) -> range 2 from Portal (4, 4)
-        { uid: 2, defId: 52, owner: 1, x: 6, y: 4, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        // Enemy Zamorak Mage at (6, 4) with 5 HP -> range 2 from Portal (4, 4); Spearwoman kills it on Turn 1
+        { uid: 2, defId: 22, owner: 1, x: 6, y: 4, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
         // Distant enemy so battle doesn't end immediately when Goblin dies
         { uid: 3, defId: 52, owner: 1, x: 11, y: 11, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
       ],
     };
 
-    // Turn 1: Move onto Portal, fire ranged spear at Goblin (acted = true!), then End Turn -> STILL ticks capture (15 -> 8)!
+    // Turn 1: Move onto Portal (0 progress on landing), fire ranged spear at Goblin (acted = true!), then End Turn
+    // Start of Turn 2 ticks 15 -> 8; start of Turn 3 ticks 8 -> 8 - hpT2; start of Turn 4 finishes capture (0) with zero running in place!
     state = moveUnit(state, 1, 4, 4);
+    expect(state.captureHp?.[portalIdx]).toBeUndefined();
     state = attackUnit(state, 1, 2);
     expect(state.units.find((u) => u.uid === 1)!.acted).toBe(true);
     state = endPlayerTurn(state);
-    expect(state.captureHp?.[portalIdx]).toBe(8);
-    expect(state.owners[portalIdx]).toBe(-1);
-
-    // Turn 2: Manually click Capture (8 - currentHp), then End Turn -> must NOT double-tick on same turn!
     const hpT2 = state.units.find((u) => u.uid === 1)!.hp;
-    const expectedAfterT2 = 8 - hpT2;
-    state = captureStructure(state, 1);
-    expect(state.captureHp?.[portalIdx]).toBe(expectedAfterT2);
-    state = endPlayerTurn(state);
-    expect(state.captureHp?.[portalIdx]).toBe(expectedAfterT2);
+    const expectedT2 = 15 - hpT2;
+    expect(state.captureHp?.[portalIdx]).toBe(expectedT2);
     expect(state.owners[portalIdx]).toBe(-1);
 
-    // Turn 3: End Turn while standing on Portal -> finishes capture (1 -> 0) with zero re-entry needed!
+    // Calling captureStructure on Turn 2 must NOT double-tick since Turn 2 already auto-captured!
+    const afterManual = captureStructure(state, 1);
+    expect(afterManual.captureHp?.[portalIdx]).toBe(expectedT2);
+
+    // End Turn 2 -> Turn 3 start finishes capture (7 - 8 <= 0) -> Portal owned by Player 0 with zero running in place!
     state = endPlayerTurn(state);
     expect(state.owners[portalIdx]).toBe(0);
     expect(state.captureHp?.[portalIdx]).toBeUndefined();

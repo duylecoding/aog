@@ -4,51 +4,49 @@
     "missionId": 3,
     "name": "West Swamp",
     "difficulty": 1,
-    "grade": "FLAG",
-    "flags": [
-      "STALEMATE_MASTER"
-    ],
+    "grade": "A",
+    "flags": [],
     "master": {
       "campaignId": "zamorak",
       "missionId": 3,
       "missionName": "West Swamp",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "victory",
+      "turns": 4,
       "goldTurnTarget": 12,
-      "damageDealt": 41,
-      "damageTaken": 18,
+      "damageDealt": 6,
+      "damageTaken": 0,
       "unitsLost": 0,
-      "enemiesDefeated": 5,
-      "playerHpRemaining": 211,
-      "enemyHpRemaining": 194
+      "enemiesDefeated": 1,
+      "playerHpRemaining": 5,
+      "enemyHpRemaining": 0
     },
     "tactical": {
       "campaignId": "zamorak",
       "missionId": 3,
       "missionName": "West Swamp",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "victory",
+      "turns": 4,
       "goldTurnTarget": 12,
-      "damageDealt": 81,
-      "damageTaken": 28,
-      "unitsLost": 1,
-      "enemiesDefeated": 6,
-      "playerHpRemaining": 257,
-      "enemyHpRemaining": 177
+      "damageDealt": 6,
+      "damageTaken": 0,
+      "unitsLost": 0,
+      "enemiesDefeated": 1,
+      "playerHpRemaining": 5,
+      "enemyHpRemaining": 0
     },
     "naive": {
       "campaignId": "zamorak",
       "missionId": 3,
       "missionName": "West Swamp",
-      "outcome": "defeat",
-      "turns": 19,
+      "outcome": "victory",
+      "turns": 4,
       "goldTurnTarget": 12,
-      "damageDealt": 5,
-      "damageTaken": 5,
-      "unitsLost": 1,
-      "enemiesDefeated": 0,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 186
+      "damageDealt": 6,
+      "damageTaken": 0,
+      "unitsLost": 0,
+      "enemiesDefeated": 1,
+      "playerHpRemaining": 5,
+      "enemyHpRemaining": 0
     }
   },
   {
@@ -67,12 +65,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 28,
-      "damageDealt": 40,
-      "damageTaken": 1612,
-      "unitsLost": 39,
-      "enemiesDefeated": 2,
+      "damageDealt": 96,
+      "damageTaken": 2127,
+      "unitsLost": 49,
+      "enemiesDefeated": 5,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 785
+      "enemyHpRemaining": 1070
     },
     "tactical": {
       "campaignId": "zamorak",
@@ -81,12 +79,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 28,
-      "damageDealt": 40,
-      "damageTaken": 1562,
-      "unitsLost": 39,
-      "enemiesDefeated": 2,
+      "damageDealt": 96,
+      "damageTaken": 2093,
+      "unitsLost": 47,
+      "enemiesDefeated": 5,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 801
+      "enemyHpRemaining": 1067
     },
     "naive": {
       "campaignId": "zamorak",
@@ -95,12 +93,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 28,
-      "damageDealt": 0,
+      "damageDealt": 67,
       "damageTaken": 79,
       "unitsLost": 2,
-      "enemiesDefeated": 0,
+      "enemiesDefeated": 3,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 1082
+      "enemyHpRemaining": 772
     }
   },
   {
@@ -119,12 +117,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 27,
-      "damageDealt": 94,
-      "damageTaken": 1256,
-      "unitsLost": 40,
-      "enemiesDefeated": 108,
+      "damageDealt": 400,
+      "damageTaken": 2046,
+      "unitsLost": 42,
+      "enemiesDefeated": 117,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 832
+      "enemyHpRemaining": 1672
     },
     "tactical": {
       "campaignId": "zamorak",
@@ -133,12 +131,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 27,
-      "damageDealt": 67,
-      "damageTaken": 2709,
-      "unitsLost": 63,
-      "enemiesDefeated": 104,
-      "playerHpRemaining": 50,
-      "enemyHpRemaining": 555
+      "damageDealt": 318,
+      "damageTaken": 1683,
+      "unitsLost": 41,
+      "enemiesDefeated": 103,
+      "playerHpRemaining": 0,
+      "enemyHpRemaining": 1721
     },
     "naive": {
       "campaignId": "zamorak",
@@ -147,12 +145,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 27,
-      "damageDealt": 0,
-      "damageTaken": 47,
+      "damageDealt": 40,
+      "damageTaken": 8,
       "unitsLost": 1,
-      "enemiesDefeated": 113,
+      "enemiesDefeated": 104,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 1752
+      "enemyHpRemaining": 2125
     }
   },
   {
@@ -160,20 +158,20 @@
     "missionId": 2,
     "name": "East Swamp",
     "difficulty": 1,
-    "grade": "S",
+    "grade": "A",
     "flags": [],
     "master": {
       "campaignId": "zamorak",
       "missionId": 2,
       "missionName": "East Swamp",
       "outcome": "victory",
-      "turns": 11,
+      "turns": 10,
       "goldTurnTarget": 8,
-      "damageDealt": 43,
-      "damageTaken": 102,
-      "unitsLost": 10,
+      "damageDealt": 67,
+      "damageTaken": 108,
+      "unitsLost": 8,
       "enemiesDefeated": 7,
-      "playerHpRemaining": 106,
+      "playerHpRemaining": 267,
       "enemyHpRemaining": 0
     },
     "tactical": {
@@ -181,28 +179,28 @@
       "missionId": 2,
       "missionName": "East Swamp",
       "outcome": "victory",
-      "turns": 13,
+      "turns": 14,
       "goldTurnTarget": 8,
-      "damageDealt": 43,
-      "damageTaken": 114,
-      "unitsLost": 10,
+      "damageDealt": 68,
+      "damageTaken": 225,
+      "unitsLost": 16,
       "enemiesDefeated": 7,
-      "playerHpRemaining": 182,
+      "playerHpRemaining": 246,
       "enemyHpRemaining": 0
     },
     "naive": {
       "campaignId": "zamorak",
       "missionId": 2,
       "missionName": "East Swamp",
-      "outcome": "defeat",
-      "turns": 17,
+      "outcome": "victory",
+      "turns": 9,
       "goldTurnTarget": 8,
-      "damageDealt": 32,
-      "damageTaken": 121,
-      "unitsLost": 9,
-      "enemiesDefeated": 3,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 85
+      "damageDealt": 67,
+      "damageTaken": 98,
+      "unitsLost": 6,
+      "enemiesDefeated": 7,
+      "playerHpRemaining": 142,
+      "enemyHpRemaining": 0
     }
   },
   {
@@ -221,12 +219,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 25,
-      "damageDealt": 82,
-      "damageTaken": 566,
-      "unitsLost": 39,
-      "enemiesDefeated": 6,
+      "damageDealt": 238,
+      "damageTaken": 1422,
+      "unitsLost": 49,
+      "enemiesDefeated": 9,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 952
+      "enemyHpRemaining": 1281
     },
     "tactical": {
       "campaignId": "zamorak",
@@ -235,12 +233,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 25,
-      "damageDealt": 94,
-      "damageTaken": 523,
-      "unitsLost": 39,
-      "enemiesDefeated": 7,
+      "damageDealt": 234,
+      "damageTaken": 1622,
+      "unitsLost": 52,
+      "enemiesDefeated": 9,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 643
+      "enemyHpRemaining": 1169
     },
     "naive": {
       "campaignId": "zamorak",
@@ -249,12 +247,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 25,
-      "damageDealt": 5,
-      "damageTaken": 20,
+      "damageDealt": 67,
+      "damageTaken": 19,
       "unitsLost": 2,
-      "enemiesDefeated": 0,
+      "enemiesDefeated": 2,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 767
+      "enemyHpRemaining": 710
     }
   },
   {
@@ -273,12 +271,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 14,
-      "damageDealt": 32,
-      "damageTaken": 1189,
-      "unitsLost": 37,
-      "enemiesDefeated": 1,
-      "playerHpRemaining": 105,
-      "enemyHpRemaining": 333
+      "damageDealt": 45,
+      "damageTaken": 1446,
+      "unitsLost": 40,
+      "enemiesDefeated": 2,
+      "playerHpRemaining": 0,
+      "enemyHpRemaining": 560
     },
     "tactical": {
       "campaignId": "zamorak",
@@ -287,12 +285,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 14,
-      "damageDealt": 52,
-      "damageTaken": 1097,
-      "unitsLost": 36,
-      "enemiesDefeated": 2,
-      "playerHpRemaining": 55,
-      "enemyHpRemaining": 314
+      "damageDealt": 55,
+      "damageTaken": 1561,
+      "unitsLost": 41,
+      "enemiesDefeated": 1,
+      "playerHpRemaining": 0,
+      "enemyHpRemaining": 265
     },
     "naive": {
       "campaignId": "zamorak",
@@ -301,12 +299,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 14,
-      "damageDealt": 0,
+      "damageDealt": 6,
       "damageTaken": 7,
       "unitsLost": 1,
       "enemiesDefeated": 0,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 196
+      "enemyHpRemaining": 170
     }
   },
   {
@@ -314,51 +312,49 @@
     "missionId": 9,
     "name": "The Hollows",
     "difficulty": 2,
-    "grade": "FLAG",
-    "flags": [
-      "STALEMATE_MASTER"
-    ],
+    "grade": "A",
+    "flags": [],
     "master": {
       "campaignId": "zamorak",
       "missionId": 9,
       "missionName": "The Hollows",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "victory",
+      "turns": 4,
       "goldTurnTarget": 15,
-      "damageDealt": 615,
-      "damageTaken": 940,
-      "unitsLost": 55,
-      "enemiesDefeated": 39,
-      "playerHpRemaining": 217,
-      "enemyHpRemaining": 128
+      "damageDealt": 6,
+      "damageTaken": 0,
+      "unitsLost": 0,
+      "enemiesDefeated": 1,
+      "playerHpRemaining": 48,
+      "enemyHpRemaining": 0
     },
     "tactical": {
       "campaignId": "zamorak",
       "missionId": 9,
       "missionName": "The Hollows",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "victory",
+      "turns": 4,
       "goldTurnTarget": 15,
-      "damageDealt": 445,
-      "damageTaken": 722,
-      "unitsLost": 55,
-      "enemiesDefeated": 26,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 291
+      "damageDealt": 6,
+      "damageTaken": 0,
+      "unitsLost": 0,
+      "enemiesDefeated": 1,
+      "playerHpRemaining": 48,
+      "enemyHpRemaining": 0
     },
     "naive": {
       "campaignId": "zamorak",
       "missionId": 9,
       "missionName": "The Hollows",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "victory",
+      "turns": 4,
       "goldTurnTarget": 15,
-      "damageDealt": 0,
-      "damageTaken": 7,
-      "unitsLost": 1,
-      "enemiesDefeated": 0,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 596
+      "damageDealt": 6,
+      "damageTaken": 0,
+      "unitsLost": 0,
+      "enemiesDefeated": 1,
+      "playerHpRemaining": 5,
+      "enemyHpRemaining": 0
     }
   },
   {
@@ -366,37 +362,35 @@
     "missionId": 5,
     "name": "Haunted Woods",
     "difficulty": 2,
-    "grade": "FLAG",
-    "flags": [
-      "STALEMATE_MASTER"
-    ],
+    "grade": "S",
+    "flags": [],
     "master": {
       "campaignId": "zamorak",
       "missionId": 5,
       "missionName": "Haunted Woods",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "victory",
+      "turns": 11,
       "goldTurnTarget": 17,
-      "damageDealt": 72,
-      "damageTaken": 509,
-      "unitsLost": 44,
-      "enemiesDefeated": 4,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 419
+      "damageDealt": 139,
+      "damageTaken": 88,
+      "unitsLost": 6,
+      "enemiesDefeated": 12,
+      "playerHpRemaining": 332,
+      "enemyHpRemaining": 26
     },
     "tactical": {
       "campaignId": "zamorak",
       "missionId": 5,
       "missionName": "Haunted Woods",
       "outcome": "victory",
-      "turns": 18,
+      "turns": 10,
       "goldTurnTarget": 17,
-      "damageDealt": 306,
-      "damageTaken": 366,
-      "unitsLost": 21,
-      "enemiesDefeated": 17,
-      "playerHpRemaining": 302,
-      "enemyHpRemaining": 9
+      "damageDealt": 131,
+      "damageTaken": 74,
+      "unitsLost": 4,
+      "enemiesDefeated": 12,
+      "playerHpRemaining": 299,
+      "enemyHpRemaining": 20
     },
     "naive": {
       "campaignId": "zamorak",
@@ -405,12 +399,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 17,
-      "damageDealt": 7,
-      "damageTaken": 48,
-      "unitsLost": 4,
-      "enemiesDefeated": 0,
+      "damageDealt": 84,
+      "damageTaken": 170,
+      "unitsLost": 10,
+      "enemiesDefeated": 6,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 479
+      "enemyHpRemaining": 444
     }
   },
   {
@@ -429,12 +423,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 30,
-      "damageDealt": 61,
-      "damageTaken": 1667,
-      "unitsLost": 39,
-      "enemiesDefeated": 3,
+      "damageDealt": 40,
+      "damageTaken": 1939,
+      "unitsLost": 42,
+      "enemiesDefeated": 2,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 1019
+      "enemyHpRemaining": 1233
     },
     "tactical": {
       "campaignId": "zamorak",
@@ -443,12 +437,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 30,
-      "damageDealt": 64,
-      "damageTaken": 1670,
-      "unitsLost": 39,
-      "enemiesDefeated": 3,
+      "damageDealt": 71,
+      "damageTaken": 2052,
+      "unitsLost": 45,
+      "enemiesDefeated": 2,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 1019
+      "enemyHpRemaining": 1204
     },
     "naive": {
       "campaignId": "zamorak",
@@ -457,12 +451,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 30,
-      "damageDealt": 0,
-      "damageTaken": 15,
+      "damageDealt": 21,
+      "damageTaken": 21,
       "unitsLost": 2,
       "enemiesDefeated": 0,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 1217
+      "enemyHpRemaining": 1213
     }
   },
   {
@@ -481,12 +475,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 24,
-      "damageDealt": 97,
-      "damageTaken": 442,
-      "unitsLost": 39,
-      "enemiesDefeated": 46,
+      "damageDealt": 219,
+      "damageTaken": 718,
+      "unitsLost": 48,
+      "enemiesDefeated": 43,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 509
+      "enemyHpRemaining": 734
     },
     "tactical": {
       "campaignId": "zamorak",
@@ -495,26 +489,26 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 24,
-      "damageDealt": 81,
-      "damageTaken": 437,
-      "unitsLost": 39,
-      "enemiesDefeated": 42,
+      "damageDealt": 224,
+      "damageTaken": 777,
+      "unitsLost": 46,
+      "enemiesDefeated": 48,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 466
+      "enemyHpRemaining": 488
     },
     "naive": {
       "campaignId": "zamorak",
       "missionId": 14,
       "missionName": "Magic Acquisition",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "defeat",
+      "turns": 28,
       "goldTurnTarget": 24,
-      "damageDealt": 0,
-      "damageTaken": 10,
+      "damageDealt": 34,
+      "damageTaken": 12,
       "unitsLost": 1,
-      "enemiesDefeated": 49,
+      "enemiesDefeated": 38,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 426
+      "enemyHpRemaining": 476
     }
   },
   {
@@ -529,13 +523,13 @@
       "missionId": 7,
       "missionName": "Cave Canem",
       "outcome": "victory",
-      "turns": 8,
+      "turns": 12,
       "goldTurnTarget": 7,
-      "damageDealt": 70,
-      "damageTaken": 76,
-      "unitsLost": 3,
+      "damageDealt": 107,
+      "damageTaken": 216,
+      "unitsLost": 13,
       "enemiesDefeated": 10,
-      "playerHpRemaining": 161,
+      "playerHpRemaining": 99,
       "enemyHpRemaining": 0
     },
     "tactical": {
@@ -543,13 +537,13 @@
       "missionId": 7,
       "missionName": "Cave Canem",
       "outcome": "victory",
-      "turns": 5,
+      "turns": 10,
       "goldTurnTarget": 7,
-      "damageDealt": 80,
-      "damageTaken": 81,
-      "unitsLost": 3,
+      "damageDealt": 118,
+      "damageTaken": 181,
+      "unitsLost": 11,
       "enemiesDefeated": 10,
-      "playerHpRemaining": 183,
+      "playerHpRemaining": 176,
       "enemyHpRemaining": 0
     },
     "naive": {
@@ -557,13 +551,13 @@
       "missionId": 7,
       "missionName": "Cave Canem",
       "outcome": "victory",
-      "turns": 13,
+      "turns": 9,
       "goldTurnTarget": 7,
-      "damageDealt": 95,
-      "damageTaken": 196,
-      "unitsLost": 9,
+      "damageDealt": 115,
+      "damageTaken": 206,
+      "unitsLost": 12,
       "enemiesDefeated": 10,
-      "playerHpRemaining": 97,
+      "playerHpRemaining": 167,
       "enemyHpRemaining": 0
     }
   },
@@ -572,49 +566,49 @@
     "missionId": 1,
     "name": "East Woods",
     "difficulty": 2,
-    "grade": "S",
+    "grade": "A",
     "flags": [],
     "master": {
       "campaignId": "zamorak",
       "missionId": 1,
       "missionName": "East Woods",
       "outcome": "victory",
-      "turns": 21,
+      "turns": 4,
       "goldTurnTarget": 12,
-      "damageDealt": 331,
-      "damageTaken": 262,
-      "unitsLost": 15,
-      "enemiesDefeated": 18,
-      "playerHpRemaining": 300,
+      "damageDealt": 6,
+      "damageTaken": 0,
+      "unitsLost": 0,
+      "enemiesDefeated": 1,
+      "playerHpRemaining": 5,
       "enemyHpRemaining": 0
     },
     "tactical": {
       "campaignId": "zamorak",
       "missionId": 1,
       "missionName": "East Woods",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "victory",
+      "turns": 4,
       "goldTurnTarget": 12,
-      "damageDealt": 114,
-      "damageTaken": 482,
-      "unitsLost": 38,
-      "enemiesDefeated": 6,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 460
+      "damageDealt": 6,
+      "damageTaken": 0,
+      "unitsLost": 0,
+      "enemiesDefeated": 1,
+      "playerHpRemaining": 5,
+      "enemyHpRemaining": 0
     },
     "naive": {
       "campaignId": "zamorak",
       "missionId": 1,
       "missionName": "East Woods",
-      "outcome": "defeat",
-      "turns": 15,
+      "outcome": "victory",
+      "turns": 4,
       "goldTurnTarget": 12,
-      "damageDealt": 0,
-      "damageTaken": 8,
-      "unitsLost": 1,
-      "enemiesDefeated": 0,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 236
+      "damageDealt": 6,
+      "damageTaken": 0,
+      "unitsLost": 0,
+      "enemiesDefeated": 1,
+      "playerHpRemaining": 5,
+      "enemyHpRemaining": 0
     }
   },
   {
@@ -633,12 +627,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 30,
-      "damageDealt": 0,
-      "damageTaken": 1321,
-      "unitsLost": 38,
-      "enemiesDefeated": 0,
+      "damageDealt": 219,
+      "damageTaken": 1989,
+      "unitsLost": 39,
+      "enemiesDefeated": 7,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 828
+      "enemyHpRemaining": 753
     },
     "tactical": {
       "campaignId": "zamorak",
@@ -647,12 +641,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 30,
-      "damageDealt": 0,
-      "damageTaken": 1107,
-      "unitsLost": 38,
-      "enemiesDefeated": 0,
+      "damageDealt": 264,
+      "damageTaken": 2048,
+      "unitsLost": 39,
+      "enemiesDefeated": 7,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 840
+      "enemyHpRemaining": 754
     },
     "naive": {
       "campaignId": "zamorak",
@@ -661,7 +655,7 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 30,
-      "damageDealt": 0,
+      "damageDealt": 12,
       "damageTaken": 0,
       "unitsLost": 0,
       "enemiesDefeated": 0,
@@ -685,12 +679,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 24,
-      "damageDealt": 90,
-      "damageTaken": 782,
-      "unitsLost": 29,
-      "enemiesDefeated": 4,
-      "playerHpRemaining": 132,
-      "enemyHpRemaining": 184
+      "damageDealt": 71,
+      "damageTaken": 1087,
+      "unitsLost": 25,
+      "enemiesDefeated": 5,
+      "playerHpRemaining": 135,
+      "enemyHpRemaining": 224
     },
     "tactical": {
       "campaignId": "zamorak",
@@ -699,26 +693,26 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 24,
-      "damageDealt": 36,
-      "damageTaken": 1191,
-      "unitsLost": 38,
-      "enemiesDefeated": 3,
-      "playerHpRemaining": 10,
-      "enemyHpRemaining": 207
+      "damageDealt": 71,
+      "damageTaken": 1506,
+      "unitsLost": 32,
+      "enemiesDefeated": 5,
+      "playerHpRemaining": 70,
+      "enemyHpRemaining": 216
     },
     "naive": {
       "campaignId": "zamorak",
       "missionId": 12,
       "missionName": "Hallowglade",
-      "outcome": "defeat",
-      "turns": 31,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 24,
-      "damageDealt": 0,
+      "damageDealt": 12,
       "damageTaken": 8,
       "unitsLost": 1,
-      "enemiesDefeated": 0,
+      "enemiesDefeated": 2,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 226
+      "enemyHpRemaining": 181
     }
   },
   {
@@ -737,12 +731,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 15,
-      "damageDealt": 303,
-      "damageTaken": 554,
-      "unitsLost": 39,
-      "enemiesDefeated": 51,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 501
+      "damageDealt": 284,
+      "damageTaken": 717,
+      "unitsLost": 42,
+      "enemiesDefeated": 57,
+      "playerHpRemaining": 10,
+      "enemyHpRemaining": 688
     },
     "tactical": {
       "campaignId": "zamorak",
@@ -751,12 +745,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 15,
-      "damageDealt": 256,
-      "damageTaken": 514,
-      "unitsLost": 39,
-      "enemiesDefeated": 49,
+      "damageDealt": 216,
+      "damageTaken": 801,
+      "unitsLost": 42,
+      "enemiesDefeated": 57,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 635
+      "enemyHpRemaining": 586
     },
     "naive": {
       "campaignId": "zamorak",
@@ -765,12 +759,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 15,
-      "damageDealt": 0,
+      "damageDealt": 64,
       "damageTaken": 13,
       "unitsLost": 1,
-      "enemiesDefeated": 40,
+      "enemiesDefeated": 54,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 622
+      "enemyHpRemaining": 603
     }
   },
   {
@@ -787,11 +781,11 @@
       "outcome": "victory",
       "turns": 11,
       "goldTurnTarget": 14,
-      "damageDealt": 64,
-      "damageTaken": 21,
+      "damageDealt": 87,
+      "damageTaken": 31,
       "unitsLost": 0,
       "enemiesDefeated": 16,
-      "playerHpRemaining": 102,
+      "playerHpRemaining": 329,
       "enemyHpRemaining": 0
     },
     "tactical": {
@@ -801,11 +795,11 @@
       "outcome": "victory",
       "turns": 11,
       "goldTurnTarget": 14,
-      "damageDealt": 64,
-      "damageTaken": 21,
+      "damageDealt": 114,
+      "damageTaken": 35,
       "unitsLost": 0,
-      "enemiesDefeated": 16,
-      "playerHpRemaining": 102,
+      "enemiesDefeated": 19,
+      "playerHpRemaining": 331,
       "enemyHpRemaining": 0
     },
     "naive": {
@@ -813,13 +807,13 @@
       "missionId": 6,
       "missionName": "Port Phasmatys",
       "outcome": "victory",
-      "turns": 11,
+      "turns": 12,
       "goldTurnTarget": 14,
-      "damageDealt": 100,
-      "damageTaken": 67,
-      "unitsLost": 3,
-      "enemiesDefeated": 16,
-      "playerHpRemaining": 68,
+      "damageDealt": 131,
+      "damageTaken": 50,
+      "unitsLost": 1,
+      "enemiesDefeated": 18,
+      "playerHpRemaining": 107,
       "enemyHpRemaining": 0
     }
   },
@@ -828,35 +822,37 @@
     "missionId": 15,
     "name": "Mort'ton",
     "difficulty": 3,
-    "grade": "S",
-    "flags": [],
+    "grade": "FLAG",
+    "flags": [
+      "STALEMATE_MASTER"
+    ],
     "master": {
       "campaignId": "zamorak",
       "missionId": 15,
       "missionName": "Mort'ton",
-      "outcome": "victory",
-      "turns": 23,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 24,
-      "damageDealt": 545,
-      "damageTaken": 575,
-      "unitsLost": 16,
-      "enemiesDefeated": 23,
-      "playerHpRemaining": 126,
-      "enemyHpRemaining": 0
+      "damageDealt": 1289,
+      "damageTaken": 1024,
+      "unitsLost": 29,
+      "enemiesDefeated": 40,
+      "playerHpRemaining": 365,
+      "enemyHpRemaining": 81
     },
     "tactical": {
       "campaignId": "zamorak",
       "missionId": 15,
       "missionName": "Mort'ton",
-      "outcome": "victory",
-      "turns": 26,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 24,
-      "damageDealt": 723,
-      "damageTaken": 591,
-      "unitsLost": 16,
-      "enemiesDefeated": 25,
-      "playerHpRemaining": 245,
-      "enemyHpRemaining": 0
+      "damageDealt": 1154,
+      "damageTaken": 1423,
+      "unitsLost": 37,
+      "enemiesDefeated": 39,
+      "playerHpRemaining": 182,
+      "enemyHpRemaining": 86
     },
     "naive": {
       "campaignId": "zamorak",
@@ -865,12 +861,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 24,
-      "damageDealt": 52,
-      "damageTaken": 107,
+      "damageDealt": 110,
+      "damageTaken": 117,
       "unitsLost": 3,
-      "enemiesDefeated": 3,
+      "enemiesDefeated": 5,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 428
+      "enemyHpRemaining": 448
     }
   },
   {
@@ -887,42 +883,42 @@
       "missionId": 7,
       "missionName": "Flight",
       "outcome": "defeat",
-      "turns": 24,
+      "turns": 5,
       "goldTurnTarget": 10,
-      "damageDealt": 187,
-      "damageTaken": 709,
-      "unitsLost": 29,
-      "enemiesDefeated": 4,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 707
+      "damageDealt": 46,
+      "damageTaken": 149,
+      "unitsLost": 4,
+      "enemiesDefeated": 1,
+      "playerHpRemaining": 153,
+      "enemyHpRemaining": 333
     },
     "tactical": {
       "campaignId": "saradomin",
       "missionId": 7,
       "missionName": "Flight",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "defeat",
+      "turns": 3,
       "goldTurnTarget": 10,
-      "damageDealt": 211,
-      "damageTaken": 1008,
-      "unitsLost": 45,
-      "enemiesDefeated": 8,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 1150
+      "damageDealt": 23,
+      "damageTaken": 114,
+      "unitsLost": 3,
+      "enemiesDefeated": 0,
+      "playerHpRemaining": 134,
+      "enemyHpRemaining": 295
     },
     "naive": {
       "campaignId": "saradomin",
       "missionId": 7,
       "missionName": "Flight",
       "outcome": "defeat",
-      "turns": 19,
+      "turns": 3,
       "goldTurnTarget": 10,
-      "damageDealt": 41,
-      "damageTaken": 209,
-      "unitsLost": 7,
+      "damageDealt": 20,
+      "damageTaken": 94,
+      "unitsLost": 3,
       "enemiesDefeated": 0,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 606
+      "playerHpRemaining": 74,
+      "enemyHpRemaining": 296
     }
   },
   {
@@ -932,49 +928,49 @@
     "difficulty": 3,
     "grade": "FLAG",
     "flags": [
-      "UNBEATABLE_BY_MASTER"
+      "STALEMATE_MASTER"
     ],
     "master": {
       "campaignId": "saradomin",
       "missionId": 4,
       "missionName": "Druid Circle",
-      "outcome": "defeat",
-      "turns": 20,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 13,
-      "damageDealt": 89,
-      "damageTaken": 452,
-      "unitsLost": 22,
-      "enemiesDefeated": 5,
+      "damageDealt": 215,
+      "damageTaken": 1092,
+      "unitsLost": 38,
+      "enemiesDefeated": 11,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 395
+      "enemyHpRemaining": 643
     },
     "tactical": {
       "campaignId": "saradomin",
       "missionId": 4,
       "missionName": "Druid Circle",
-      "outcome": "defeat",
-      "turns": 18,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 13,
-      "damageDealt": 118,
-      "damageTaken": 423,
-      "unitsLost": 19,
-      "enemiesDefeated": 6,
+      "damageDealt": 219,
+      "damageTaken": 1067,
+      "unitsLost": 38,
+      "enemiesDefeated": 12,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 343
+      "enemyHpRemaining": 633
     },
     "naive": {
       "campaignId": "saradomin",
       "missionId": 4,
       "missionName": "Druid Circle",
       "outcome": "defeat",
-      "turns": 13,
+      "turns": 14,
       "goldTurnTarget": 13,
-      "damageDealt": 45,
-      "damageTaken": 33,
+      "damageDealt": 69,
+      "damageTaken": 43,
       "unitsLost": 3,
-      "enemiesDefeated": 3,
+      "enemiesDefeated": 5,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 264
+      "enemyHpRemaining": 256
     }
   },
   {
@@ -993,12 +989,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 31,
-      "damageDealt": 230,
-      "damageTaken": 1684,
-      "unitsLost": 38,
-      "enemiesDefeated": 43,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 800
+      "damageDealt": 308,
+      "damageTaken": 1021,
+      "unitsLost": 30,
+      "enemiesDefeated": 50,
+      "playerHpRemaining": 52,
+      "enemyHpRemaining": 988
     },
     "tactical": {
       "campaignId": "saradomin",
@@ -1007,26 +1003,26 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 31,
-      "damageDealt": 199,
-      "damageTaken": 1594,
-      "unitsLost": 38,
-      "enemiesDefeated": 49,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 609
+      "damageDealt": 228,
+      "damageTaken": 408,
+      "unitsLost": 14,
+      "enemiesDefeated": 65,
+      "playerHpRemaining": 166,
+      "enemyHpRemaining": 616
     },
     "naive": {
       "campaignId": "saradomin",
       "missionId": 1,
       "missionName": "Slaughter of the Druids",
       "outcome": "defeat",
-      "turns": 23,
+      "turns": 34,
       "goldTurnTarget": 31,
-      "damageDealt": 2,
-      "damageTaken": 52,
+      "damageDealt": 3,
+      "damageTaken": 38,
       "unitsLost": 1,
-      "enemiesDefeated": 22,
+      "enemiesDefeated": 51,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 980
+      "enemyHpRemaining": 675
     }
   },
   {
@@ -1036,49 +1032,49 @@
     "difficulty": 5,
     "grade": "FLAG",
     "flags": [
-      "UNBEATABLE_BY_MASTER"
+      "STALEMATE_MASTER"
     ],
     "master": {
       "campaignId": "saradomin",
       "missionId": 14,
       "missionName": "Brothers - Bridge the Lum",
-      "outcome": "defeat",
-      "turns": 18,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 14,
-      "damageDealt": 534,
-      "damageTaken": 656,
-      "unitsLost": 21,
-      "enemiesDefeated": 16,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 477
+      "damageDealt": 413,
+      "damageTaken": 250,
+      "unitsLost": 5,
+      "enemiesDefeated": 12,
+      "playerHpRemaining": 34,
+      "enemyHpRemaining": 21
     },
     "tactical": {
       "campaignId": "saradomin",
       "missionId": 14,
       "missionName": "Brothers - Bridge the Lum",
       "outcome": "defeat",
-      "turns": 18,
+      "turns": 11,
       "goldTurnTarget": 14,
-      "damageDealt": 523,
-      "damageTaken": 548,
-      "unitsLost": 22,
-      "enemiesDefeated": 15,
+      "damageDealt": 357,
+      "damageTaken": 292,
+      "unitsLost": 6,
+      "enemiesDefeated": 11,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 473
+      "enemyHpRemaining": 48
     },
     "naive": {
       "campaignId": "saradomin",
       "missionId": 14,
       "missionName": "Brothers - Bridge the Lum",
       "outcome": "defeat",
-      "turns": 21,
+      "turns": 9,
       "goldTurnTarget": 14,
-      "damageDealt": 272,
-      "damageTaken": 271,
+      "damageDealt": 407,
+      "damageTaken": 313,
       "unitsLost": 6,
-      "enemiesDefeated": 7,
+      "enemiesDefeated": 11,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 793
+      "enemyHpRemaining": 55
     }
   },
   {
@@ -1088,49 +1084,49 @@
     "difficulty": 4,
     "grade": "FLAG",
     "flags": [
-      "STALEMATE_MASTER"
+      "UNBEATABLE_BY_MASTER"
     ],
     "master": {
       "campaignId": "saradomin",
       "missionId": 6,
       "missionName": "Hold The Line",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "defeat",
+      "turns": 17,
       "goldTurnTarget": 14,
-      "damageDealt": 428,
-      "damageTaken": 1324,
-      "unitsLost": 42,
-      "enemiesDefeated": 16,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 742
+      "damageDealt": 214,
+      "damageTaken": 267,
+      "unitsLost": 7,
+      "enemiesDefeated": 21,
+      "playerHpRemaining": 136,
+      "enemyHpRemaining": 83
     },
     "tactical": {
       "campaignId": "saradomin",
       "missionId": 6,
       "missionName": "Hold The Line",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "defeat",
+      "turns": 8,
       "goldTurnTarget": 14,
-      "damageDealt": 475,
-      "damageTaken": 1232,
-      "unitsLost": 42,
-      "enemiesDefeated": 22,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 736
+      "damageDealt": 104,
+      "damageTaken": 213,
+      "unitsLost": 5,
+      "enemiesDefeated": 10,
+      "playerHpRemaining": 105,
+      "enemyHpRemaining": 71
     },
     "naive": {
       "campaignId": "saradomin",
       "missionId": 6,
       "missionName": "Hold The Line",
       "outcome": "defeat",
-      "turns": 18,
+      "turns": 10,
       "goldTurnTarget": 14,
-      "damageDealt": 106,
-      "damageTaken": 184,
-      "unitsLost": 7,
-      "enemiesDefeated": 6,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 419
+      "damageDealt": 88,
+      "damageTaken": 203,
+      "unitsLost": 6,
+      "enemiesDefeated": 7,
+      "playerHpRemaining": 5,
+      "enemyHpRemaining": 267
     }
   },
   {
@@ -1149,12 +1145,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 9,
-      "damageDealt": 127,
-      "damageTaken": 1722,
+      "damageDealt": 170,
+      "damageTaken": 1121,
       "unitsLost": 42,
       "enemiesDefeated": 6,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 1137
+      "enemyHpRemaining": 1087
     },
     "tactical": {
       "campaignId": "saradomin",
@@ -1163,12 +1159,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 9,
-      "damageDealt": 103,
-      "damageTaken": 848,
+      "damageDealt": 236,
+      "damageTaken": 1113,
       "unitsLost": 42,
-      "enemiesDefeated": 3,
+      "enemiesDefeated": 7,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 1250
+      "enemyHpRemaining": 1003
     },
     "naive": {
       "campaignId": "saradomin",
@@ -1177,12 +1173,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 9,
-      "damageDealt": 41,
-      "damageTaken": 256,
+      "damageDealt": 39,
+      "damageTaken": 216,
       "unitsLost": 6,
       "enemiesDefeated": 1,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 1186
+      "enemyHpRemaining": 1110
     }
   },
   {
@@ -1192,49 +1188,49 @@
     "difficulty": 2,
     "grade": "FLAG",
     "flags": [
-      "STALEMATE_MASTER"
+      "UNBEATABLE_BY_MASTER"
     ],
     "master": {
       "campaignId": "saradomin",
       "missionId": 10,
       "missionName": "Exodus",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "defeat",
+      "turns": 38,
       "goldTurnTarget": 8,
-      "damageDealt": 150,
-      "damageTaken": 889,
-      "unitsLost": 42,
-      "enemiesDefeated": 14,
-      "playerHpRemaining": 45,
-      "enemyHpRemaining": 1353
+      "damageDealt": 127,
+      "damageTaken": 265,
+      "unitsLost": 14,
+      "enemiesDefeated": 24,
+      "playerHpRemaining": 82,
+      "enemyHpRemaining": 1170
     },
     "tactical": {
       "campaignId": "saradomin",
       "missionId": 10,
       "missionName": "Exodus",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "defeat",
+      "turns": 33,
       "goldTurnTarget": 8,
-      "damageDealt": 199,
-      "damageTaken": 674,
-      "unitsLost": 42,
-      "enemiesDefeated": 21,
-      "playerHpRemaining": 61,
-      "enemyHpRemaining": 653
+      "damageDealt": 158,
+      "damageTaken": 259,
+      "unitsLost": 13,
+      "enemiesDefeated": 29,
+      "playerHpRemaining": 74,
+      "enemyHpRemaining": 875
     },
     "naive": {
       "campaignId": "saradomin",
       "missionId": 10,
       "missionName": "Exodus",
-      "outcome": "defeat",
-      "turns": 24,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 8,
-      "damageDealt": 199,
-      "damageTaken": 192,
-      "unitsLost": 10,
-      "enemiesDefeated": 19,
+      "damageDealt": 148,
+      "damageTaken": 153,
+      "unitsLost": 9,
+      "enemiesDefeated": 17,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 642
+      "enemyHpRemaining": 1215
     }
   },
   {
@@ -1242,35 +1238,37 @@
     "missionId": 5,
     "name": "Army of Darkness",
     "difficulty": 3,
-    "grade": "S",
-    "flags": [],
+    "grade": "C",
+    "flags": [
+      "TOO_SLOW"
+    ],
     "master": {
       "campaignId": "saradomin",
       "missionId": 5,
       "missionName": "Army of Darkness",
       "outcome": "victory",
-      "turns": 16,
+      "turns": 33,
       "goldTurnTarget": 12,
-      "damageDealt": 73,
-      "damageTaken": 34,
+      "damageDealt": 289,
+      "damageTaken": 68,
       "unitsLost": 6,
-      "enemiesDefeated": 2,
-      "playerHpRemaining": 364,
-      "enemyHpRemaining": 0
+      "enemiesDefeated": 13,
+      "playerHpRemaining": 759,
+      "enemyHpRemaining": 46
     },
     "tactical": {
       "campaignId": "saradomin",
       "missionId": 5,
       "missionName": "Army of Darkness",
       "outcome": "victory",
-      "turns": 11,
+      "turns": 16,
       "goldTurnTarget": 12,
-      "damageDealt": 109,
-      "damageTaken": 47,
+      "damageDealt": 169,
+      "damageTaken": 58,
       "unitsLost": 6,
-      "enemiesDefeated": 4,
-      "playerHpRemaining": 244,
-      "enemyHpRemaining": 8
+      "enemiesDefeated": 6,
+      "playerHpRemaining": 371,
+      "enemyHpRemaining": 46
     },
     "naive": {
       "campaignId": "saradomin",
@@ -1279,12 +1277,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 12,
-      "damageDealt": 30,
+      "damageDealt": 24,
       "damageTaken": 58,
       "unitsLost": 6,
       "enemiesDefeated": 0,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 2
+      "enemyHpRemaining": 85
     }
   },
   {
@@ -1301,42 +1299,42 @@
       "missionId": 13,
       "missionName": "Founding Order",
       "outcome": "defeat",
-      "turns": 10,
+      "turns": 9,
       "goldTurnTarget": 21,
-      "damageDealt": 60,
-      "damageTaken": 93,
+      "damageDealt": 68,
+      "damageTaken": 80,
       "unitsLost": 6,
-      "enemiesDefeated": 13,
+      "enemiesDefeated": 16,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 332
+      "enemyHpRemaining": 270
     },
     "tactical": {
       "campaignId": "saradomin",
       "missionId": 13,
       "missionName": "Founding Order",
       "outcome": "defeat",
-      "turns": 5,
+      "turns": 9,
       "goldTurnTarget": 21,
-      "damageDealt": 74,
-      "damageTaken": 108,
+      "damageDealt": 72,
+      "damageTaken": 81,
       "unitsLost": 6,
-      "enemiesDefeated": 14,
+      "enemiesDefeated": 16,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 241
+      "enemyHpRemaining": 268
     },
     "naive": {
       "campaignId": "saradomin",
       "missionId": 13,
       "missionName": "Founding Order",
       "outcome": "defeat",
-      "turns": 5,
+      "turns": 7,
       "goldTurnTarget": 21,
-      "damageDealt": 53,
-      "damageTaken": 85,
+      "damageDealt": 46,
+      "damageTaken": 84,
       "unitsLost": 6,
-      "enemiesDefeated": 13,
+      "enemiesDefeated": 15,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 235
+      "enemyHpRemaining": 262
     }
   },
   {
@@ -1355,12 +1353,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 11,
-      "damageDealt": 49,
-      "damageTaken": 670,
-      "unitsLost": 42,
-      "enemiesDefeated": 2,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 767
+      "damageDealt": 234,
+      "damageTaken": 1023,
+      "unitsLost": 41,
+      "enemiesDefeated": 12,
+      "playerHpRemaining": 6,
+      "enemyHpRemaining": 666
     },
     "tactical": {
       "campaignId": "saradomin",
@@ -1369,12 +1367,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 11,
-      "damageDealt": 47,
-      "damageTaken": 962,
+      "damageDealt": 220,
+      "damageTaken": 943,
       "unitsLost": 42,
-      "enemiesDefeated": 2,
+      "enemiesDefeated": 9,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 764
+      "enemyHpRemaining": 851
     },
     "naive": {
       "campaignId": "saradomin",
@@ -1384,11 +1382,11 @@
       "turns": 39,
       "goldTurnTarget": 11,
       "damageDealt": 0,
-      "damageTaken": 84,
+      "damageTaken": 74,
       "unitsLost": 6,
       "enemiesDefeated": 0,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 781
+      "enemyHpRemaining": 198
     }
   },
   {
@@ -1407,12 +1405,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 18,
-      "damageDealt": 94,
-      "damageTaken": 1004,
-      "unitsLost": 41,
-      "enemiesDefeated": 13,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 658
+      "damageDealt": 0,
+      "damageTaken": 132,
+      "unitsLost": 5,
+      "enemiesDefeated": 0,
+      "playerHpRemaining": 845,
+      "enemyHpRemaining": 805
     },
     "tactical": {
       "campaignId": "saradomin",
@@ -1421,12 +1419,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 18,
-      "damageDealt": 50,
-      "damageTaken": 972,
+      "damageDealt": 59,
+      "damageTaken": 1085,
       "unitsLost": 41,
-      "enemiesDefeated": 10,
+      "enemiesDefeated": 7,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 550
+      "enemyHpRemaining": 667
     },
     "naive": {
       "campaignId": "saradomin",
@@ -1438,9 +1436,9 @@
       "damageDealt": 0,
       "damageTaken": 70,
       "unitsLost": 3,
-      "enemiesDefeated": 15,
+      "enemiesDefeated": 0,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 593
+      "enemyHpRemaining": 783
     }
   },
   {
@@ -1459,12 +1457,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 10,
-      "damageDealt": 74,
-      "damageTaken": 1008,
-      "unitsLost": 46,
-      "enemiesDefeated": 11,
+      "damageDealt": 76,
+      "damageTaken": 791,
+      "unitsLost": 41,
+      "enemiesDefeated": 10,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 408
+      "enemyHpRemaining": 540
     },
     "tactical": {
       "campaignId": "saradomin",
@@ -1473,12 +1471,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 10,
-      "damageDealt": 72,
-      "damageTaken": 1747,
-      "unitsLost": 47,
-      "enemiesDefeated": 10,
+      "damageDealt": 77,
+      "damageTaken": 740,
+      "unitsLost": 40,
+      "enemiesDefeated": 11,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 394
+      "enemyHpRemaining": 512
     },
     "naive": {
       "campaignId": "saradomin",
@@ -1487,12 +1485,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 10,
-      "damageDealt": 56,
-      "damageTaken": 198,
+      "damageDealt": 65,
+      "damageTaken": 217,
       "unitsLost": 12,
-      "enemiesDefeated": 7,
+      "enemiesDefeated": 8,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 317
+      "enemyHpRemaining": 304
     }
   },
   {
@@ -1511,12 +1509,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 20,
-      "damageDealt": 337,
-      "damageTaken": 1173,
+      "damageDealt": 452,
+      "damageTaken": 885,
       "unitsLost": 42,
-      "enemiesDefeated": 17,
+      "enemiesDefeated": 18,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 633
+      "enemyHpRemaining": 511
     },
     "tactical": {
       "campaignId": "saradomin",
@@ -1525,12 +1523,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 20,
-      "damageDealt": 407,
-      "damageTaken": 1209,
+      "damageDealt": 451,
+      "damageTaken": 952,
       "unitsLost": 42,
-      "enemiesDefeated": 17,
+      "enemiesDefeated": 19,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 660
+      "enemyHpRemaining": 507
     },
     "naive": {
       "campaignId": "saradomin",
@@ -1539,12 +1537,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 20,
-      "damageDealt": 117,
-      "damageTaken": 139,
+      "damageDealt": 175,
+      "damageTaken": 137,
       "unitsLost": 4,
-      "enemiesDefeated": 5,
+      "enemiesDefeated": 8,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 618
+      "enemyHpRemaining": 522
     }
   },
   {
@@ -1563,12 +1561,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 23,
-      "damageDealt": 221,
-      "damageTaken": 1473,
-      "unitsLost": 35,
-      "enemiesDefeated": 9,
-      "playerHpRemaining": 11,
-      "enemyHpRemaining": 1323
+      "damageDealt": 165,
+      "damageTaken": 355,
+      "unitsLost": 6,
+      "enemiesDefeated": 8,
+      "playerHpRemaining": 259,
+      "enemyHpRemaining": 1303
     },
     "tactical": {
       "campaignId": "saradomin",
@@ -1577,26 +1575,26 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 23,
-      "damageDealt": 156,
-      "damageTaken": 746,
-      "unitsLost": 19,
-      "enemiesDefeated": 9,
-      "playerHpRemaining": 208,
-      "enemyHpRemaining": 1238
+      "damageDealt": 143,
+      "damageTaken": 218,
+      "unitsLost": 6,
+      "enemiesDefeated": 7,
+      "playerHpRemaining": 322,
+      "enemyHpRemaining": 1297
     },
     "naive": {
       "campaignId": "saradomin",
       "missionId": 2,
       "missionName": "Peddewa",
-      "outcome": "defeat",
-      "turns": 23,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 23,
       "damageDealt": 0,
-      "damageTaken": 11,
+      "damageTaken": 18,
       "unitsLost": 1,
       "enemiesDefeated": 0,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 1081
+      "enemyHpRemaining": 1426
     }
   },
   {
@@ -1604,49 +1602,51 @@
     "missionId": 19,
     "name": "Brothers - Birds",
     "difficulty": 3,
-    "grade": "A",
-    "flags": [],
+    "grade": "FLAG",
+    "flags": [
+      "STALEMATE_MASTER"
+    ],
     "master": {
       "campaignId": "saradomin",
       "missionId": 19,
       "missionName": "Brothers - Birds",
-      "outcome": "victory",
-      "turns": 32,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 14,
-      "damageDealt": 1483,
-      "damageTaken": 220,
+      "damageDealt": 1388,
+      "damageTaken": 124,
       "unitsLost": 4,
-      "enemiesDefeated": 50,
-      "playerHpRemaining": 64,
-      "enemyHpRemaining": 0
+      "enemiesDefeated": 56,
+      "playerHpRemaining": 51,
+      "enemyHpRemaining": 5
     },
     "tactical": {
       "campaignId": "saradomin",
       "missionId": 19,
       "missionName": "Brothers - Birds",
       "outcome": "defeat",
-      "turns": 20,
+      "turns": 38,
       "goldTurnTarget": 14,
-      "damageDealt": 606,
-      "damageTaken": 239,
-      "unitsLost": 6,
-      "enemiesDefeated": 26,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 65
+      "damageDealt": 992,
+      "damageTaken": 141,
+      "unitsLost": 5,
+      "enemiesDefeated": 56,
+      "playerHpRemaining": 32,
+      "enemyHpRemaining": 6
     },
     "naive": {
       "campaignId": "saradomin",
       "missionId": 19,
       "missionName": "Brothers - Birds",
       "outcome": "defeat",
-      "turns": 9,
+      "turns": 10,
       "goldTurnTarget": 14,
-      "damageDealt": 256,
-      "damageTaken": 133,
-      "unitsLost": 6,
-      "enemiesDefeated": 14,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 72
+      "damageDealt": 327,
+      "damageTaken": 124,
+      "unitsLost": 5,
+      "enemiesDefeated": 18,
+      "playerHpRemaining": 12,
+      "enemyHpRemaining": 55
     }
   },
   {
@@ -1665,12 +1665,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 19,
-      "damageDealt": 875,
-      "damageTaken": 1120,
-      "unitsLost": 30,
-      "enemiesDefeated": 29,
-      "playerHpRemaining": 193,
-      "enemyHpRemaining": 176
+      "damageDealt": 681,
+      "damageTaken": 898,
+      "unitsLost": 26,
+      "enemiesDefeated": 20,
+      "playerHpRemaining": 261,
+      "enemyHpRemaining": 353
     },
     "tactical": {
       "campaignId": "saradomin",
@@ -1679,12 +1679,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 19,
-      "damageDealt": 801,
-      "damageTaken": 997,
-      "unitsLost": 28,
-      "enemiesDefeated": 25,
-      "playerHpRemaining": 187,
-      "enemyHpRemaining": 242
+      "damageDealt": 674,
+      "damageTaken": 925,
+      "unitsLost": 29,
+      "enemiesDefeated": 20,
+      "playerHpRemaining": 224,
+      "enemyHpRemaining": 350
     },
     "naive": {
       "campaignId": "saradomin",
@@ -1693,12 +1693,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 19,
-      "damageDealt": 29,
-      "damageTaken": 64,
+      "damageDealt": 34,
+      "damageTaken": 58,
       "unitsLost": 4,
-      "enemiesDefeated": 2,
+      "enemiesDefeated": 3,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 438
+      "enemyHpRemaining": 397
     }
   },
   {
@@ -1708,49 +1708,49 @@
     "difficulty": 4,
     "grade": "FLAG",
     "flags": [
-      "STALEMATE_MASTER"
+      "UNBEATABLE_BY_MASTER"
     ],
     "master": {
       "campaignId": "saradomin",
       "missionId": 15,
       "missionName": "Brothers - Escort",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "defeat",
+      "turns": 18,
       "goldTurnTarget": 17,
-      "damageDealt": 3011,
-      "damageTaken": 773,
-      "unitsLost": 17,
-      "enemiesDefeated": 67,
-      "playerHpRemaining": 1238,
-      "enemyHpRemaining": 372
+      "damageDealt": 657,
+      "damageTaken": 392,
+      "unitsLost": 11,
+      "enemiesDefeated": 22,
+      "playerHpRemaining": 588,
+      "enemyHpRemaining": 65
     },
     "tactical": {
       "campaignId": "saradomin",
       "missionId": 15,
       "missionName": "Brothers - Escort",
       "outcome": "victory",
-      "turns": 30,
+      "turns": 12,
       "goldTurnTarget": 17,
-      "damageDealt": 1285,
-      "damageTaken": 508,
-      "unitsLost": 17,
-      "enemiesDefeated": 36,
-      "playerHpRemaining": 901,
+      "damageDealt": 436,
+      "damageTaken": 229,
+      "unitsLost": 6,
+      "enemiesDefeated": 16,
+      "playerHpRemaining": 343,
       "enemyHpRemaining": 0
     },
     "naive": {
       "campaignId": "saradomin",
       "missionId": 15,
       "missionName": "Brothers - Escort",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "defeat",
+      "turns": 10,
       "goldTurnTarget": 17,
-      "damageDealt": 201,
-      "damageTaken": 207,
+      "damageDealt": 140,
+      "damageTaken": 185,
       "unitsLost": 8,
-      "enemiesDefeated": 9,
+      "enemiesDefeated": 7,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 2141
+      "enemyHpRemaining": 304
     }
   },
   {
@@ -1758,49 +1758,49 @@
     "missionId": 11,
     "name": "Deus Ex",
     "difficulty": 1,
-    "grade": "A",
+    "grade": "S",
     "flags": [],
     "master": {
       "campaignId": "saradomin",
       "missionId": 11,
       "missionName": "Deus Ex",
       "outcome": "victory",
-      "turns": 13,
+      "turns": 16,
       "goldTurnTarget": 2,
-      "damageDealt": 273,
-      "damageTaken": 71,
-      "unitsLost": 1,
-      "enemiesDefeated": 14,
-      "playerHpRemaining": 126,
-      "enemyHpRemaining": 20
+      "damageDealt": 220,
+      "damageTaken": 90,
+      "unitsLost": 2,
+      "enemiesDefeated": 12,
+      "playerHpRemaining": 82,
+      "enemyHpRemaining": 32
     },
     "tactical": {
       "campaignId": "saradomin",
       "missionId": 11,
       "missionName": "Deus Ex",
       "outcome": "victory",
-      "turns": 13,
+      "turns": 17,
       "goldTurnTarget": 2,
-      "damageDealt": 270,
-      "damageTaken": 204,
-      "unitsLost": 7,
-      "enemiesDefeated": 14,
-      "playerHpRemaining": 60,
-      "enemyHpRemaining": 20
+      "damageDealt": 223,
+      "damageTaken": 183,
+      "unitsLost": 6,
+      "enemiesDefeated": 12,
+      "playerHpRemaining": 42,
+      "enemyHpRemaining": 32
     },
     "naive": {
       "campaignId": "saradomin",
       "missionId": 11,
       "missionName": "Deus Ex",
-      "outcome": "victory",
-      "turns": 8,
+      "outcome": "defeat",
+      "turns": 16,
       "goldTurnTarget": 2,
-      "damageDealt": 264,
-      "damageTaken": 80,
-      "unitsLost": 3,
-      "enemiesDefeated": 15,
-      "playerHpRemaining": 105,
-      "enemyHpRemaining": 0
+      "damageDealt": 368,
+      "damageTaken": 184,
+      "unitsLost": 7,
+      "enemiesDefeated": 19,
+      "playerHpRemaining": 35,
+      "enemyHpRemaining": 66
     }
   },
   {
@@ -1815,13 +1815,13 @@
       "missionId": 9,
       "missionName": "Into The Occult",
       "outcome": "victory",
-      "turns": 16,
+      "turns": 23,
       "goldTurnTarget": 10,
-      "damageDealt": 407,
-      "damageTaken": 173,
-      "unitsLost": 6,
-      "enemiesDefeated": 18,
-      "playerHpRemaining": 207,
+      "damageDealt": 529,
+      "damageTaken": 236,
+      "unitsLost": 8,
+      "enemiesDefeated": 23,
+      "playerHpRemaining": 504,
       "enemyHpRemaining": 0
     },
     "tactical": {
@@ -1829,28 +1829,28 @@
       "missionId": 9,
       "missionName": "Into The Occult",
       "outcome": "victory",
-      "turns": 21,
+      "turns": 24,
       "goldTurnTarget": 10,
-      "damageDealt": 432,
-      "damageTaken": 370,
-      "unitsLost": 12,
+      "damageDealt": 608,
+      "damageTaken": 402,
+      "unitsLost": 13,
       "enemiesDefeated": 22,
-      "playerHpRemaining": 267,
+      "playerHpRemaining": 328,
       "enemyHpRemaining": 0
     },
     "naive": {
       "campaignId": "saradomin",
       "missionId": 9,
       "missionName": "Into The Occult",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "defeat",
+      "turns": 17,
       "goldTurnTarget": 10,
-      "damageDealt": 91,
-      "damageTaken": 87,
+      "damageDealt": 123,
+      "damageTaken": 86,
       "unitsLost": 3,
-      "enemiesDefeated": 3,
+      "enemiesDefeated": 5,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 641
+      "enemyHpRemaining": 254
     }
   },
   {
@@ -1867,42 +1867,42 @@
       "missionId": 18,
       "missionName": "Brothers - Valley of Death",
       "outcome": "defeat",
-      "turns": 12,
+      "turns": 10,
       "goldTurnTarget": 13,
-      "damageDealt": 314,
-      "damageTaken": 388,
-      "unitsLost": 12,
-      "enemiesDefeated": 8,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 263
+      "damageDealt": 433,
+      "damageTaken": 264,
+      "unitsLost": 7,
+      "enemiesDefeated": 13,
+      "playerHpRemaining": 90,
+      "enemyHpRemaining": 278
     },
     "tactical": {
       "campaignId": "saradomin",
       "missionId": 18,
       "missionName": "Brothers - Valley of Death",
       "outcome": "defeat",
-      "turns": 12,
+      "turns": 11,
       "goldTurnTarget": 13,
-      "damageDealt": 438,
-      "damageTaken": 417,
-      "unitsLost": 12,
-      "enemiesDefeated": 10,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 271
+      "damageDealt": 563,
+      "damageTaken": 267,
+      "unitsLost": 7,
+      "enemiesDefeated": 15,
+      "playerHpRemaining": 92,
+      "enemyHpRemaining": 310
     },
     "naive": {
       "campaignId": "saradomin",
       "missionId": 18,
       "missionName": "Brothers - Valley of Death",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "defeat",
+      "turns": 10,
       "goldTurnTarget": 13,
-      "damageDealt": 179,
-      "damageTaken": 202,
+      "damageDealt": 308,
+      "damageTaken": 212,
       "unitsLost": 6,
-      "enemiesDefeated": 7,
+      "enemiesDefeated": 10,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 995
+      "enemyHpRemaining": 310
     }
   },
   {
@@ -1910,51 +1910,51 @@
     "missionId": 0,
     "name": "Zaros Temple",
     "difficulty": 5,
-    "grade": "C",
+    "grade": "FLAG",
     "flags": [
-      "INSTANT_WIN"
+      "STALEMATE_MASTER"
     ],
     "master": {
       "campaignId": "saradomin",
       "missionId": 0,
       "missionName": "Zaros Temple",
-      "outcome": "victory",
-      "turns": 1,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 23,
-      "damageDealt": 0,
-      "damageTaken": 0,
-      "unitsLost": 0,
-      "enemiesDefeated": 0,
-      "playerHpRemaining": 5,
-      "enemyHpRemaining": 0
+      "damageDealt": 198,
+      "damageTaken": 850,
+      "unitsLost": 27,
+      "enemiesDefeated": 82,
+      "playerHpRemaining": 107,
+      "enemyHpRemaining": 1127
     },
     "tactical": {
       "campaignId": "saradomin",
       "missionId": 0,
       "missionName": "Zaros Temple",
-      "outcome": "victory",
-      "turns": 1,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 23,
-      "damageDealt": 0,
-      "damageTaken": 0,
-      "unitsLost": 0,
-      "enemiesDefeated": 0,
-      "playerHpRemaining": 5,
-      "enemyHpRemaining": 0
+      "damageDealt": 195,
+      "damageTaken": 519,
+      "unitsLost": 18,
+      "enemiesDefeated": 72,
+      "playerHpRemaining": 284,
+      "enemyHpRemaining": 1583
     },
     "naive": {
       "campaignId": "saradomin",
       "missionId": 0,
       "missionName": "Zaros Temple",
       "outcome": "defeat",
-      "turns": 11,
+      "turns": 34,
       "goldTurnTarget": 23,
       "damageDealt": 0,
-      "damageTaken": 78,
+      "damageTaken": 0,
       "unitsLost": 0,
-      "enemiesDefeated": 11,
+      "enemiesDefeated": 73,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 378
+      "enemyHpRemaining": 996
     }
   },
   {
@@ -1964,49 +1964,49 @@
     "difficulty": 5,
     "grade": "FLAG",
     "flags": [
-      "STALEMATE_MASTER"
+      "UNBEATABLE_BY_MASTER"
     ],
     "master": {
       "campaignId": "guthix",
       "missionId": 1,
       "missionName": "End of an Age",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "defeat",
+      "turns": 23,
       "goldTurnTarget": 27,
-      "damageDealt": 253,
-      "damageTaken": 1005,
-      "unitsLost": 40,
-      "enemiesDefeated": 7,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 3324
+      "damageDealt": 0,
+      "damageTaken": 62,
+      "unitsLost": 2,
+      "enemiesDefeated": 0,
+      "playerHpRemaining": 5,
+      "enemyHpRemaining": 333
     },
     "tactical": {
       "campaignId": "guthix",
       "missionId": 1,
       "missionName": "End of an Age",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "defeat",
+      "turns": 23,
       "goldTurnTarget": 27,
-      "damageDealt": 247,
-      "damageTaken": 958,
-      "unitsLost": 39,
-      "enemiesDefeated": 8,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 3383
+      "damageDealt": 0,
+      "damageTaken": 64,
+      "unitsLost": 2,
+      "enemiesDefeated": 0,
+      "playerHpRemaining": 5,
+      "enemyHpRemaining": 333
     },
     "naive": {
       "campaignId": "guthix",
       "missionId": 1,
       "missionName": "End of an Age",
       "outcome": "defeat",
-      "turns": 25,
+      "turns": 23,
       "goldTurnTarget": 27,
-      "damageDealt": 0,
-      "damageTaken": 101,
+      "damageDealt": 4,
+      "damageTaken": 71,
       "unitsLost": 3,
       "enemiesDefeated": 0,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 2474
+      "enemyHpRemaining": 330
     }
   },
   {
@@ -2025,12 +2025,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 12,
-      "damageDealt": 414,
-      "damageTaken": 1027,
-      "unitsLost": 47,
-      "enemiesDefeated": 8,
+      "damageDealt": 418,
+      "damageTaken": 1118,
+      "unitsLost": 45,
+      "enemiesDefeated": 13,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 817
+      "enemyHpRemaining": 658
     },
     "tactical": {
       "campaignId": "guthix",
@@ -2039,12 +2039,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 12,
-      "damageDealt": 381,
-      "damageTaken": 1067,
-      "unitsLost": 48,
-      "enemiesDefeated": 8,
+      "damageDealt": 643,
+      "damageTaken": 1608,
+      "unitsLost": 43,
+      "enemiesDefeated": 19,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 851
+      "enemyHpRemaining": 410
     },
     "naive": {
       "campaignId": "guthix",
@@ -2053,12 +2053,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 12,
-      "damageDealt": 43,
-      "damageTaken": 266,
+      "damageDealt": 117,
+      "damageTaken": 360,
       "unitsLost": 10,
-      "enemiesDefeated": 0,
+      "enemiesDefeated": 2,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 712
+      "enemyHpRemaining": 843
     }
   },
   {
@@ -2077,12 +2077,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 11,
-      "damageDealt": 573,
-      "damageTaken": 795,
-      "unitsLost": 53,
-      "enemiesDefeated": 51,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 286
+      "damageDealt": 450,
+      "damageTaken": 941,
+      "unitsLost": 27,
+      "enemiesDefeated": 73,
+      "playerHpRemaining": 269,
+      "enemyHpRemaining": 129
     },
     "tactical": {
       "campaignId": "guthix",
@@ -2091,26 +2091,26 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 11,
-      "damageDealt": 317,
-      "damageTaken": 710,
-      "unitsLost": 42,
+      "damageDealt": 476,
+      "damageTaken": 1018,
+      "unitsLost": 28,
       "enemiesDefeated": 70,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 285
+      "playerHpRemaining": 198,
+      "enemyHpRemaining": 165
     },
     "naive": {
       "campaignId": "guthix",
       "missionId": 12,
       "missionName": "Forest Grump",
       "outcome": "defeat",
-      "turns": 19,
+      "turns": 31,
       "goldTurnTarget": 11,
-      "damageDealt": 55,
-      "damageTaken": 97,
+      "damageDealt": 10,
+      "damageTaken": 87,
       "unitsLost": 4,
-      "enemiesDefeated": 37,
+      "enemiesDefeated": 55,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 146
+      "enemyHpRemaining": 236
     }
   },
   {
@@ -2129,12 +2129,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 21,
-      "damageDealt": 419,
-      "damageTaken": 996,
+      "damageDealt": 382,
+      "damageTaken": 799,
       "unitsLost": 39,
-      "enemiesDefeated": 11,
+      "enemiesDefeated": 12,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 850
+      "enemyHpRemaining": 793
     },
     "tactical": {
       "campaignId": "guthix",
@@ -2143,26 +2143,26 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 21,
-      "damageDealt": 285,
-      "damageTaken": 604,
-      "unitsLost": 38,
-      "enemiesDefeated": 10,
-      "playerHpRemaining": 5,
-      "enemyHpRemaining": 987
+      "damageDealt": 455,
+      "damageTaken": 837,
+      "unitsLost": 39,
+      "enemiesDefeated": 14,
+      "playerHpRemaining": 0,
+      "enemyHpRemaining": 854
     },
     "naive": {
       "campaignId": "guthix",
       "missionId": 14,
       "missionName": "Elven Safety",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "defeat",
+      "turns": 8,
       "goldTurnTarget": 21,
-      "damageDealt": 65,
-      "damageTaken": 80,
+      "damageDealt": 56,
+      "damageTaken": 84,
       "unitsLost": 6,
       "enemiesDefeated": 2,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 699
+      "enemyHpRemaining": 267
     }
   },
   {
@@ -2181,40 +2181,40 @@
       "outcome": "defeat",
       "turns": 12,
       "goldTurnTarget": 10,
-      "damageDealt": 218,
-      "damageTaken": 193,
-      "unitsLost": 7,
-      "enemiesDefeated": 15,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 390
+      "damageDealt": 170,
+      "damageTaken": 121,
+      "unitsLost": 5,
+      "enemiesDefeated": 11,
+      "playerHpRemaining": 41,
+      "enemyHpRemaining": 425
     },
     "tactical": {
       "campaignId": "guthix",
       "missionId": 8,
       "missionName": "Evacuate!",
       "outcome": "defeat",
-      "turns": 8,
+      "turns": 13,
       "goldTurnTarget": 10,
-      "damageDealt": 103,
-      "damageTaken": 157,
-      "unitsLost": 7,
-      "enemiesDefeated": 5,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 377
+      "damageDealt": 224,
+      "damageTaken": 123,
+      "unitsLost": 5,
+      "enemiesDefeated": 14,
+      "playerHpRemaining": 51,
+      "enemyHpRemaining": 424
     },
     "naive": {
       "campaignId": "guthix",
       "missionId": 8,
       "missionName": "Evacuate!",
       "outcome": "defeat",
-      "turns": 7,
+      "turns": 13,
       "goldTurnTarget": 10,
-      "damageDealt": 60,
-      "damageTaken": 141,
+      "damageDealt": 174,
+      "damageTaken": 179,
       "unitsLost": 7,
-      "enemiesDefeated": 5,
+      "enemiesDefeated": 12,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 361
+      "enemyHpRemaining": 450
     }
   },
   {
@@ -2233,12 +2233,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 6,
-      "damageDealt": 3719,
-      "damageTaken": 790,
-      "unitsLost": 9,
-      "enemiesDefeated": 151,
-      "playerHpRemaining": 940,
-      "enemyHpRemaining": 44
+      "damageDealt": 3963,
+      "damageTaken": 474,
+      "unitsLost": 14,
+      "enemiesDefeated": 277,
+      "playerHpRemaining": 545,
+      "enemyHpRemaining": 750
     },
     "tactical": {
       "campaignId": "guthix",
@@ -2247,26 +2247,26 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 6,
-      "damageDealt": 3515,
-      "damageTaken": 652,
-      "unitsLost": 21,
-      "enemiesDefeated": 161,
-      "playerHpRemaining": 645,
-      "enemyHpRemaining": 111
+      "damageDealt": 3472,
+      "damageTaken": 358,
+      "unitsLost": 16,
+      "enemiesDefeated": 288,
+      "playerHpRemaining": 632,
+      "enemyHpRemaining": 250
     },
     "naive": {
       "campaignId": "guthix",
       "missionId": 16,
       "missionName": "The Beautiful North",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "defeat",
+      "turns": 23,
       "goldTurnTarget": 6,
-      "damageDealt": 156,
-      "damageTaken": 311,
+      "damageDealt": 115,
+      "damageTaken": 140,
       "unitsLost": 5,
-      "enemiesDefeated": 126,
+      "enemiesDefeated": 92,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 429
+      "enemyHpRemaining": 1047
     }
   },
   {
@@ -2285,11 +2285,11 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 15,
-      "damageDealt": 73,
-      "damageTaken": 24,
+      "damageDealt": 77,
+      "damageTaken": 0,
       "unitsLost": 0,
       "enemiesDefeated": 2,
-      "playerHpRemaining": 1558,
+      "playerHpRemaining": 1522,
       "enemyHpRemaining": 99
     },
     "tactical": {
@@ -2299,26 +2299,26 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 15,
-      "damageDealt": 88,
-      "damageTaken": 1711,
-      "unitsLost": 34,
+      "damageDealt": 70,
+      "damageTaken": 245,
+      "unitsLost": 3,
       "enemiesDefeated": 2,
-      "playerHpRemaining": 1125,
-      "enemyHpRemaining": 114
+      "playerHpRemaining": 1477,
+      "enemyHpRemaining": 102
     },
     "naive": {
       "campaignId": "guthix",
       "missionId": 2,
       "missionName": "King of the Hill",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "victory",
+      "turns": 10,
       "goldTurnTarget": 15,
-      "damageDealt": 76,
-      "damageTaken": 365,
-      "unitsLost": 10,
-      "enemiesDefeated": 2,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 104
+      "damageDealt": 177,
+      "damageTaken": 178,
+      "unitsLost": 4,
+      "enemiesDefeated": 3,
+      "playerHpRemaining": 102,
+      "enemyHpRemaining": 0
     }
   },
   {
@@ -2337,12 +2337,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 19,
-      "damageDealt": 1150,
-      "damageTaken": 1681,
-      "unitsLost": 44,
-      "enemiesDefeated": 35,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 1140
+      "damageDealt": 1616,
+      "damageTaken": 1899,
+      "unitsLost": 47,
+      "enemiesDefeated": 51,
+      "playerHpRemaining": 48,
+      "enemyHpRemaining": 673
     },
     "tactical": {
       "campaignId": "guthix",
@@ -2351,12 +2351,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 19,
-      "damageDealt": 1464,
-      "damageTaken": 818,
-      "unitsLost": 22,
-      "enemiesDefeated": 40,
-      "playerHpRemaining": 826,
-      "enemyHpRemaining": 370
+      "damageDealt": 1208,
+      "damageTaken": 899,
+      "unitsLost": 19,
+      "enemiesDefeated": 41,
+      "playerHpRemaining": 405,
+      "enemyHpRemaining": 499
     },
     "naive": {
       "campaignId": "guthix",
@@ -2365,12 +2365,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 19,
-      "damageDealt": 190,
-      "damageTaken": 169,
+      "damageDealt": 405,
+      "damageTaken": 247,
       "unitsLost": 7,
-      "enemiesDefeated": 10,
+      "enemiesDefeated": 15,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 744
+      "enemyHpRemaining": 1769
     }
   },
   {
@@ -2378,21 +2378,23 @@
     "missionId": 21,
     "name": "March of the Giants",
     "difficulty": 3,
-    "grade": "S",
-    "flags": [],
+    "grade": "FLAG",
+    "flags": [
+      "STALEMATE_MASTER"
+    ],
     "master": {
       "campaignId": "guthix",
       "missionId": 21,
       "missionName": "March of the Giants",
-      "outcome": "victory",
-      "turns": 21,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 9,
-      "damageDealt": 659,
-      "damageTaken": 441,
-      "unitsLost": 14,
-      "enemiesDefeated": 25,
-      "playerHpRemaining": 178,
-      "enemyHpRemaining": 0
+      "damageDealt": 1232,
+      "damageTaken": 653,
+      "unitsLost": 23,
+      "enemiesDefeated": 42,
+      "playerHpRemaining": 413,
+      "enemyHpRemaining": 20
     },
     "tactical": {
       "campaignId": "guthix",
@@ -2401,12 +2403,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 9,
-      "damageDealt": 668,
-      "damageTaken": 868,
-      "unitsLost": 41,
-      "enemiesDefeated": 21,
+      "damageDealt": 977,
+      "damageTaken": 1069,
+      "unitsLost": 37,
+      "enemiesDefeated": 34,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 236
+      "enemyHpRemaining": 184
     },
     "naive": {
       "campaignId": "guthix",
@@ -2415,12 +2417,12 @@
       "outcome": "defeat",
       "turns": 18,
       "goldTurnTarget": 9,
-      "damageDealt": 75,
-      "damageTaken": 130,
+      "damageDealt": 72,
+      "damageTaken": 128,
       "unitsLost": 3,
       "enemiesDefeated": 3,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 238
+      "enemyHpRemaining": 231
     }
   },
   {
@@ -2439,40 +2441,40 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 6,
-      "damageDealt": 2817,
-      "damageTaken": 975,
-      "unitsLost": 35,
-      "enemiesDefeated": 134,
-      "playerHpRemaining": 440,
-      "enemyHpRemaining": 468
+      "damageDealt": 1248,
+      "damageTaken": 893,
+      "unitsLost": 34,
+      "enemiesDefeated": 131,
+      "playerHpRemaining": 303,
+      "enemyHpRemaining": 416
     },
     "tactical": {
       "campaignId": "guthix",
       "missionId": 7,
       "missionName": "God Wars",
-      "outcome": "victory",
-      "turns": 31,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 6,
-      "damageDealt": 557,
-      "damageTaken": 695,
-      "unitsLost": 29,
-      "enemiesDefeated": 118,
-      "playerHpRemaining": 677,
-      "enemyHpRemaining": 105
+      "damageDealt": 2167,
+      "damageTaken": 1227,
+      "unitsLost": 28,
+      "enemiesDefeated": 132,
+      "playerHpRemaining": 503,
+      "enemyHpRemaining": 298
     },
     "naive": {
       "campaignId": "guthix",
       "missionId": 7,
       "missionName": "God Wars",
-      "outcome": "defeat",
-      "turns": 22,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 6,
-      "damageDealt": 44,
-      "damageTaken": 328,
+      "damageDealt": 150,
+      "damageTaken": 264,
       "unitsLost": 8,
-      "enemiesDefeated": 83,
+      "enemiesDefeated": 133,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 591
+      "enemyHpRemaining": 739
     }
   },
   {
@@ -2480,37 +2482,37 @@
     "missionId": 10,
     "name": "Jade",
     "difficulty": 4,
-    "grade": "C",
+    "grade": "FLAG",
     "flags": [
-      "TOO_SLOW"
+      "STALEMATE_MASTER"
     ],
     "master": {
       "campaignId": "guthix",
       "missionId": 10,
       "missionName": "Jade",
-      "outcome": "victory",
-      "turns": 38,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 18,
-      "damageDealt": 1864,
-      "damageTaken": 862,
-      "unitsLost": 19,
-      "enemiesDefeated": 51,
-      "playerHpRemaining": 2243,
-      "enemyHpRemaining": 0
+      "damageDealt": 1693,
+      "damageTaken": 850,
+      "unitsLost": 21,
+      "enemiesDefeated": 48,
+      "playerHpRemaining": 1108,
+      "enemyHpRemaining": 25
     },
     "tactical": {
       "campaignId": "guthix",
       "missionId": 10,
       "missionName": "Jade",
-      "outcome": "victory",
-      "turns": 35,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 18,
-      "damageDealt": 1475,
-      "damageTaken": 717,
-      "unitsLost": 18,
-      "enemiesDefeated": 41,
-      "playerHpRemaining": 1858,
-      "enemyHpRemaining": 0
+      "damageDealt": 1826,
+      "damageTaken": 875,
+      "unitsLost": 23,
+      "enemiesDefeated": 49,
+      "playerHpRemaining": 1039,
+      "enemyHpRemaining": 36
     },
     "naive": {
       "campaignId": "guthix",
@@ -2520,11 +2522,11 @@
       "turns": 39,
       "goldTurnTarget": 18,
       "damageDealt": 0,
-      "damageTaken": 273,
+      "damageTaken": 291,
       "unitsLost": 10,
       "enemiesDefeated": 0,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 2060
+      "enemyHpRemaining": 1339
     }
   },
   {
@@ -2533,21 +2535,19 @@
     "name": "The Locust Plague",
     "difficulty": 3,
     "grade": "A",
-    "flags": [
-      "TOO_EASY_FOR_DIFFICULTY"
-    ],
+    "flags": [],
     "master": {
       "campaignId": "guthix",
       "missionId": 18,
       "missionName": "The Locust Plague",
       "outcome": "victory",
-      "turns": 4,
+      "turns": 9,
       "goldTurnTarget": 10,
-      "damageDealt": 178,
-      "damageTaken": 38,
-      "unitsLost": 0,
-      "enemiesDefeated": 13,
-      "playerHpRemaining": 142,
+      "damageDealt": 353,
+      "damageTaken": 57,
+      "unitsLost": 1,
+      "enemiesDefeated": 18,
+      "playerHpRemaining": 204,
       "enemyHpRemaining": 0
     },
     "tactical": {
@@ -2555,13 +2555,13 @@
       "missionId": 18,
       "missionName": "The Locust Plague",
       "outcome": "victory",
-      "turns": 4,
+      "turns": 7,
       "goldTurnTarget": 10,
-      "damageDealt": 178,
-      "damageTaken": 38,
+      "damageDealt": 235,
+      "damageTaken": 37,
       "unitsLost": 0,
-      "enemiesDefeated": 13,
-      "playerHpRemaining": 142,
+      "enemiesDefeated": 15,
+      "playerHpRemaining": 179,
       "enemyHpRemaining": 0
     },
     "naive": {
@@ -2569,13 +2569,13 @@
       "missionId": 18,
       "missionName": "The Locust Plague",
       "outcome": "victory",
-      "turns": 4,
+      "turns": 11,
       "goldTurnTarget": 10,
-      "damageDealt": 143,
-      "damageTaken": 46,
-      "unitsLost": 1,
-      "enemiesDefeated": 12,
-      "playerHpRemaining": 51,
+      "damageDealt": 384,
+      "damageTaken": 42,
+      "unitsLost": 0,
+      "enemiesDefeated": 20,
+      "playerHpRemaining": 64,
       "enemyHpRemaining": 0
     }
   },
@@ -2593,42 +2593,42 @@
       "missionId": 19,
       "missionName": "Pack Mentality",
       "outcome": "defeat",
-      "turns": 7,
+      "turns": 5,
       "goldTurnTarget": 8,
-      "damageDealt": 63,
-      "damageTaken": 134,
+      "damageDealt": 52,
+      "damageTaken": 131,
       "unitsLost": 9,
       "enemiesDefeated": 2,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 55
+      "enemyHpRemaining": 57
     },
     "tactical": {
       "campaignId": "guthix",
       "missionId": 19,
       "missionName": "Pack Mentality",
       "outcome": "defeat",
-      "turns": 9,
+      "turns": 6,
       "goldTurnTarget": 8,
-      "damageDealt": 79,
-      "damageTaken": 157,
+      "damageDealt": 54,
+      "damageTaken": 128,
       "unitsLost": 9,
-      "enemiesDefeated": 3,
+      "enemiesDefeated": 2,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 27
+      "enemyHpRemaining": 55
     },
     "naive": {
       "campaignId": "guthix",
       "missionId": 19,
       "missionName": "Pack Mentality",
-      "outcome": "victory",
-      "turns": 8,
+      "outcome": "defeat",
+      "turns": 7,
       "goldTurnTarget": 8,
-      "damageDealt": 122,
-      "damageTaken": 101,
-      "unitsLost": 5,
-      "enemiesDefeated": 5,
-      "playerHpRemaining": 43,
-      "enemyHpRemaining": 0
+      "damageDealt": 54,
+      "damageTaken": 135,
+      "unitsLost": 9,
+      "enemiesDefeated": 2,
+      "playerHpRemaining": 0,
+      "enemyHpRemaining": 57
     }
   },
   {
@@ -2647,12 +2647,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 16,
-      "damageDealt": 464,
-      "damageTaken": 1120,
-      "unitsLost": 44,
-      "enemiesDefeated": 18,
+      "damageDealt": 340,
+      "damageTaken": 767,
+      "unitsLost": 43,
+      "enemiesDefeated": 12,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 647
+      "enemyHpRemaining": 687
     },
     "tactical": {
       "campaignId": "guthix",
@@ -2661,12 +2661,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 16,
-      "damageDealt": 375,
-      "damageTaken": 1004,
-      "unitsLost": 44,
-      "enemiesDefeated": 16,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 615
+      "damageDealt": 401,
+      "damageTaken": 874,
+      "unitsLost": 43,
+      "enemiesDefeated": 18,
+      "playerHpRemaining": 21,
+      "enemyHpRemaining": 541
     },
     "naive": {
       "campaignId": "guthix",
@@ -2675,12 +2675,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 16,
-      "damageDealt": 93,
-      "damageTaken": 279,
+      "damageDealt": 122,
+      "damageTaken": 289,
       "unitsLost": 10,
       "enemiesDefeated": 2,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 698
+      "enemyHpRemaining": 643
     }
   },
   {
@@ -2699,12 +2699,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 26,
-      "damageDealt": 501,
-      "damageTaken": 0,
-      "unitsLost": 0,
-      "enemiesDefeated": 14,
-      "playerHpRemaining": 1209,
-      "enemyHpRemaining": 848
+      "damageDealt": 687,
+      "damageTaken": 66,
+      "unitsLost": 2,
+      "enemiesDefeated": 21,
+      "playerHpRemaining": 1283,
+      "enemyHpRemaining": 676
     },
     "tactical": {
       "campaignId": "guthix",
@@ -2713,12 +2713,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 26,
-      "damageDealt": 529,
-      "damageTaken": 0,
-      "unitsLost": 0,
-      "enemiesDefeated": 16,
-      "playerHpRemaining": 1011,
-      "enemyHpRemaining": 840
+      "damageDealt": 822,
+      "damageTaken": 57,
+      "unitsLost": 2,
+      "enemiesDefeated": 24,
+      "playerHpRemaining": 1180,
+      "enemyHpRemaining": 543
     },
     "naive": {
       "campaignId": "guthix",
@@ -2727,12 +2727,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 26,
-      "damageDealt": 313,
-      "damageTaken": 0,
-      "unitsLost": 0,
-      "enemiesDefeated": 7,
-      "playerHpRemaining": 37,
-      "enemyHpRemaining": 1036
+      "damageDealt": 71,
+      "damageTaken": 49,
+      "unitsLost": 2,
+      "enemiesDefeated": 1,
+      "playerHpRemaining": 0,
+      "enemyHpRemaining": 661
     }
   },
   {
@@ -2742,35 +2742,35 @@
     "difficulty": 4,
     "grade": "FLAG",
     "flags": [
-      "UNBEATABLE_BY_MASTER"
+      "STALEMATE_MASTER"
     ],
     "master": {
       "campaignId": "guthix",
       "missionId": 15,
       "missionName": "Pride of Saradomin",
-      "outcome": "defeat",
-      "turns": 12,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 7,
-      "damageDealt": 77,
-      "damageTaken": 228,
-      "unitsLost": 17,
-      "enemiesDefeated": 3,
+      "damageDealt": 79,
+      "damageTaken": 571,
+      "unitsLost": 43,
+      "enemiesDefeated": 4,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 269
+      "enemyHpRemaining": 291
     },
     "tactical": {
       "campaignId": "guthix",
       "missionId": 15,
       "missionName": "Pride of Saradomin",
-      "outcome": "defeat",
-      "turns": 13,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 7,
-      "damageDealt": 82,
-      "damageTaken": 245,
-      "unitsLost": 18,
+      "damageDealt": 91,
+      "damageTaken": 518,
+      "unitsLost": 43,
       "enemiesDefeated": 3,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 268
+      "enemyHpRemaining": 303
     },
     "naive": {
       "campaignId": "guthix",
@@ -2779,12 +2779,12 @@
       "outcome": "defeat",
       "turns": 7,
       "goldTurnTarget": 7,
-      "damageDealt": 16,
-      "damageTaken": 81,
+      "damageDealt": 11,
+      "damageTaken": 118,
       "unitsLost": 6,
       "enemiesDefeated": 0,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 307
+      "enemyHpRemaining": 308
     }
   },
   {
@@ -2803,12 +2803,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 25,
-      "damageDealt": 908,
-      "damageTaken": 1948,
-      "unitsLost": 37,
-      "enemiesDefeated": 21,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 1012
+      "damageDealt": 1077,
+      "damageTaken": 1726,
+      "unitsLost": 31,
+      "enemiesDefeated": 22,
+      "playerHpRemaining": 206,
+      "enemyHpRemaining": 828
     },
     "tactical": {
       "campaignId": "guthix",
@@ -2817,26 +2817,26 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 25,
-      "damageDealt": 886,
-      "damageTaken": 1635,
-      "unitsLost": 35,
-      "enemiesDefeated": 18,
+      "damageDealt": 719,
+      "damageTaken": 1626,
+      "unitsLost": 37,
+      "enemiesDefeated": 16,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 1023
+      "enemyHpRemaining": 1239
     },
     "naive": {
       "campaignId": "guthix",
       "missionId": 0,
       "missionName": "Fire Fighting",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "defeat",
+      "turns": 21,
       "goldTurnTarget": 25,
-      "damageDealt": 117,
-      "damageTaken": 430,
+      "damageDealt": 62,
+      "damageTaken": 379,
       "unitsLost": 10,
       "enemiesDefeated": 0,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 810
+      "enemyHpRemaining": 926
     }
   },
   {
@@ -2844,49 +2844,51 @@
     "missionId": 17,
     "name": "Portal",
     "difficulty": 3,
-    "grade": "A",
-    "flags": [],
+    "grade": "FLAG",
+    "flags": [
+      "STALEMATE_MASTER"
+    ],
     "master": {
       "campaignId": "guthix",
       "missionId": 17,
       "missionName": "Portal",
-      "outcome": "victory",
-      "turns": 19,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 14,
-      "damageDealt": 950,
-      "damageTaken": 498,
-      "unitsLost": 12,
-      "enemiesDefeated": 30,
-      "playerHpRemaining": 361,
-      "enemyHpRemaining": 60
+      "damageDealt": 1356,
+      "damageTaken": 292,
+      "unitsLost": 10,
+      "enemiesDefeated": 41,
+      "playerHpRemaining": 568,
+      "enemyHpRemaining": 375
     },
     "tactical": {
       "campaignId": "guthix",
       "missionId": 17,
       "missionName": "Portal",
-      "outcome": "victory",
-      "turns": 26,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 14,
-      "damageDealt": 1558,
-      "damageTaken": 753,
-      "unitsLost": 21,
-      "enemiesDefeated": 39,
-      "playerHpRemaining": 340,
-      "enemyHpRemaining": 0
+      "damageDealt": 2027,
+      "damageTaken": 373,
+      "unitsLost": 11,
+      "enemiesDefeated": 52,
+      "playerHpRemaining": 557,
+      "enemyHpRemaining": 30
     },
     "naive": {
       "campaignId": "guthix",
       "missionId": 17,
       "missionName": "Portal",
-      "outcome": "victory",
-      "turns": 22,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 14,
-      "damageDealt": 956,
-      "damageTaken": 219,
-      "unitsLost": 8,
-      "enemiesDefeated": 26,
-      "playerHpRemaining": 90,
-      "enemyHpRemaining": 291
+      "damageDealt": 1513,
+      "damageTaken": 281,
+      "unitsLost": 9,
+      "enemiesDefeated": 43,
+      "playerHpRemaining": 65,
+      "enemyHpRemaining": 482
     }
   },
   {
@@ -2896,21 +2898,21 @@
     "difficulty": 4,
     "grade": "FLAG",
     "flags": [
-      "UNBEATABLE_BY_MASTER"
+      "STALEMATE_MASTER"
     ],
     "master": {
       "campaignId": "guthix",
       "missionId": 13,
       "missionName": "Dareeyak",
-      "outcome": "defeat",
-      "turns": 37,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 10,
-      "damageDealt": 437,
-      "damageTaken": 1378,
+      "damageDealt": 432,
+      "damageTaken": 1624,
       "unitsLost": 44,
       "enemiesDefeated": 16,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 329
+      "enemyHpRemaining": 425
     },
     "tactical": {
       "campaignId": "guthix",
@@ -2919,12 +2921,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 10,
-      "damageDealt": 306,
-      "damageTaken": 737,
-      "unitsLost": 45,
-      "enemiesDefeated": 10,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 362
+      "damageDealt": 605,
+      "damageTaken": 1393,
+      "unitsLost": 39,
+      "enemiesDefeated": 26,
+      "playerHpRemaining": 176,
+      "enemyHpRemaining": 101
     },
     "naive": {
       "campaignId": "guthix",
@@ -2933,12 +2935,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 10,
-      "damageDealt": 11,
-      "damageTaken": 166,
+      "damageDealt": 7,
+      "damageTaken": 159,
       "unitsLost": 7,
       "enemiesDefeated": 0,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 301
+      "enemyHpRemaining": 264
     }
   },
   {
@@ -2948,21 +2950,21 @@
     "difficulty": 3,
     "grade": "FLAG",
     "flags": [
-      "STALEMATE_MASTER"
+      "UNBEATABLE_BY_MASTER"
     ],
     "master": {
       "campaignId": "guthix",
       "missionId": 20,
       "missionName": "Beginning of the End",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "defeat",
+      "turns": 29,
       "goldTurnTarget": 29,
-      "damageDealt": 323,
-      "damageTaken": 793,
-      "unitsLost": 39,
-      "enemiesDefeated": 63,
+      "damageDealt": 151,
+      "damageTaken": 555,
+      "unitsLost": 26,
+      "enemiesDefeated": 73,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 947
+      "enemyHpRemaining": 563
     },
     "tactical": {
       "campaignId": "guthix",
@@ -2971,26 +2973,26 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 29,
-      "damageDealt": 283,
-      "damageTaken": 1032,
-      "unitsLost": 40,
-      "enemiesDefeated": 92,
-      "playerHpRemaining": 5,
-      "enemyHpRemaining": 449
+      "damageDealt": 269,
+      "damageTaken": 651,
+      "unitsLost": 35,
+      "enemiesDefeated": 93,
+      "playerHpRemaining": 0,
+      "enemyHpRemaining": 323
     },
     "naive": {
       "campaignId": "guthix",
       "missionId": 20,
       "missionName": "Beginning of the End",
       "outcome": "defeat",
-      "turns": 21,
+      "turns": 9,
       "goldTurnTarget": 29,
-      "damageDealt": 20,
-      "damageTaken": 139,
+      "damageDealt": 17,
+      "damageTaken": 36,
       "unitsLost": 3,
-      "enemiesDefeated": 40,
+      "enemiesDefeated": 23,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 450
+      "enemyHpRemaining": 381
     }
   },
   {
@@ -3009,40 +3011,40 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 14,
-      "damageDealt": 944,
-      "damageTaken": 2373,
-      "unitsLost": 46,
-      "enemiesDefeated": 25,
-      "playerHpRemaining": 397,
-      "enemyHpRemaining": 727
+      "damageDealt": 480,
+      "damageTaken": 1484,
+      "unitsLost": 34,
+      "enemiesDefeated": 13,
+      "playerHpRemaining": 804,
+      "enemyHpRemaining": 1108
     },
     "tactical": {
       "campaignId": "guthix",
       "missionId": 3,
       "missionName": "Alarm Call",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "defeat",
+      "turns": 33,
       "goldTurnTarget": 14,
-      "damageDealt": 851,
-      "damageTaken": 2476,
-      "unitsLost": 52,
-      "enemiesDefeated": 25,
-      "playerHpRemaining": 125,
-      "enemyHpRemaining": 835
+      "damageDealt": 690,
+      "damageTaken": 1814,
+      "unitsLost": 43,
+      "enemiesDefeated": 16,
+      "playerHpRemaining": 302,
+      "enemyHpRemaining": 846
     },
     "naive": {
       "campaignId": "guthix",
       "missionId": 3,
       "missionName": "Alarm Call",
-      "outcome": "stalemate",
-      "turns": 39,
+      "outcome": "defeat",
+      "turns": 11,
       "goldTurnTarget": 14,
-      "damageDealt": 363,
-      "damageTaken": 567,
-      "unitsLost": 18,
+      "damageDealt": 334,
+      "damageTaken": 480,
+      "unitsLost": 17,
       "enemiesDefeated": 8,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 782
+      "playerHpRemaining": 45,
+      "enemyHpRemaining": 683
     }
   },
   {
@@ -3050,49 +3052,51 @@
     "missionId": 11,
     "name": "Bones",
     "difficulty": 3,
-    "grade": "S",
-    "flags": [],
+    "grade": "FLAG",
+    "flags": [
+      "STALEMATE_MASTER"
+    ],
     "master": {
       "campaignId": "guthix",
       "missionId": 11,
       "missionName": "Bones",
-      "outcome": "victory",
-      "turns": 8,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 21,
-      "damageDealt": 171,
-      "damageTaken": 50,
-      "unitsLost": 2,
-      "enemiesDefeated": 11,
-      "playerHpRemaining": 90,
-      "enemyHpRemaining": 0
+      "damageDealt": 473,
+      "damageTaken": 686,
+      "unitsLost": 39,
+      "enemiesDefeated": 50,
+      "playerHpRemaining": 0,
+      "enemyHpRemaining": 1306
     },
     "tactical": {
       "campaignId": "guthix",
       "missionId": 11,
       "missionName": "Bones",
-      "outcome": "victory",
-      "turns": 9,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 21,
-      "damageDealt": 157,
-      "damageTaken": 92,
-      "unitsLost": 4,
-      "enemiesDefeated": 13,
-      "playerHpRemaining": 71,
-      "enemyHpRemaining": 0
+      "damageDealt": 485,
+      "damageTaken": 672,
+      "unitsLost": 37,
+      "enemiesDefeated": 57,
+      "playerHpRemaining": 0,
+      "enemyHpRemaining": 1095
     },
     "naive": {
       "campaignId": "guthix",
       "missionId": 11,
       "missionName": "Bones",
-      "outcome": "defeat",
-      "turns": 22,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 21,
-      "damageDealt": 71,
-      "damageTaken": 64,
+      "damageDealt": 43,
+      "damageTaken": 63,
       "unitsLost": 4,
-      "enemiesDefeated": 4,
+      "enemiesDefeated": 2,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 201
+      "enemyHpRemaining": 1100
     }
   },
   {
@@ -3107,28 +3111,28 @@
       "missionId": 7,
       "missionName": "Tribal Reckoning",
       "outcome": "victory",
-      "turns": 11,
+      "turns": 10,
       "goldTurnTarget": 12,
-      "damageDealt": 162,
-      "damageTaken": 213,
-      "unitsLost": 11,
-      "enemiesDefeated": 10,
-      "playerHpRemaining": 65,
-      "enemyHpRemaining": 34
+      "damageDealt": 151,
+      "damageTaken": 152,
+      "unitsLost": 8,
+      "enemiesDefeated": 9,
+      "playerHpRemaining": 83,
+      "enemyHpRemaining": 33
     },
     "tactical": {
       "campaignId": "bandos",
       "missionId": 7,
       "missionName": "Tribal Reckoning",
       "outcome": "victory",
-      "turns": 32,
+      "turns": 8,
       "goldTurnTarget": 12,
-      "damageDealt": 573,
-      "damageTaken": 585,
-      "unitsLost": 28,
-      "enemiesDefeated": 34,
-      "playerHpRemaining": 113,
-      "enemyHpRemaining": 0
+      "damageDealt": 79,
+      "damageTaken": 128,
+      "unitsLost": 7,
+      "enemiesDefeated": 4,
+      "playerHpRemaining": 72,
+      "enemyHpRemaining": 74
     },
     "naive": {
       "campaignId": "bandos",
@@ -3137,12 +3141,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 12,
-      "damageDealt": 60,
-      "damageTaken": 90,
+      "damageDealt": 64,
+      "damageTaken": 85,
       "unitsLost": 5,
       "enemiesDefeated": 4,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 123
+      "enemyHpRemaining": 126
     }
   },
   {
@@ -3161,12 +3165,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 14,
-      "damageDealt": 554,
-      "damageTaken": 660,
-      "unitsLost": 43,
-      "enemiesDefeated": 21,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 206
+      "damageDealt": 770,
+      "damageTaken": 673,
+      "unitsLost": 36,
+      "enemiesDefeated": 28,
+      "playerHpRemaining": 91,
+      "enemyHpRemaining": 64
     },
     "tactical": {
       "campaignId": "bandos",
@@ -3175,12 +3179,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 14,
-      "damageDealt": 301,
-      "damageTaken": 628,
-      "unitsLost": 43,
-      "enemiesDefeated": 9,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 227
+      "damageDealt": 596,
+      "damageTaken": 675,
+      "unitsLost": 41,
+      "enemiesDefeated": 21,
+      "playerHpRemaining": 26,
+      "enemyHpRemaining": 228
     },
     "naive": {
       "campaignId": "bandos",
@@ -3189,12 +3193,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 14,
-      "damageDealt": 21,
-      "damageTaken": 84,
+      "damageDealt": 31,
+      "damageTaken": 87,
       "unitsLost": 5,
       "enemiesDefeated": 0,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 220
+      "enemyHpRemaining": 195
     }
   },
   {
@@ -3209,28 +3213,28 @@
       "missionId": 2,
       "missionName": "Barrows Outskirts",
       "outcome": "victory",
-      "turns": 11,
+      "turns": 18,
       "goldTurnTarget": 15,
-      "damageDealt": 244,
-      "damageTaken": 57,
-      "unitsLost": 2,
-      "enemiesDefeated": 12,
-      "playerHpRemaining": 239,
-      "enemyHpRemaining": 23
+      "damageDealt": 474,
+      "damageTaken": 99,
+      "unitsLost": 7,
+      "enemiesDefeated": 24,
+      "playerHpRemaining": 306,
+      "enemyHpRemaining": 119
     },
     "tactical": {
       "campaignId": "bandos",
       "missionId": 2,
       "missionName": "Barrows Outskirts",
       "outcome": "victory",
-      "turns": 13,
+      "turns": 18,
       "goldTurnTarget": 15,
-      "damageDealt": 277,
-      "damageTaken": 91,
-      "unitsLost": 3,
-      "enemiesDefeated": 16,
-      "playerHpRemaining": 265,
-      "enemyHpRemaining": 32
+      "damageDealt": 656,
+      "damageTaken": 189,
+      "unitsLost": 14,
+      "enemiesDefeated": 32,
+      "playerHpRemaining": 132,
+      "enemyHpRemaining": 250
     },
     "naive": {
       "campaignId": "bandos",
@@ -3239,12 +3243,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 15,
-      "damageDealt": 1039,
-      "damageTaken": 57,
-      "unitsLost": 3,
-      "enemiesDefeated": 37,
-      "playerHpRemaining": 51,
-      "enemyHpRemaining": 234
+      "damageDealt": 261,
+      "damageTaken": 91,
+      "unitsLost": 4,
+      "enemiesDefeated": 14,
+      "playerHpRemaining": 0,
+      "enemyHpRemaining": 264
     }
   },
   {
@@ -3259,14 +3263,14 @@
       "missionId": 9,
       "missionName": "Misty Hollows",
       "outcome": "victory",
-      "turns": 21,
+      "turns": 20,
       "goldTurnTarget": 18,
-      "damageDealt": 420,
-      "damageTaken": 297,
-      "unitsLost": 12,
-      "enemiesDefeated": 16,
-      "playerHpRemaining": 231,
-      "enemyHpRemaining": 4
+      "damageDealt": 307,
+      "damageTaken": 411,
+      "unitsLost": 20,
+      "enemiesDefeated": 13,
+      "playerHpRemaining": 63,
+      "enemyHpRemaining": 114
     },
     "tactical": {
       "campaignId": "bandos",
@@ -3275,12 +3279,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 18,
-      "damageDealt": 246,
-      "damageTaken": 824,
+      "damageDealt": 252,
+      "damageTaken": 850,
       "unitsLost": 43,
-      "enemiesDefeated": 9,
-      "playerHpRemaining": 3,
-      "enemyHpRemaining": 307
+      "enemiesDefeated": 11,
+      "playerHpRemaining": 0,
+      "enemyHpRemaining": 397
     },
     "naive": {
       "campaignId": "bandos",
@@ -3289,12 +3293,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 18,
-      "damageDealt": 101,
+      "damageDealt": 84,
       "damageTaken": 128,
       "unitsLost": 6,
-      "enemiesDefeated": 5,
+      "enemiesDefeated": 4,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 222
+      "enemyHpRemaining": 279
     }
   },
   {
@@ -3302,49 +3306,49 @@
     "missionId": 5,
     "name": "Isafdar Ambush",
     "difficulty": 2,
-    "grade": "A",
+    "grade": "S",
     "flags": [],
     "master": {
       "campaignId": "bandos",
       "missionId": 5,
       "missionName": "Isafdar Ambush",
       "outcome": "victory",
-      "turns": 9,
+      "turns": 18,
       "goldTurnTarget": 18,
-      "damageDealt": 103,
-      "damageTaken": 118,
-      "unitsLost": 5,
-      "enemiesDefeated": 3,
-      "playerHpRemaining": 207,
-      "enemyHpRemaining": 114
+      "damageDealt": 394,
+      "damageTaken": 233,
+      "unitsLost": 12,
+      "enemiesDefeated": 13,
+      "playerHpRemaining": 352,
+      "enemyHpRemaining": 0
     },
     "tactical": {
       "campaignId": "bandos",
       "missionId": 5,
       "missionName": "Isafdar Ambush",
       "outcome": "victory",
-      "turns": 6,
+      "turns": 18,
       "goldTurnTarget": 18,
-      "damageDealt": 53,
-      "damageTaken": 75,
-      "unitsLost": 4,
-      "enemiesDefeated": 1,
-      "playerHpRemaining": 168,
-      "enemyHpRemaining": 99
+      "damageDealt": 365,
+      "damageTaken": 194,
+      "unitsLost": 8,
+      "enemiesDefeated": 12,
+      "playerHpRemaining": 432,
+      "enemyHpRemaining": 31
     },
     "naive": {
       "campaignId": "bandos",
       "missionId": 5,
       "missionName": "Isafdar Ambush",
-      "outcome": "victory",
-      "turns": 9,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 18,
-      "damageDealt": 82,
-      "damageTaken": 138,
-      "unitsLost": 5,
-      "enemiesDefeated": 2,
-      "playerHpRemaining": 16,
-      "enemyHpRemaining": 132
+      "damageDealt": 102,
+      "damageTaken": 135,
+      "unitsLost": 7,
+      "enemiesDefeated": 3,
+      "playerHpRemaining": 0,
+      "enemyHpRemaining": 261
     }
   },
   {
@@ -3352,35 +3356,37 @@
     "missionId": 1,
     "name": "Dwarven Tollgate",
     "difficulty": 2,
-    "grade": "S",
-    "flags": [],
+    "grade": "FLAG",
+    "flags": [
+      "STALEMATE_MASTER"
+    ],
     "master": {
       "campaignId": "bandos",
       "missionId": 1,
       "missionName": "Dwarven Tollgate",
-      "outcome": "victory",
-      "turns": 16,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 15,
-      "damageDealt": 196,
-      "damageTaken": 223,
-      "unitsLost": 8,
-      "enemiesDefeated": 9,
-      "playerHpRemaining": 255,
-      "enemyHpRemaining": 0
+      "damageDealt": 201,
+      "damageTaken": 385,
+      "unitsLost": 14,
+      "enemiesDefeated": 7,
+      "playerHpRemaining": 351,
+      "enemyHpRemaining": 256
     },
     "tactical": {
       "campaignId": "bandos",
       "missionId": 1,
       "missionName": "Dwarven Tollgate",
-      "outcome": "victory",
-      "turns": 15,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 15,
-      "damageDealt": 173,
-      "damageTaken": 212,
-      "unitsLost": 7,
-      "enemiesDefeated": 8,
-      "playerHpRemaining": 193,
-      "enemyHpRemaining": 20
+      "damageDealt": 322,
+      "damageTaken": 660,
+      "unitsLost": 23,
+      "enemiesDefeated": 11,
+      "playerHpRemaining": 125,
+      "enemyHpRemaining": 193
     },
     "naive": {
       "campaignId": "bandos",
@@ -3389,12 +3395,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 15,
-      "damageDealt": 20,
-      "damageTaken": 81,
+      "damageDealt": 59,
+      "damageTaken": 93,
       "unitsLost": 4,
-      "enemiesDefeated": 0,
+      "enemiesDefeated": 2,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 161
+      "enemyHpRemaining": 150
     }
   },
   {
@@ -3402,49 +3408,51 @@
     "missionId": 6,
     "name": "Waterbirth Raid",
     "difficulty": 3,
-    "grade": "S",
-    "flags": [],
+    "grade": "FLAG",
+    "flags": [
+      "STALEMATE_MASTER"
+    ],
     "master": {
       "campaignId": "bandos",
       "missionId": 6,
       "missionName": "Waterbirth Raid",
-      "outcome": "victory",
-      "turns": 10,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 20,
-      "damageDealt": 91,
-      "damageTaken": 114,
-      "unitsLost": 4,
-      "enemiesDefeated": 2,
-      "playerHpRemaining": 43,
-      "enemyHpRemaining": 41
+      "damageDealt": 342,
+      "damageTaken": 975,
+      "unitsLost": 36,
+      "enemiesDefeated": 12,
+      "playerHpRemaining": 21,
+      "enemyHpRemaining": 248
     },
     "tactical": {
       "campaignId": "bandos",
       "missionId": 6,
       "missionName": "Waterbirth Raid",
-      "outcome": "victory",
-      "turns": 10,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 20,
-      "damageDealt": 91,
-      "damageTaken": 114,
-      "unitsLost": 4,
-      "enemiesDefeated": 2,
-      "playerHpRemaining": 43,
-      "enemyHpRemaining": 41
+      "damageDealt": 233,
+      "damageTaken": 865,
+      "unitsLost": 42,
+      "enemiesDefeated": 7,
+      "playerHpRemaining": 0,
+      "enemyHpRemaining": 360
     },
     "naive": {
       "campaignId": "bandos",
       "missionId": 6,
       "missionName": "Waterbirth Raid",
-      "outcome": "defeat",
-      "turns": 10,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 20,
-      "damageDealt": 67,
-      "damageTaken": 164,
+      "damageDealt": 33,
+      "damageTaken": 178,
       "unitsLost": 6,
       "enemiesDefeated": 0,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 48
+      "enemyHpRemaining": 358
     }
   },
   {
@@ -3463,26 +3471,26 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 20,
-      "damageDealt": 308,
-      "damageTaken": 937,
-      "unitsLost": 40,
-      "enemiesDefeated": 8,
-      "playerHpRemaining": 82,
-      "enemyHpRemaining": 343
+      "damageDealt": 340,
+      "damageTaken": 487,
+      "unitsLost": 30,
+      "enemiesDefeated": 10,
+      "playerHpRemaining": 209,
+      "enemyHpRemaining": 301
     },
     "tactical": {
       "campaignId": "bandos",
       "missionId": 10,
       "missionName": "Kalphite Nest",
-      "outcome": "defeat",
-      "turns": 30,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 20,
-      "damageDealt": 262,
-      "damageTaken": 772,
-      "unitsLost": 39,
-      "enemiesDefeated": 7,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 278
+      "damageDealt": 186,
+      "damageTaken": 314,
+      "unitsLost": 17,
+      "enemiesDefeated": 6,
+      "playerHpRemaining": 263,
+      "enemyHpRemaining": 427
     },
     "naive": {
       "campaignId": "bandos",
@@ -3491,12 +3499,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 20,
-      "damageDealt": 56,
-      "damageTaken": 145,
+      "damageDealt": 41,
+      "damageTaken": 107,
       "unitsLost": 5,
-      "enemiesDefeated": 2,
+      "enemiesDefeated": 0,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 514
+      "enemyHpRemaining": 441
     }
   },
   {
@@ -3504,49 +3512,49 @@
     "missionId": 11,
     "name": "TzHaar Caldera",
     "difficulty": 3,
-    "grade": "A",
+    "grade": "S",
     "flags": [],
     "master": {
       "campaignId": "bandos",
       "missionId": 11,
       "missionName": "TzHaar Caldera",
       "outcome": "victory",
-      "turns": 11,
+      "turns": 20,
       "goldTurnTarget": 20,
-      "damageDealt": 223,
-      "damageTaken": 272,
-      "unitsLost": 8,
+      "damageDealt": 281,
+      "damageTaken": 469,
+      "unitsLost": 15,
       "enemiesDefeated": 6,
-      "playerHpRemaining": 125,
-      "enemyHpRemaining": 141
+      "playerHpRemaining": 83,
+      "enemyHpRemaining": 225
     },
     "tactical": {
       "campaignId": "bandos",
       "missionId": 11,
       "missionName": "TzHaar Caldera",
       "outcome": "victory",
-      "turns": 7,
+      "turns": 15,
       "goldTurnTarget": 20,
-      "damageDealt": 185,
-      "damageTaken": 306,
-      "unitsLost": 8,
-      "enemiesDefeated": 4,
-      "playerHpRemaining": 73,
-      "enemyHpRemaining": 118
+      "damageDealt": 254,
+      "damageTaken": 352,
+      "unitsLost": 12,
+      "enemiesDefeated": 7,
+      "playerHpRemaining": 129,
+      "enemyHpRemaining": 141
     },
     "naive": {
       "campaignId": "bandos",
       "missionId": 11,
       "missionName": "TzHaar Caldera",
-      "outcome": "victory",
-      "turns": 9,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 20,
-      "damageDealt": 290,
-      "damageTaken": 150,
-      "unitsLost": 4,
+      "damageDealt": 253,
+      "damageTaken": 253,
+      "unitsLost": 7,
       "enemiesDefeated": 6,
-      "playerHpRemaining": 49,
-      "enemyHpRemaining": 105
+      "playerHpRemaining": 0,
+      "enemyHpRemaining": 328
     }
   },
   {
@@ -3554,35 +3562,37 @@
     "missionId": 15,
     "name": "Kharidian Oasis",
     "difficulty": 3,
-    "grade": "S",
-    "flags": [],
+    "grade": "C",
+    "flags": [
+      "TOO_SLOW"
+    ],
     "master": {
       "campaignId": "bandos",
       "missionId": 15,
       "missionName": "Kharidian Oasis",
       "outcome": "victory",
-      "turns": 20,
+      "turns": 33,
       "goldTurnTarget": 22,
-      "damageDealt": 483,
-      "damageTaken": 374,
-      "unitsLost": 10,
-      "enemiesDefeated": 23,
-      "playerHpRemaining": 223,
-      "enemyHpRemaining": 61
+      "damageDealt": 795,
+      "damageTaken": 386,
+      "unitsLost": 14,
+      "enemiesDefeated": 41,
+      "playerHpRemaining": 278,
+      "enemyHpRemaining": 78
     },
     "tactical": {
       "campaignId": "bandos",
       "missionId": 15,
       "missionName": "Kharidian Oasis",
       "outcome": "victory",
-      "turns": 18,
+      "turns": 12,
       "goldTurnTarget": 22,
-      "damageDealt": 485,
-      "damageTaken": 293,
-      "unitsLost": 8,
-      "enemiesDefeated": 22,
-      "playerHpRemaining": 252,
-      "enemyHpRemaining": 71
+      "damageDealt": 213,
+      "damageTaken": 150,
+      "unitsLost": 4,
+      "enemiesDefeated": 14,
+      "playerHpRemaining": 173,
+      "enemyHpRemaining": 138
     },
     "naive": {
       "campaignId": "bandos",
@@ -3591,12 +3601,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 22,
-      "damageDealt": 170,
-      "damageTaken": 363,
+      "damageDealt": 320,
+      "damageTaken": 166,
       "unitsLost": 5,
-      "enemiesDefeated": 34,
+      "enemiesDefeated": 44,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 353
+      "enemyHpRemaining": 181
     }
   },
   {
@@ -3615,12 +3625,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 22,
-      "damageDealt": 398,
-      "damageTaken": 1110,
-      "unitsLost": 30,
-      "enemiesDefeated": 13,
-      "playerHpRemaining": 254,
-      "enemyHpRemaining": 215
+      "damageDealt": 547,
+      "damageTaken": 995,
+      "unitsLost": 29,
+      "enemiesDefeated": 20,
+      "playerHpRemaining": 193,
+      "enemyHpRemaining": 241
     },
     "tactical": {
       "campaignId": "bandos",
@@ -3629,12 +3639,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 22,
-      "damageDealt": 366,
-      "damageTaken": 925,
-      "unitsLost": 33,
-      "enemiesDefeated": 14,
-      "playerHpRemaining": 7,
-      "enemyHpRemaining": 316
+      "damageDealt": 390,
+      "damageTaken": 959,
+      "unitsLost": 26,
+      "enemiesDefeated": 16,
+      "playerHpRemaining": 205,
+      "enemyHpRemaining": 213
     },
     "naive": {
       "campaignId": "bandos",
@@ -3643,12 +3653,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 22,
-      "damageDealt": 174,
-      "damageTaken": 241,
+      "damageDealt": 120,
+      "damageTaken": 227,
       "unitsLost": 7,
-      "enemiesDefeated": 5,
+      "enemiesDefeated": 3,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 325
+      "enemyHpRemaining": 368
     }
   },
   {
@@ -3656,35 +3666,37 @@
     "missionId": 16,
     "name": "Ape Atoll Siege",
     "difficulty": 4,
-    "grade": "S",
-    "flags": [],
+    "grade": "FLAG",
+    "flags": [
+      "STALEMATE_MASTER"
+    ],
     "master": {
       "campaignId": "bandos",
       "missionId": 16,
       "missionName": "Ape Atoll Siege",
-      "outcome": "victory",
-      "turns": 23,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 20,
-      "damageDealt": 329,
-      "damageTaken": 318,
-      "unitsLost": 9,
-      "enemiesDefeated": 14,
-      "playerHpRemaining": 248,
-      "enemyHpRemaining": 136
+      "damageDealt": 489,
+      "damageTaken": 508,
+      "unitsLost": 15,
+      "enemiesDefeated": 18,
+      "playerHpRemaining": 165,
+      "enemyHpRemaining": 289
     },
     "tactical": {
       "campaignId": "bandos",
       "missionId": 16,
       "missionName": "Ape Atoll Siege",
-      "outcome": "victory",
-      "turns": 21,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 20,
-      "damageDealt": 266,
-      "damageTaken": 440,
-      "unitsLost": 12,
-      "enemiesDefeated": 16,
-      "playerHpRemaining": 181,
-      "enemyHpRemaining": 110
+      "damageDealt": 442,
+      "damageTaken": 480,
+      "unitsLost": 15,
+      "enemiesDefeated": 18,
+      "playerHpRemaining": 174,
+      "enemyHpRemaining": 394
     },
     "naive": {
       "campaignId": "bandos",
@@ -3693,12 +3705,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 20,
-      "damageDealt": 65,
-      "damageTaken": 199,
+      "damageDealt": 172,
+      "damageTaken": 170,
       "unitsLost": 5,
-      "enemiesDefeated": 18,
+      "enemiesDefeated": 14,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 360
+      "enemyHpRemaining": 491
     }
   },
   {
@@ -3713,28 +3725,28 @@
       "missionId": 14,
       "missionName": "Dragonfire Peak",
       "outcome": "victory",
-      "turns": 23,
+      "turns": 22,
       "goldTurnTarget": 22,
-      "damageDealt": 334,
-      "damageTaken": 381,
-      "unitsLost": 13,
-      "enemiesDefeated": 8,
-      "playerHpRemaining": 353,
-      "enemyHpRemaining": 60
+      "damageDealt": 418,
+      "damageTaken": 361,
+      "unitsLost": 10,
+      "enemiesDefeated": 11,
+      "playerHpRemaining": 387,
+      "enemyHpRemaining": 0
     },
     "tactical": {
       "campaignId": "bandos",
       "missionId": 14,
       "missionName": "Dragonfire Peak",
-      "outcome": "defeat",
-      "turns": 21,
+      "outcome": "victory",
+      "turns": 20,
       "goldTurnTarget": 22,
-      "damageDealt": 121,
-      "damageTaken": 682,
-      "unitsLost": 32,
-      "enemiesDefeated": 1,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 200
+      "damageDealt": 277,
+      "damageTaken": 393,
+      "unitsLost": 13,
+      "enemiesDefeated": 7,
+      "playerHpRemaining": 228,
+      "enemyHpRemaining": 65
     },
     "naive": {
       "campaignId": "bandos",
@@ -3743,12 +3755,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 22,
-      "damageDealt": 57,
-      "damageTaken": 231,
+      "damageDealt": 40,
+      "damageTaken": 242,
       "unitsLost": 7,
-      "enemiesDefeated": 2,
+      "enemiesDefeated": 0,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 325
+      "enemyHpRemaining": 301
     }
   },
   {
@@ -3756,35 +3768,37 @@
     "missionId": 4,
     "name": "Crossing the Forinthry",
     "difficulty": 4,
-    "grade": "A",
-    "flags": [],
+    "grade": "FLAG",
+    "flags": [
+      "STALEMATE_MASTER"
+    ],
     "master": {
       "campaignId": "bandos",
       "missionId": 4,
       "missionName": "Crossing the Forinthry",
-      "outcome": "victory",
-      "turns": 32,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 26,
-      "damageDealt": 1079,
-      "damageTaken": 848,
-      "unitsLost": 28,
-      "enemiesDefeated": 34,
-      "playerHpRemaining": 240,
-      "enemyHpRemaining": 31
+      "damageDealt": 1026,
+      "damageTaken": 1140,
+      "unitsLost": 32,
+      "enemiesDefeated": 29,
+      "playerHpRemaining": 140,
+      "enemyHpRemaining": 220
     },
     "tactical": {
       "campaignId": "bandos",
       "missionId": 4,
       "missionName": "Crossing the Forinthry",
-      "outcome": "victory",
-      "turns": 28,
+      "outcome": "stalemate",
+      "turns": 39,
       "goldTurnTarget": 26,
-      "damageDealt": 967,
-      "damageTaken": 586,
-      "unitsLost": 23,
+      "damageDealt": 889,
+      "damageTaken": 1143,
+      "unitsLost": 34,
       "enemiesDefeated": 28,
-      "playerHpRemaining": 312,
-      "enemyHpRemaining": 130
+      "playerHpRemaining": 85,
+      "enemyHpRemaining": 223
     },
     "naive": {
       "campaignId": "bandos",
@@ -3793,12 +3807,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 26,
-      "damageDealt": 57,
-      "damageTaken": 219,
+      "damageDealt": 95,
+      "damageTaken": 224,
       "unitsLost": 6,
-      "enemiesDefeated": 1,
+      "enemiesDefeated": 2,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 620
+      "enemyHpRemaining": 648
     }
   },
   {
@@ -3806,23 +3820,21 @@
     "missionId": 0,
     "name": "Kree'arra's Eyrie",
     "difficulty": 5,
-    "grade": "FLAG",
-    "flags": [
-      "UNBEATABLE_BY_MASTER"
-    ],
+    "grade": "S",
+    "flags": [],
     "master": {
       "campaignId": "bandos",
       "missionId": 0,
       "missionName": "Kree'arra's Eyrie",
-      "outcome": "defeat",
-      "turns": 12,
+      "outcome": "victory",
+      "turns": 22,
       "goldTurnTarget": 14,
-      "damageDealt": 144,
-      "damageTaken": 177,
-      "unitsLost": 6,
-      "enemiesDefeated": 3,
-      "playerHpRemaining": 0,
-      "enemyHpRemaining": 100
+      "damageDealt": 230,
+      "damageTaken": 95,
+      "unitsLost": 4,
+      "enemiesDefeated": 6,
+      "playerHpRemaining": 79,
+      "enemyHpRemaining": 0
     },
     "tactical": {
       "campaignId": "bandos",
@@ -3831,26 +3843,26 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 14,
-      "damageDealt": 166,
-      "damageTaken": 113,
-      "unitsLost": 5,
+      "damageDealt": 114,
+      "damageTaken": 88,
+      "unitsLost": 4,
       "enemiesDefeated": 3,
-      "playerHpRemaining": 57,
-      "enemyHpRemaining": 101
+      "playerHpRemaining": 66,
+      "enemyHpRemaining": 89
     },
     "naive": {
       "campaignId": "bandos",
       "missionId": 0,
       "missionName": "Kree'arra's Eyrie",
       "outcome": "defeat",
-      "turns": 7,
+      "turns": 11,
       "goldTurnTarget": 14,
-      "damageDealt": 157,
-      "damageTaken": 181,
+      "damageDealt": 99,
+      "damageTaken": 180,
       "unitsLost": 6,
       "enemiesDefeated": 3,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 104
+      "enemyHpRemaining": 106
     }
   },
   {
@@ -3869,12 +3881,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 28,
-      "damageDealt": 807,
-      "damageTaken": 918,
-      "unitsLost": 35,
-      "enemiesDefeated": 20,
-      "playerHpRemaining": 474,
-      "enemyHpRemaining": 166
+      "damageDealt": 1012,
+      "damageTaken": 878,
+      "unitsLost": 24,
+      "enemiesDefeated": 23,
+      "playerHpRemaining": 576,
+      "enemyHpRemaining": 59
     },
     "tactical": {
       "campaignId": "bandos",
@@ -3883,12 +3895,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 28,
-      "damageDealt": 989,
-      "damageTaken": 1117,
-      "unitsLost": 40,
-      "enemiesDefeated": 22,
-      "playerHpRemaining": 305,
-      "enemyHpRemaining": 92
+      "damageDealt": 814,
+      "damageTaken": 1171,
+      "unitsLost": 47,
+      "enemiesDefeated": 19,
+      "playerHpRemaining": 172,
+      "enemyHpRemaining": 165
     },
     "naive": {
       "campaignId": "bandos",
@@ -3897,12 +3909,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 28,
-      "damageDealt": 138,
-      "damageTaken": 376,
+      "damageDealt": 334,
+      "damageTaken": 353,
       "unitsLost": 9,
-      "enemiesDefeated": 4,
+      "enemiesDefeated": 10,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 358
+      "enemyHpRemaining": 305
     }
   },
   {
@@ -3921,12 +3933,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 30,
-      "damageDealt": 410,
-      "damageTaken": 383,
-      "unitsLost": 7,
-      "enemiesDefeated": 38,
-      "playerHpRemaining": 1062,
-      "enemyHpRemaining": 327
+      "damageDealt": 1949,
+      "damageTaken": 837,
+      "unitsLost": 23,
+      "enemiesDefeated": 69,
+      "playerHpRemaining": 626,
+      "enemyHpRemaining": 323
     },
     "tactical": {
       "campaignId": "bandos",
@@ -3935,12 +3947,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 30,
-      "damageDealt": 838,
-      "damageTaken": 819,
-      "unitsLost": 19,
-      "enemiesDefeated": 40,
-      "playerHpRemaining": 592,
-      "enemyHpRemaining": 114
+      "damageDealt": 1993,
+      "damageTaken": 900,
+      "unitsLost": 28,
+      "enemiesDefeated": 74,
+      "playerHpRemaining": 443,
+      "enemyHpRemaining": 199
     },
     "naive": {
       "campaignId": "bandos",
@@ -3949,12 +3961,12 @@
       "outcome": "stalemate",
       "turns": 39,
       "goldTurnTarget": 30,
-      "damageDealt": 242,
-      "damageTaken": 469,
+      "damageDealt": 2054,
+      "damageTaken": 439,
       "unitsLost": 8,
-      "enemiesDefeated": 41,
+      "enemiesDefeated": 75,
       "playerHpRemaining": 0,
-      "enemyHpRemaining": 238
+      "enemyHpRemaining": 269
     }
   }
 ]

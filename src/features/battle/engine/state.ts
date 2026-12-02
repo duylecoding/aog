@@ -1,6 +1,7 @@
 import { GAME_RULES, UNIT_ID } from '@/domain/constants';
 import { getGodInfo } from '@/domain/gods';
-import type { BattleState, CampaignData, MissionDef, UnitInstance } from '@/domain/types';
+import { getCampaignStarterTrinkets, getTrinket } from '@/domain/trinkets';
+import type { BattleState, CampaignData, MissionDef, UnitFacing, UnitInstance } from '@/domain/types';
 import { getUnitDef } from '@/domain/units';
 import { addBattleEvent } from './capture';
 import { manhattan } from './grid';
@@ -8,15 +9,18 @@ import { checkMissionOutcome, formatObjectiveText, resolveMissionObjective } fro
 import { createInitialFactionRanks } from './ranks';
 
 export function facingFromDelta(
-  fromX: number, fromY: number, toX: number, toY: number, fallback: 'left' | 'right' = 'right',
-): 'left' | 'right' {
-  const screenDx = (toX - toY) - (fromX - fromY);
-  if (screenDx < 0) return 'left';
-  if (screenDx > 0) return 'right';
-  return fallback;
+  fromX: number, fromY: number, toX: number, toY: number, fallback: UnitFacing = 'se',
+): UnitFacing {
+  const dx = toX - fromX;
+  const dy = toY - fromY;
+  if (dx === 0 && dy === 0) return fallback;
+  if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? 'se' : 'nw';
+  return dy >= 0 ? 'sw' : 'ne';
 }
 
-export function createBattleState(campaign: CampaignData, mission: MissionDef, unlockedUnits: number[] = []): BattleState {
+export function createBattleState(
+  campaign: CampaignData, mission: MissionDef, unlockedUnits: number[] = [], unlockedTrinkets?: number[],
+): BattleState {
   const { map } = mission;
   const owners = new Array<number>(map.w * map.h).fill(-1);
   for (const [x, y, own] of map.owners) {
@@ -42,7 +46,7 @@ export function createBattleState(campaign: CampaignData, mission: MissionDef, u
       const d = manhattan(u.x, u.y, o.x, o.y);
       if (d < bestDist) { bestDist = d; nearest = o; }
     }
-    const defaultFace: 'left' | 'right' = (teams[u.owner] ?? u.owner) === (teams[0] ?? 0) ? 'right' : 'left';
+    const defaultFace: UnitFacing = (teams[u.owner] ?? u.owner) === (teams[0] ?? 0) ? 'ne' : 'sw';
     u.facing = nearest ? facingFromDelta(u.x, u.y, nearest.x, nearest.y, defaultFace) : defaultFace;
   }
 
@@ -61,16 +65,26 @@ export function createBattleState(campaign: CampaignData, mission: MissionDef, u
   const sortedRoster = [...roster].sort((a, b) => getUnitDef(a).level - getUnitDef(b).level || getUnitDef(a).cost - getUnitDef(b).cost);
   const factionRanks = createInitialFactionRanks(numPlayers, sortedRoster, enemyRosters);
   const objective = resolveMissionObjective(mission, units, map.terrain, owners, teams);
-  const objectiveText = formatObjectiveText({ units, terrain: map.terrain, owners, teams, objective });
+  const objectiveText = formatObjectiveText({ w: map.w, mods: map.mods, units, terrain: map.terrain, owners, teams, objective });
+
+  const baseEquip = unlockedTrinkets && unlockedTrinkets.length > 0
+    ? unlockedTrinkets
+    : getCampaignStarterTrinkets(campaign.godId);
+  const equipSet = new Set<number>(baseEquip.filter((id) => id >= 0));
+  if (unlockedTrinkets === undefined && mission.trinket >= 0) equipSet.add(mission.trinket);
+  const availableEquipment = [...equipSet].sort((a, b) => (getTrinket(a)?.turnUnlocked ?? 1) - (getTrinket(b)?.turnUnlocked ?? 1) || a - b);
+
+  const fogOfWar = (mission.flags & 1) !== 0;
 
   return {
     campaignId: campaign.id, missionId: mission.id, missionName: mission.name, missionDesc: mission.desc,
     godId: campaign.godId, w: map.w, h: map.h, theme: map.theme, terrain: [...map.terrain], owners, captureHp: {},
     mods: map.mods, bones: [], units, nextUid, turn: 1, activePlayer: 0, numPlayers, teams,
-    fixedArmy: (mission.flags & 1) !== 0, fogEnabled: false,
+    fixedArmy: (mission.flags & 2) !== 0, fogEnabled: fogOfWar, fogOfWar,
     gold: new Array<number>(numPlayers).fill(GAME_RULES.STARTING_MANA),
-    godPower: GAME_RULES.STARTING_GOD_POWER, factionRanks,
-    playerRoster: sortedRoster, enemyRosters, factionNames, selectedUid: null, selectedPortal: null,
+    godPower: GAME_RULES.STARTING_GOD_POWER,
+    availableEquipment, usedEquipment: [], selectedEquipmentId: null, smokeTiles: {},
+    factionRanks, playerRoster: sortedRoster, enemyRosters, factionNames, selectedUid: null, selectedPortal: null,
     undoSnapshot: null, lastAction: null, activeWalk: null, lastClash: null, status: 'playing',
     objective, objectiveText,
     damageTaken: 0, damageDealt: 0, unitsLost: 0, enemiesDefeated: 0,
@@ -91,8 +105,14 @@ export function evaluateOutcome(state: BattleState): BattleState {
   return objectiveText !== state.objectiveText ? { ...state, objectiveText } : state;
 }
 
+export function isHumanPlayer(state: Pick<BattleState, 'humanPlayers'>, playerIdx: number): boolean {
+  return state.humanPlayers && state.humanPlayers.length > 0
+    ? state.humanPlayers.includes(playerIdx)
+    : playerIdx === 0;
+}
+
 export function undoLastMove(state: BattleState): BattleState {
-  return state.status === 'playing' && state.activePlayer === 0 && state.undoSnapshot
+  return state.status === 'playing' && isHumanPlayer(state, state.activePlayer) && state.undoSnapshot
     ? { ...state.undoSnapshot, undoSnapshot: null }
     : state;
 }

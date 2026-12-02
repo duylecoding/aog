@@ -1,8 +1,8 @@
 import { getStructureMaxHp } from '@/domain/terrain';
-import type { BattleState, UnitInstance } from '@/domain/types';
+import type { BattleState, UnitFacing, UnitInstance } from '@/domain/types';
 import { areAllies, computeVisibility, getObjectiveStructureTiles, isUnitOccupyingCapturable } from '../engine';
 import { drawActionFx, drawFloatingTexts } from './effects';
-import { TILE_H, TILE_W, tileToScreen, type Camera } from './iso';
+import { TILE_H, TILE_W, tileToScreen, traceDiamond, type Camera } from './iso';
 import { computeTacticalOverlay, drawRangeAimGuides, drawTileOverlays } from './overlays';
 import { drawBones, drawBorderSlab, drawTileGround } from './terrain-ground';
 import { drawCaptureProgressBar, drawTileProp } from './terrain-props';
@@ -14,6 +14,7 @@ export interface RenderOptions {
   showGridCoords?: boolean;
   playerColor?: string;
   animationSpeed?: 'normal' | 'fast';
+  abilityTargets?: { x: number; y: number }[];
 }
 
 function drawSortedBorderSlabs(
@@ -25,6 +26,38 @@ function drawSortedBorderSlabs(
     const { sx, sy } = tileToScreen(s.x, s.y, cam, width, height);
     if (sx < -hw * 2 || sx > width + hw * 2 || sy < -hh * 4 || sy > height + hh * 4) continue;
     drawBorderSlab(ctx, s.idx, sx, sy, hw, hh);
+  }
+}
+
+function drawSmokeClouds(
+  ctx: CanvasRenderingContext2D, state: BattleState, visibility: Uint8Array | null,
+  cam: Camera, width: number, height: number, hw: number, hh: number, timeSec: number,
+): void {
+  if (!state.smokeTiles) return;
+  for (const [idxStr, turns] of Object.entries(state.smokeTiles)) {
+    if (!turns || turns <= 0) continue;
+    const idx = Number(idxStr);
+    if (visibility && visibility[idx] === 0) continue;
+    const { sx, sy } = tileToScreen(idx % state.w, Math.floor(idx / state.w), cam, width, height);
+    if (sx < -hw * 2 || sx > width + hw * 2 || sy < -hh * 4 || sy > height + hh * 4) continue;
+
+    ctx.save();
+    traceDiamond(ctx, sx, sy, hw * 0.96, hh * 0.96);
+    ctx.fillStyle = 'rgba(20, 22, 28, 0.42)';
+    ctx.fill();
+
+    for (let i = 0; i < 5; i++) {
+      const ang = (i / 5) * Math.PI * 2 + timeSec * 0.55 + idx * 0.7;
+      const driftX = Math.cos(ang) * hw * 0.28;
+      const driftY = Math.sin(ang) * hh * 0.24 - hh * (0.28 + 0.14 * Math.sin(timeSec * 1.6 + i + idx));
+      const rx = hw * (0.34 + 0.06 * Math.sin(timeSec * 2 + i));
+      const ry = hh * (0.38 + 0.08 * Math.cos(timeSec * 1.8 + i));
+      ctx.beginPath();
+      ctx.ellipse(sx + driftX, sy + driftY, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(42, 46, 56, 0.48)' : 'rgba(84, 90, 106, 0.34)';
+      ctx.fill();
+    }
+    ctx.restore();
   }
 }
 
@@ -41,7 +74,7 @@ export function renderBattleCanvas(
   const hw = (TILE_W / 2) * cam.zoom;
   const hh = (TILE_H / 2) * cam.zoom;
   const visibility = state.fogEnabled ? computeVisibility(state) : null;
-  const ov = computeTacticalOverlay(state, opts.hoveredTile);
+  const ov = computeTacticalOverlay(state, opts.hoveredTile, opts.abilityTargets, visibility);
 
   // Pass 1: Back border slabs, isometric ground tiles, front border slabs
   const backBorder: { x: number; y: number; idx: number }[] = [];
@@ -90,7 +123,7 @@ export function renderBattleCanvas(
   // Pass 3: Depth-sorted 2.5D props, structures & animated units interleaved by (x + y)
   const nowMs = Date.now();
   const stepMs = opts.animationSpeed === 'fast' ? 65 : 115;
-  const unitBuckets = new Map<number, { unit: UnitInstance; drawX: number; drawY: number; walkFrac: number; lungeX: number; lungeY: number; isAlly: boolean }[]>();
+  const unitBuckets = new Map<number, { unit: UnitInstance; drawX: number; drawY: number; walkFrac: number; lungeX: number; lungeY: number; isAlly: boolean; walkFacing?: UnitFacing }[]>();
   const act = state.lastAction;
   const actAge = act && act.type === 'attack' ? (nowMs - act.ts) / 1000 : 99;
   const actDur = opts.animationSpeed === 'fast' ? 0.2 : 0.3;
@@ -103,6 +136,7 @@ export function renderBattleCanvas(
     let drawX = unit.x;
     let drawY = unit.y;
     let walkFrac = -1;
+    let walkFacing: UnitFacing | undefined;
     if (state.activeWalk && state.activeWalk.uid === unit.uid && state.activeWalk.path.length >= 2) {
       const elapsed = Math.max(0, nowMs - state.activeWalk.startedAt);
       const segments = state.activeWalk.path.length - 1;
@@ -115,6 +149,9 @@ export function renderBattleCanvas(
         drawX = from.x + (to.x - from.x) * frac;
         drawY = from.y + (to.y - from.y) * frac;
         walkFrac = frac;
+        const dx = to.x - from.x;
+        const dy = to.y - from.y;
+        walkFacing = Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 'se' : 'nw') : (dy >= 0 ? 'sw' : 'ne');
       }
     }
 
@@ -137,7 +174,7 @@ export function renderBattleCanvas(
     }
 
     const d = Math.max(0, Math.min(state.w + state.h - 2, Math.floor(drawX + drawY)));
-    const entry = { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly };
+    const entry = { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing };
     const bucket = unitBuckets.get(d);
     if (bucket) bucket.push(entry);
     else unitBuckets.set(d, [entry]);
@@ -159,9 +196,9 @@ export function renderBattleCanvas(
     const bucket = unitBuckets.get(d);
     if (bucket) {
       bucket.sort((a, b) => a.drawX + a.drawY - (b.drawX + b.drawY));
-      for (const { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly } of bucket) {
+      for (const { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing } of bucket) {
         const { sx, sy } = tileToScreen(drawX, drawY, cam, width, height);
-        drawUnit(ctx, unit, state.godId, sx, sy, hw, hh, unit.uid === state.selectedUid, ov.attackableIds.has(unit.uid), ov.supportIds.has(unit.uid), opts.timeSec, isAlly, opts.playerColor, { walkFrac, lungeX, lungeY });
+        drawUnit(ctx, unit, state.godId, sx, sy, hw, hh, unit.uid === state.selectedUid, ov.attackableIds.has(unit.uid), ov.supportIds.has(unit.uid), opts.timeSec, isAlly, opts.playerColor, { walkFrac, lungeX, lungeY, facing: walkFacing });
       }
     }
   }
@@ -199,6 +236,7 @@ export function renderBattleCanvas(
     const { sx, sy } = tileToScreen(unit.x, unit.y, cam, width, height);
     drawCaptureProgressBar(ctx, state.terrain[idx], getStructureMaxHp(state.terrain[idx]), sx, sy, hw, hh, true);
   }
+  drawSmokeClouds(ctx, state, visibility, cam, width, height, hw, hh, opts.timeSec);
   if (state.lastAction) {
     drawActionFx(ctx, state.lastAction, cam, width, height, hw, hh, nowMs, opts.animationSpeed === 'fast');
   }

@@ -31,11 +31,13 @@ const TYPE_FILTERS: { id: string; label: string; icon: string; roles: number[] }
 export function PortalSummonModal({ state, portal, onSummon, onClose }: PortalSummonModalProps) {
   const [factionTab, setFactionTab] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
-  const mana = state.gold[0] ?? 0;
+  const activeP = state.activePlayer;
+  const mana = state.gold[activeP] ?? 0;
+  const activeRoster = activeP === 0 ? state.playerRoster : (state.enemyRosters[activeP] ?? state.playerRoster);
 
   const rosterDefs = useMemo(
-    () => state.playerRoster.map((id) => getUnitDef(id)),
-    [state.playerRoster],
+    () => activeRoster.map((id) => getUnitDef(id)),
+    [activeRoster],
   );
 
   // Order active campaign's own god first, followed by other gods, then Neutral
@@ -44,14 +46,14 @@ export function PortalSummonModal({ state, portal, onSummon, onClose }: PortalSu
     return order
       .map((godId) => {
         const info = getGodInfo(godId);
-        const rank = getEffectiveFactionRank(state, 0, godId);
+        const rank = getEffectiveFactionRank(state, activeP, godId);
         const units = rosterDefs
           .filter((d) => d.god === godId)
           .sort((a, b) => a.level - b.level || a.cost - b.cost || a.name.localeCompare(b.name));
         return { id: String(godId), godId, name: info.name, color: info.accentHex, rank, units };
       })
       .filter((g) => g.units.length > 0);
-  }, [rosterDefs, state]);
+  }, [rosterDefs, state, activeP]);
 
   const availableTypes = useMemo(() => {
     const baseUnits = factionTab === 'all'
@@ -75,15 +77,15 @@ export function PortalSummonModal({ state, portal, onSummon, onClose }: PortalSu
   }, [factionGroups, factionTab, activeTypeObj]);
 
   const anySpaceFree = useMemo(
-    () => state.playerRoster.some((id) => getPortalSpawnTiles(state, portal.x, portal.y, id).length > 0),
-    [state, portal.x, portal.y],
+    () => activeRoster.some((id) => getPortalSpawnTiles(state, portal.x, portal.y, id).length > 0),
+    [state, portal.x, portal.y, activeRoster],
   );
 
   const renderUnitCard = (def: UnitDef) => {
     const canAfford = mana >= def.cost;
-    const rankUnlocked = canSummonUnitByRank(state, 0, def.id);
-    const ranksUp = willSummonRankUp(state, 0, def.id);
-    const curRank = getEffectiveFactionRank(state, 0, def.god);
+    const rankUnlocked = canSummonUnitByRank(state, activeP, def.id);
+    const ranksUp = willSummonRankUp(state, activeP, def.id);
+    const curRank = getEffectiveFactionRank(state, activeP, def.god);
     const hasTile = getPortalSpawnTiles(state, portal.x, portal.y, def.id).length > 0;
     const canCapture = canUnitCapture(def);
     const rngLabel = def.minRange === def.maxRange ? `${def.maxRange}` : `${def.minRange}–${def.maxRange}`;

@@ -4,6 +4,13 @@ import { TERRAIN } from '@/domain/terrain';
 import { getUnitDef } from '@/domain/units';
 import { isMissionUnlocked } from '@/shared/storage/save';
 import type { CampaignData, CampaignProgress, MissionDef } from '@/domain/types';
+import {
+  computeMapGraph,
+  getBattleFormatBadge,
+  getEquipmentRewardName,
+  getMinimapOwnerColor,
+  getUnitPortraitUrl,
+} from './overworld-helpers';
 import styles from './OverworldMap.module.css';
 
 interface OverworldMapProps {
@@ -12,8 +19,6 @@ interface OverworldMapProps {
   onStartMission: (mission: MissionDef) => void;
   onBack: () => void;
 }
-interface NodePos { mission: MissionDef; x: number; y: number; }
-interface EdgeDef { key: string; a: NodePos; b: NodePos; }
 
 const MINIMAP_COLORS: Record<number, string> = {
   [TERRAIN.OPEN]: '#5d7c34', [TERRAIN.TRACK]: '#938a76', [TERRAIN.MOUNTAIN]: '#80858c', [TERRAIN.FOREST]: '#315422',
@@ -27,13 +32,21 @@ function MinimapPreview({ mission }: { mission: MissionDef }) {
   useEffect(() => {
     const ctx = ref.current?.getContext('2d');
     if (!ref.current || !ctx) return;
-    const { w, h, terrain, units } = mission.map;
+    const { w, h, terrain, owners, units } = mission.map;
     ref.current.width = w; ref.current.height = h;
     for (let i = 0; i < terrain.length; i++) {
       ctx.fillStyle = MINIMAP_COLORS[terrain[i]] ?? '#5d7c34';
       ctx.fillRect(i % w, Math.floor(i / w), 1, 1);
     }
-    for (const u of units) { ctx.fillStyle = u.o === 0 ? '#57e389' : '#ff4d4d'; ctx.fillRect(u.x, u.y, 1, 1); }
+    for (const [ox, oy, own] of owners) {
+      if (own < 0) continue;
+      ctx.fillStyle = getMinimapOwnerColor(own, mission.team);
+      ctx.fillRect(ox, oy, 1, 1);
+    }
+    for (const u of units) {
+      ctx.fillStyle = getMinimapOwnerColor(u.o, mission.team);
+      ctx.fillRect(u.x, u.y, 1, 1);
+    }
   }, [mission]);
   return <canvas ref={ref} className={styles.minimap} aria-label={`${mission.name} minimap`} />;
 }
@@ -49,65 +62,6 @@ function DifficultySwords({ difficulty }: { difficulty: number }) {
       ))}
     </span>
   );
-}
-
-function computeMapGraph(missions: MissionDef[]): { nodes: NodePos[]; edges: EdgeDef[] } {
-  if (missions.length === 0) return { nodes: [], edges: [] };
-  const ids = new Set(missions.map((m) => m.id));
-  const adj = new Map<number, Set<number>>(missions.map((m) => [m.id, new Set()]));
-  for (const m of missions) {
-    for (const nId of m.neighbors) {
-      if (ids.has(nId) && nId !== m.id) { adj.get(m.id)?.add(nId); adj.get(nId)?.add(m.id); }
-    }
-  }
-  const roots = missions.filter((m) => m.neighbors.length === 0);
-  const queue = (roots.length > 0 ? roots : [missions[0]]).map((m) => m.id);
-  const depth = new Map<number, number>(queue.map((id) => [id, 0]));
-  for (let i = 0; i < queue.length; i++) {
-    const d = depth.get(queue[i]) ?? 0;
-    for (const nxt of adj.get(queue[i]) ?? []) {
-      if (!depth.has(nxt)) { depth.set(nxt, d + 1); queue.push(nxt); }
-    }
-  }
-  const maxD = Math.max(1, ...missions.map((m) => depth.get(m.id) ?? m.difficulty));
-  const tiers = new Map<number, MissionDef[]>();
-  for (const m of missions) {
-    const d = depth.get(m.id) ?? m.difficulty;
-    tiers.set(d, [...(tiers.get(d) ?? []), m]);
-  }
-  const pos = new Map<number, { x: number; y: number }>();
-  for (const [d, list] of tiers) {
-    const baseX = missions.length === 1 ? 50 : 12 + (d / maxD) * 76;
-    list.forEach((m, idx) => pos.set(m.id, {
-      x: baseX + ((m.id * 7) % 5) - 2,
-      y: 16 + ((idx + 0.5) / list.length) * 68 + ((m.id * 11) % 5) - 2,
-    }));
-  }
-  const edgeIds: [number, number][] = [];
-  for (const m of missions) for (const nId of adj.get(m.id) ?? []) if (nId > m.id) edgeIds.push([m.id, nId]);
-  for (let iter = 0; iter < 65; iter++) {
-    for (let i = 0; i < missions.length; i++) {
-      const pa = pos.get(missions[i].id)!;
-      for (let j = i + 1; j < missions.length; j++) {
-        const pb = pos.get(missions[j].id)!;
-        const dx = pb.x - pa.x || 0.4, dy = pb.y - pa.y || 0.4, dist = Math.hypot(dx, dy) || 0.1;
-        const push = dist < 15 ? (15 - dist) * 0.28 : 16 / (dist * dist);
-        pa.x -= (dx / dist) * push; pa.y -= (dy / dist) * push;
-        pb.x += (dx / dist) * push; pb.y += (dy / dist) * push;
-      }
-    }
-    for (const [aId, bId] of edgeIds) {
-      const pa = pos.get(aId)!, pb = pos.get(bId)!;
-      const dx = pb.x - pa.x, dy = pb.y - pa.y, dist = Math.hypot(dx, dy) || 0.1, pull = (dist - 18) * 0.05;
-      pa.x += (dx / dist) * pull; pa.y += (dy / dist) * pull;
-      pb.x -= (dx / dist) * pull; pb.y -= (dy / dist) * pull;
-    }
-    for (const p of pos.values()) { p.x = Math.max(9, Math.min(91, p.x)); p.y = Math.max(14, Math.min(84, p.y)); }
-  }
-  const nodes = missions.map((m) => ({ mission: m, ...pos.get(m.id)! }));
-  const nodeMap = new Map(nodes.map((n) => [n.mission.id, n]));
-  const edges = edgeIds.map(([aId, bId]) => ({ key: `${aId}-${bId}`, a: nodeMap.get(aId)!, b: nodeMap.get(bId)! }));
-  return { nodes, edges };
 }
 
 function renderMedal(medal: 'gold' | 'silver' | 'bronze' | undefined) {
@@ -137,6 +91,8 @@ export function OverworldMap({ campaign, progress, onStartMission, onBack }: Ove
   }, [campaign.factions, selected]);
 
   const rewardUnits = (selected?.rewards ?? []).filter((id) => id >= 0).map((id) => getUnitDef(id));
+  const equipmentReward = selected ? getEquipmentRewardName(selected.trinket) : null;
+  const formatBadge = selected ? getBattleFormatBadge(selected) : null;
   const regionBg = campaign.id in CAMPAIGN_REGION_MAPS ? CAMPAIGN_REGION_MAPS[campaign.id as keyof typeof CAMPAIGN_REGION_MAPS].url : undefined;
 
   return (
@@ -167,22 +123,33 @@ export function OverworldMap({ campaign, progress, onStartMission, onBack }: Ove
               <DifficultySwords difficulty={selected.difficulty} />
             </div>
             <div className={styles.metaChips}>
-              <span className={styles.chip}>Enemy: {enemyFactions}</span>
+              {formatBadge && <span className={`${styles.chip} ${styles.multiBadge}`}>{formatBadge}</span>}
+              <span className={styles.chip}>Factions: {enemyFactions}</span>
               <span className={styles.chip}>{selected.w}×{selected.h} Map</span>
               <span className={styles.chip}>Gold Target: ≤{selected.goldTurnTarget} turns</span>
             </div>
             <p className={styles.missionDesc}>{selected.desc || 'Crush all hostile armies on the field.'}</p>
-            {rewardUnits.length > 0 && (
+            {(rewardUnits.length > 0 || equipmentReward) && (
               <div className={styles.rewardsBox}>
-                <span className={styles.rewardsLabel}>Reward Unit</span>
-                <div className={styles.rewardList}>
-                  {rewardUnits.map((u) => (
-                    <div key={u.id} className={styles.rewardUnit}>
-                      <img className={styles.rewardPortrait} src={SPRITE_CATALOG.unitIcons.frameUrl(u.id < SPRITE_CATALOG.unitIcons.frames ? u.id : 0)} alt={u.name} />
-                      <span>{u.name}</span>
+                {rewardUnits.length > 0 && (
+                  <>
+                    <span className={styles.rewardsLabel}>Reward Unit</span>
+                    <div className={styles.rewardList}>
+                      {rewardUnits.map((u) => (
+                        <div key={u.id} className={styles.rewardUnit}>
+                          <img className={styles.rewardPortrait} src={getUnitPortraitUrl(u.id)} alt={u.name} />
+                          <span>{u.name}</span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
+                  </>
+                )}
+                {equipmentReward && (
+                  <div className={styles.equipRewardRow}>
+                    <span className={styles.rewardsLabel}>Equipment Reward</span>
+                    <span className={styles.equipBadge}>✦ {equipmentReward}</span>
+                  </div>
+                )}
               </div>
             )}
             <button type="button" className={styles.startBtn} disabled={!selectedUnlocked} onClick={() => onStartMission(selected)}>
@@ -234,7 +201,7 @@ export function OverworldMap({ campaign, progress, onStartMission, onBack }: Ove
                       {!unlocked && <span>🔒</span>}
                     </div>
                     <div className={styles.cardSub}>
-                      <span>Diff {m.difficulty} · {m.w}×{m.h}</span>
+                      <span>Diff {m.difficulty} · {m.w}×{m.h}{getBattleFormatBadge(m) ? ` · ${getBattleFormatBadge(m)}` : ''}</span>
                       <span>{done ? 'Cleared' : unlocked ? 'Available' : 'Locked'}</span>
                     </div>
                   </button>

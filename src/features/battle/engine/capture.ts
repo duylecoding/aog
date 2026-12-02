@@ -2,7 +2,23 @@ import { GAME_RULES } from '@/domain/constants';
 import { CAPTURABLE_TERRAINS, getStructureMaxHp, getTerrainIncome, TERRAIN_NAMES } from '@/domain/terrain';
 import type { BattleState, FloatingText, UnitInstance } from '@/domain/types';
 import { canUnitCapture, getUnitDef } from '@/domain/units';
-import { areAllies } from './grid';
+import { getEffectiveStrength } from './combat';
+import { areAllies, getUnitAt } from './grid';
+
+/** Computes total Mana income per turn for `playerIdx` (base + owned structures, halved if contested). */
+export function getPlayerManaIncome(state: BattleState, playerIdx: number): number {
+  let income: number = GAME_RULES.BASE_MANA_INCOME;
+  for (let i = 0; i < state.terrain.length; i++) {
+    if (state.owners[i] !== playerIdx) continue;
+    const x = i % state.w;
+    const y = Math.floor(i / state.w);
+    const occupant = getUnitAt(state, x, y);
+    const contested = occupant !== undefined && !areAllies(state, occupant.owner, playerIdx);
+    const rawIncome = getTerrainIncome(state.terrain[i]);
+    income += contested ? Math.floor(rawIncome / 2) : rawIncome;
+  }
+  return income;
+}
 
 export function addBattleEvent(
   state: BattleState,
@@ -24,7 +40,7 @@ export function isUnitOccupyingCapturable(state: BattleState, unit: UnitInstance
 }
 
 export function canCaptureHere(state: BattleState, unit: UnitInstance, allowActed = false): boolean {
-  if (unit.capturedThisTurn) return false;
+  if (unit.capturedThisTurn || (unit.entangledTurns ?? 0) > 0) return false;
   if (!allowActed && unit.acted) return false;
   return isUnitOccupyingCapturable(state, unit);
 }
@@ -42,7 +58,7 @@ export function applyCaptureStructure(
   const terrainType = state.terrain[idx];
   const maxHp = getStructureMaxHp(terrainType);
   const curHp = state.captureHp?.[idx] ?? maxHp;
-  const remaining = Math.max(0, curHp - Math.max(1, unit.hp));
+  const remaining = Math.max(0, curHp - Math.max(1, getEffectiveStrength(unit)));
   const captureHp = { ...(state.captureHp ?? {}) };
   const owners = [...state.owners];
   const units = state.units.map((u) => (u.uid === unitUid ? { ...u, moved: true, acted: true, capturedThisTurn: true } : u));

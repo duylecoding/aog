@@ -540,15 +540,16 @@ function jagexHslToRgb(hsl, shade) {
  * Software-renders a decoded RS2 3D model into a crisp 2x supersampled isometric RGBA sprite
  * with Z-buffer depth testing, Lambertian directional shading, and subtle 1px silhouette outline.
  */
-export function renderModelToRgba(model, outSize = 96) {
+export function renderModelToRgba(model, outSize = 96, yawDeg = 145, pitchDeg = 28) {
   const ss = outSize * 2; // 192x192 supersampled buffer
   const rgba = Buffer.alloc(ss * ss * 4);
   const zbuf = new Float32Array(ss * ss).fill(-1e9);
 
-  // Isometric camera: yaw 145 deg (front-right 3/4 view), pitch 28 deg looking DOWN from above
+  // Isometric camera: yaw 145 deg (front-right SE 3/4 view) or 325 deg (back-left NW 3/4 view),
+  // pitch 28 deg looking DOWN from above.
   // RS2 has -Y = UP and +Z = toward camera -> closer (+z1) projects lower (+y2) on screen!
-  const yaw = (145 * Math.PI) / 180;
-  const pitch = (28 * Math.PI) / 180;
+  const yaw = (yawDeg * Math.PI) / 180;
+  const pitch = (pitchDeg * Math.PI) / 180;
   const cy = Math.cos(yaw), sy = Math.sin(yaw);
   const cp = Math.cos(pitch), sp = Math.sin(pitch);
 
@@ -794,8 +795,10 @@ export function extractUnitSprites(jarPath = DEFAULT_JAR, outDir = path.resolve(
       posed++;
     }
 
-    const rgba = renderModelToRgba(model, cell);
+    const rgba = renderModelToRgba(model, cell, 145, 28);
     fs.writeFileSync(path.join(outDir, `u_${uid}.png`), encodePngRgba(cell, cell, rgba));
+    const backRgba = renderModelToRgba(model, cell, 325, 28);
+    fs.writeFileSync(path.join(outDir, `u_${uid}_b.png`), encodePngRgba(cell, cell, backRgba));
     rendered++;
 
     // Blit into contact sheet

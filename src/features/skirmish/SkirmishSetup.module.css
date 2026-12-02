@@ -77,3 +77,37 @@
   border: 1px solid var(--border-gold-bright);
   border-radius: var(--radius-md);
 }
+
+.rowTwo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.9rem;
+}
+
+.slotsBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.75rem 0.9rem;
+  background: rgba(212, 175, 76, 0.06);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.slotsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.65rem;
+}
+
+.slotCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.slotLabel {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}

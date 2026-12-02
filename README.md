@@ -27,9 +27,11 @@ npm run build        # typecheck + build production bundle into dist/
 ```
 
 ## Architecture
-- `tools/` — Pure-Node JS5 & `AOGv2` binary extractor (`extract-assets.js`) + Bandos campaign definitions
-- `src/data/` — Official 89-unit stat table, 16 terrain tables, trinkets, and God Powers
-- `src/engine/` — Pure deterministic game engine (`grid.ts`, `combat.ts`, `battle.ts`, `ai.ts`, `save.ts`)
-- `src/renderer/` — 60fps Canvas2D isometric projector, terrain tiles, unit tokens, and walking-grid overlays
-- `src/components/` — Modular React UI with semantic CSS design tokens (`src/styles/tokens.css`) and CSS Modules
-- `src/__tests__/` — Vitest + Testing Library unit, engine, campaign-integrity, and UI tests
+- `tools/` — Pure-Node JS5 & `AOGv2` binary extractor (`extract-assets.js`), Bandos campaign definitions, and local AI trainer / level grader (`tools/sim/`)
+- `src/domain/` — Official 89-unit stat table (`units.ts`), 16 terrain tables (`terrain.ts`), 135 trinkets/spells (`trinkets.ts`), gods, heraldry, constants, and types
+- `src/features/battle/engine/` — Pure deterministic game engine (`grid.ts`, `combat.ts`, `combat-effects.ts`, `actions.ts`, `abilities.ts`, `equipment.ts`, `capture.ts`, `ranks.ts`, `objectives.ts`, `fog.ts`, `turn-effects.ts`)
+- `src/features/battle/ai/` — Tactical AI (`ai.ts`, `scoring.ts`, `specials.ts`, `weights.json`)
+- `src/features/battle/renderer/` — 60fps Canvas2D isometric projector, terrain tiles, unit tokens, and tactical overlays
+- `src/features/` — Modular React UI slices (`battle/`, `campaign/`, `skirmish/`, `army/`, `codex/`, `menu/`, `options/`) with semantic CSS tokens (`src/shared/styles/tokens.css`) and CSS Modules
+- `src/shared/` — Asset/sprite cache, synthesized RS2 SFX + medieval music engine, and localStorage persistence
+- `src/__tests__/` — Vitest + Testing Library unit, engine, campaign-integrity, and interactive UI tests

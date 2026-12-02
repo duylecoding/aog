@@ -2,21 +2,31 @@
 .canvas { display: block; width: 100%; height: 100%; cursor: grab; }
 .canvas:active { cursor: grabbing; }
 
-.topBar {
+.topHudLayer {
   position: absolute;
   top: 0.7rem;
   left: 0.7rem;
   right: 0.7rem;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.65rem;
+  flex-direction: column;
+  gap: 0.45rem;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.bannerStack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
   pointer-events: none;
 }
 
 .topGroup { display: flex; align-items: center; gap: 0.35rem; pointer-events: auto; flex-wrap: wrap; }
 
 .endTurnBtn {
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 0.55rem 1.05rem;
   font-family: var(--font-display);
   font-weight: 700;
@@ -31,6 +41,8 @@
 .endTurnBtn:hover:not(:disabled) { filter: brightness(1.08); }
 
 .pill {
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 0.46rem 0.72rem;
   background: var(--bg-panel);
   border: 1px solid var(--border-subtle);
@@ -56,18 +68,9 @@
 .commanderName { font-family: var(--font-display); font-size: 0.8rem; font-weight: 700; color: var(--text-gold); }
 .turnLabel { font-size: 0.72rem; color: var(--text-secondary); }
 
-.powerBtn {
-  padding: 0.46rem 0.8rem;
-  background: var(--bg-panel);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--text-secondary);
-}
-.powerReady { border-color: var(--border-gold-bright); color: #16130b; background: linear-gradient(180deg, #7cf5a8, #38b86a); }
-
 .toolBtn {
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 0.45rem 0.68rem;
   background: var(--bg-panel);
   color: var(--text-primary);
@@ -80,10 +83,6 @@
 .toolBtn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .tutorialBanner {
-  position: absolute;
-  top: 6.4rem;
-  left: 50%;
-  transform: translateX(-50%);
   width: min(560px, calc(100vw - 2rem));
   background: var(--bg-panel);
   border: 1px solid var(--border-gold);
@@ -100,32 +99,22 @@
 .tutorialTip { font-size: 0.78rem; color: var(--text-primary); line-height: 1.35; }
 .tutorialNav { display: flex; gap: 0.3rem; flex-shrink: 0; }
 
-.enemyTurnBanner {
-  position: absolute;
-  top: 4.1rem;
-  left: 50%;
-  transform: translateX(-50%);
+.enemyTurnBanner, .allyTurnBanner {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   padding: 0.45rem 0.9rem;
-  background: rgba(24, 14, 16, 0.92);
-  border: 1px solid #d95b5b;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-panel);
   font-family: var(--font-display);
   font-size: 0.88rem;
   font-weight: 700;
-  color: #ffd8d8;
   pointer-events: auto;
-  z-index: 6;
 }
+.enemyTurnBanner { background: rgba(24, 14, 16, 0.92); border: 1px solid #d95b5b; color: #ffd8d8; }
+.allyTurnBanner { background: rgba(12, 24, 34, 0.92); border: 1px solid #4fd4e8; color: #ccf5ff; }
 
 .yourTurnToast {
-  position: absolute;
-  top: 4.4rem;
-  left: 50%;
-  transform: translateX(-50%);
   display: flex;
   align-items: center;
   gap: 0.65rem;
@@ -140,7 +129,6 @@
   letter-spacing: 0.05em;
   color: var(--text-gold);
   pointer-events: none;
-  z-index: 8;
   animation: turnBannerPop 1.6s ease forwards;
 }
 
@@ -151,10 +139,10 @@
 }
 
 @keyframes turnBannerPop {
-  0% { opacity: 0; transform: translate(-50%, -8px) scale(0.95); }
-  14% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-  80% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, -6px) scale(0.98); }
+  0% { opacity: 0; transform: translateY(-8px) scale(0.95); }
+  14% { opacity: 1; transform: translateY(0) scale(1); }
+  80% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-6px) scale(0.98); }
 }
 
 .bottomLeft {
@@ -180,6 +168,7 @@
   box-shadow: var(--shadow-panel);
 }
 .abilityBtn:hover { border-color: var(--border-gold-bright); filter: brightness(1.1); }
+.abilityBtnActive { border-color: #7af2ff; box-shadow: 0 0 10px rgba(79, 212, 232, 0.45); color: #ccf5ff; }
 
 .bottomRight {
   position: absolute;

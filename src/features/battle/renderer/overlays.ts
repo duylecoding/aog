@@ -3,8 +3,9 @@ import type { BattleState, UnitInstance } from '@/domain/types';
 import { canUnitHitFlying, getUnitDef, ROLES } from '@/domain/units';
 import {
   areAllies, computeUnitThreatZone, computeWalkingGrid, coordKey,
-  getAttackableTargets, getBreachWallTargets, getEffectiveRange, getSupportTargets,
-  manhattan, reconstructPath, type ReachableMap, type TileCoord,
+  findBestMoveTileForAttack, getBreachWallTargets, getEffectiveRange, getEquipmentTargets,
+  getMoveAndAttackTargets, getSupportTargets, isTileSmoked, manhattan, reconstructPath,
+  type ReachableMap, type TileCoord,
 } from '../engine';
 import { tileToScreen, traceDiamond, type Camera } from './iso';
 
@@ -15,7 +16,10 @@ export interface TacticalOverlayState {
   attackableTiles: Set<string>;
   supportIds: Set<number>;
   breachTargets: Set<string>;
+  equipmentTargets: Set<string>;
+  abilityTargets: Set<string>;
   previewPath: TileCoord[];
+  autoMoveTile: TileCoord | null;
   rangeOrigin: TileCoord | null;
   rangeBounds: { minRange: number; maxRange: number } | null;
   hoverWalkable: boolean;
@@ -26,20 +30,37 @@ export interface TacticalOverlayState {
 export function computeTacticalOverlay(
   state: BattleState,
   hoveredTile: TileCoord | null,
+  abilityTargetCoords?: TileCoord[],
+  visibility?: Uint8Array | null,
 ): TacticalOverlayState {
-  const selected = state.selectedUid !== null
+  const equipmentTargets = new Set<string>(
+    state.selectedEquipmentId != null
+      ? getEquipmentTargets(state, state.selectedEquipmentId).map((t) => coordKey(t.x, t.y))
+      : [],
+  );
+  const abilityTargets = new Set<string>(
+    abilityTargetCoords ? abilityTargetCoords.map((t) => coordKey(t.x, t.y)) : [],
+  );
+  const suppressUnitOverlays = state.selectedEquipmentId != null || abilityTargets.size > 0;
+  const selected = !suppressUnitOverlays && state.selectedUid !== null
     ? state.units.find((u) => u.uid === state.selectedUid && u.hp > 0)
     : undefined;
   const isPlayerTurn = Boolean(selected && selected.owner === 0 && state.activePlayer === 0);
   const isEnemyInspect = Boolean(selected && !areAllies(state, selected.owner, 0));
   const enemyThreat = isEnemyInspect && selected ? computeUnitThreatZone(state, selected) : null;
   const walkingGrid = isPlayerTurn && selected ? computeWalkingGrid(state, selected) : null;
-  const attackableTargets = isPlayerTurn && selected ? getAttackableTargets(state, selected) : [];
+  const attackableTargets = isPlayerTurn && selected && !selected.acted ? getMoveAndAttackTargets(state, selected, visibility) : [];
   const attackableIds = new Set<number>(attackableTargets.map((u) => u.uid));
   const attackableTiles = new Set<string>(attackableTargets.map((u) => coordKey(u.x, u.y)));
   const supportIds = new Set<number>(isPlayerTurn && selected ? getSupportTargets(state, selected).targets.map((u) => u.uid) : []);
   const breachTargets = new Set<string>(isPlayerTurn && selected ? getBreachWallTargets(state, selected).map((t) => coordKey(t.x, t.y)) : []);
-  const previewPath = walkingGrid && hoveredTile ? reconstructPath(walkingGrid, hoveredTile.x, hoveredTile.y) : [];
+  const hoveredEnemy = isPlayerTurn && selected && !selected.acted && hoveredTile && attackableTiles.has(coordKey(hoveredTile.x, hoveredTile.y))
+    ? attackableTargets.find((u) => u.x === hoveredTile.x && u.y === hoveredTile.y)
+    : undefined;
+  const moveDest = hoveredEnemy && selected ? findBestMoveTileForAttack(state, selected, hoveredEnemy.x, hoveredEnemy.y, visibility) : null;
+  const autoMoveTile = moveDest && selected && (moveDest.x !== selected.x || moveDest.y !== selected.y) ? moveDest : null;
+  const pathTarget = autoMoveTile ?? hoveredTile;
+  const previewPath = walkingGrid && pathTarget ? reconstructPath(walkingGrid, pathTarget.x, pathTarget.y) : [];
 
   let rangeOrigin: TileCoord | null = null;
   let rangeBounds: { minRange: number; maxRange: number } | null = null;
@@ -49,18 +70,22 @@ export function computeTacticalOverlay(
 
   if (isPlayerTurn && selected && !selected.acted) {
     hoverWalkable = Boolean(walkingGrid && hoveredTile && walkingGrid.costs.has(coordKey(hoveredTile.x, hoveredTile.y)));
-    const ox = hoverWalkable && hoveredTile ? hoveredTile.x : selected.x;
-    const oy = hoverWalkable && hoveredTile ? hoveredTile.y : selected.y;
+    const originTile = autoMoveTile ?? (hoverWalkable ? hoveredTile : null);
+    const ox = originTile ? originTile.x : selected.x;
+    const oy = originTile ? originTile.y : selected.y;
     const eff = getEffectiveRange(state, selected, ox, oy);
-    if (eff.maxRange >= 2 || (hoverWalkable && eff.maxRange >= 1) || (selected.moved && attackableTargets.length > 0)) {
+    if (eff.maxRange >= 2 || (Boolean(originTile) && eff.maxRange >= 1) || (selected.moved && attackableTargets.length > 0)) {
       rangeOrigin = { x: ox, y: oy };
       rangeBounds = eff;
       const atkDef = getUnitDef(selected.defId);
+      const originSmoked = isTileSmoked(state, ox, oy);
       for (const u of state.units) {
         if (u.hp <= 0 || areAllies(state, u.owner, 0)) continue;
+        if (visibility && visibility[u.y * state.w + u.x] === 0) continue;
         if (getUnitDef(u.defId).role === ROLES.FLYING && !canUnitHitFlying(atkDef)) continue;
         const d = manhattan(ox, oy, u.x, u.y);
         if (d >= eff.minRange && d <= eff.maxRange) {
+          if ((atkDef.minRange > 1 || d > 1) && (originSmoked || isTileSmoked(state, u.x, u.y))) continue;
           previewAttackTiles.add(coordKey(u.x, u.y));
           previewTargetUnits.push(u);
         }
@@ -69,9 +94,21 @@ export function computeTacticalOverlay(
   }
 
   return {
-    walkingGrid, enemyThreat, attackableIds, attackableTiles, supportIds, breachTargets,
-    previewPath, rangeOrigin, rangeBounds, hoverWalkable, previewAttackTiles, previewTargetUnits,
+    walkingGrid, enemyThreat, attackableIds, attackableTiles, supportIds, breachTargets, equipmentTargets,
+    abilityTargets, previewPath, autoMoveTile, rangeOrigin, rangeBounds, hoverWalkable, previewAttackTiles, previewTargetUnits,
   };
+}
+
+function paintDiamond(
+  ctx: CanvasRenderingContext2D, sx: number, sy: number, rx: number, ry: number,
+  fillStyle: string, strokeStyle: string, lineWidth: number,
+): void {
+  traceDiamond(ctx, sx, sy, rx, ry);
+  ctx.fillStyle = fillStyle;
+  ctx.fill();
+  ctx.strokeStyle = strokeStyle;
+  ctx.lineWidth = lineWidth;
+  ctx.stroke();
 }
 
 export function drawTileOverlays(
@@ -91,66 +128,54 @@ export function drawTileOverlays(
         ctx.fill();
       }
       if (ov.walkingGrid?.costs.has(key)) {
-        traceDiamond(ctx, sx, sy, hw * 0.92, hh * 0.92);
-        ctx.fillStyle = OVERLAY_COLORS.WALK_FILL;
-        ctx.fill();
-        ctx.strokeStyle = OVERLAY_COLORS.WALK_STROKE;
-        ctx.lineWidth = Math.max(1.2, 1.8 * cam.zoom);
-        ctx.stroke();
+        paintDiamond(ctx, sx, sy, hw * 0.92, hh * 0.92, OVERLAY_COLORS.WALK_FILL, OVERLAY_COLORS.WALK_STROKE, Math.max(1.2, 1.8 * cam.zoom));
       }
       if (ov.enemyThreat) {
         if (ov.enemyThreat.moveKeys.has(key)) {
-          traceDiamond(ctx, sx, sy, hw * 0.92, hh * 0.92);
-          ctx.fillStyle = OVERLAY_COLORS.ENEMY_MOVE_FILL;
-          ctx.fill();
-          ctx.strokeStyle = OVERLAY_COLORS.ENEMY_MOVE_STROKE;
-          ctx.lineWidth = Math.max(1.2, 1.7 * cam.zoom);
-          ctx.stroke();
+          paintDiamond(ctx, sx, sy, hw * 0.92, hh * 0.92, OVERLAY_COLORS.ENEMY_MOVE_FILL, OVERLAY_COLORS.ENEMY_MOVE_STROKE, Math.max(1.2, 1.7 * cam.zoom));
         } else if (ov.enemyThreat.attackKeys.has(key)) {
-          traceDiamond(ctx, sx, sy, hw * 0.9, hh * 0.9);
-          ctx.fillStyle = OVERLAY_COLORS.ENEMY_ATTACK_FILL;
-          ctx.fill();
-          ctx.strokeStyle = OVERLAY_COLORS.ENEMY_ATTACK_STROKE;
-          ctx.lineWidth = Math.max(1.1, 1.5 * cam.zoom);
-          ctx.stroke();
+          paintDiamond(ctx, sx, sy, hw * 0.9, hh * 0.9, OVERLAY_COLORS.ENEMY_ATTACK_FILL, OVERLAY_COLORS.ENEMY_ATTACK_STROKE, Math.max(1.1, 1.5 * cam.zoom));
         }
       }
       if (ov.rangeOrigin && ov.rangeBounds) {
         const d = manhattan(ov.rangeOrigin.x, ov.rangeOrigin.y, x, y);
         if (d >= ov.rangeBounds.minRange && d <= ov.rangeBounds.maxRange) {
-          traceDiamond(ctx, sx, sy, hw * 0.9, hh * 0.9);
-          ctx.fillStyle = ov.hoverWalkable ? OVERLAY_COLORS.RANGE_HOVER_FILL : OVERLAY_COLORS.RANGE_IDLE_FILL;
-          ctx.fill();
-          ctx.strokeStyle = ov.hoverWalkable ? OVERLAY_COLORS.RANGE_HOVER_STROKE : OVERLAY_COLORS.RANGE_IDLE_STROKE;
-          ctx.lineWidth = Math.max(1.2, 1.8 * cam.zoom);
-          ctx.stroke();
+          paintDiamond(
+            ctx, sx, sy, hw * 0.9, hh * 0.9,
+            ov.hoverWalkable ? OVERLAY_COLORS.RANGE_HOVER_FILL : OVERLAY_COLORS.RANGE_IDLE_FILL,
+            ov.hoverWalkable ? OVERLAY_COLORS.RANGE_HOVER_STROKE : OVERLAY_COLORS.RANGE_IDLE_STROKE,
+            Math.max(1.2, 1.8 * cam.zoom),
+          );
         } else if (d > 0 && d < ov.rangeBounds.minRange) {
-          traceDiamond(ctx, sx, sy, hw * 0.86, hh * 0.86);
-          ctx.fillStyle = OVERLAY_COLORS.DEADZONE_FILL;
-          ctx.fill();
-          ctx.strokeStyle = OVERLAY_COLORS.DEADZONE_STROKE;
-          ctx.lineWidth = Math.max(1, 1.2 * cam.zoom);
-          ctx.stroke();
+          paintDiamond(ctx, sx, sy, hw * 0.86, hh * 0.86, OVERLAY_COLORS.DEADZONE_FILL, OVERLAY_COLORS.DEADZONE_STROKE, Math.max(1, 1.2 * cam.zoom));
         }
+      }
+      if (ov.autoMoveTile && ov.autoMoveTile.x === x && ov.autoMoveTile.y === y) {
+        const pulse = 0.72 + 0.28 * Math.sin(timeSec * 8);
+        paintDiamond(ctx, sx, sy, hw * 0.94, hh * 0.94, `rgba(255, 229, 107, ${(0.38 * pulse).toFixed(3)})`, '#ffe56b', Math.max(2.2, 2.8 * cam.zoom));
       }
       if (ov.attackableTiles.has(key) || ov.previewAttackTiles.has(key)) {
         const pulse = 0.65 + 0.35 * Math.sin(timeSec * 7);
         const direct = ov.attackableTiles.has(key);
-        traceDiamond(ctx, sx, sy, hw * 0.94, hh * 0.94);
-        ctx.fillStyle = `rgba(255, 58, 58, ${(direct ? 0.42 : 0.28) * pulse})`;
-        ctx.fill();
-        ctx.strokeStyle = `rgba(255, 130, 115, ${(direct ? 0.98 : 0.82) * pulse})`;
-        ctx.lineWidth = Math.max(2, 2.6 * cam.zoom);
-        ctx.stroke();
+        paintDiamond(
+          ctx, sx, sy, hw * 0.94, hh * 0.94,
+          `rgba(255, 58, 58, ${(direct ? 0.42 : 0.28) * pulse})`,
+          `rgba(255, 130, 115, ${(direct ? 0.98 : 0.82) * pulse})`,
+          Math.max(2, 2.6 * cam.zoom),
+        );
       }
       if (ov.breachTargets.has(key)) {
         const pulse = 0.65 + 0.35 * Math.sin(timeSec * 6);
-        traceDiamond(ctx, sx, sy, hw * 0.92, hh * 0.92);
-        ctx.fillStyle = `rgba(245, 166, 35, ${0.32 * pulse})`;
-        ctx.fill();
-        ctx.strokeStyle = `rgba(255, 206, 79, ${0.95 * pulse})`;
-        ctx.lineWidth = Math.max(1.5, 2.2 * cam.zoom);
-        ctx.stroke();
+        paintDiamond(ctx, sx, sy, hw * 0.92, hh * 0.92, `rgba(245, 166, 35, ${0.32 * pulse})`, `rgba(255, 206, 79, ${0.95 * pulse})`, Math.max(1.5, 2.2 * cam.zoom));
+      }
+      const visible = !visibility || visibility[y * state.w + x] > 0;
+      if (ov.equipmentTargets.has(key) && visible) {
+        const pulse = 0.78 + 0.22 * Math.sin(timeSec * 6.5);
+        paintDiamond(ctx, sx, sy, hw * 0.94, hh * 0.94, `rgba(210, 145, 255, ${(0.36 * pulse).toFixed(3)})`, '#e4b8ff', Math.max(1.8, 2.5 * cam.zoom));
+      }
+      if (ov.abilityTargets.has(key) && visible) {
+        const pulse = 0.78 + 0.22 * Math.sin(timeSec * 6.5);
+        paintDiamond(ctx, sx, sy, hw * 0.94, hh * 0.94, `rgba(64, 224, 240, ${(0.36 * pulse).toFixed(3)})`, '#ffe56b', Math.max(2, 2.8 * cam.zoom));
       }
       if (showGridCoords && cam.zoom >= 0.85) {
         ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
@@ -173,7 +198,8 @@ export function drawRangeAimGuides(
   ctx: CanvasRenderingContext2D, ov: TacticalOverlayState,
   cam: Camera, width: number, height: number, hh: number, timeSec: number,
 ): void {
-  if (!ov.rangeOrigin || !ov.rangeBounds || (!ov.hoverWalkable && ov.rangeBounds.maxRange < 2)) return;
+  const showFromMove = ov.hoverWalkable || Boolean(ov.autoMoveTile);
+  if (!ov.rangeOrigin || !ov.rangeBounds || (!showFromMove && ov.rangeBounds.maxRange < 2)) return;
   const originPt = tileToScreen(ov.rangeOrigin.x, ov.rangeOrigin.y, cam, width, height);
   if (ov.previewTargetUnits.length > 0) {
     ctx.save();
@@ -192,7 +218,7 @@ export function drawRangeAimGuides(
     }
     ctx.restore();
   }
-  if (!ov.hoverWalkable) return;
+  if (!showFromMove) return;
   const rngTxt = ov.rangeBounds.minRange === ov.rangeBounds.maxRange
     ? `${ov.rangeBounds.maxRange}`
     : `${ov.rangeBounds.minRange}–${ov.rangeBounds.maxRange}`;

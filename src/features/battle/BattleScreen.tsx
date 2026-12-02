@@ -1,23 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CoatOfArmsConfig } from '@/domain/heraldry';
 import { getTerrainDefenseBonusPct, getTerrainIncome, TERRAIN, TERRAIN_NAMES } from '@/domain/terrain';
-import { TUTORIAL_STEPS } from '@/domain/tutorial';
+import { getTrinket } from '@/domain/trinkets';
 import type { BattleState } from '@/domain/types';
-import { getUnitDef, ROLES } from '@/domain/units';
 import { soundEngine } from '@/shared/audio/sound';
 import type { GameOptions } from '@/shared/storage/profile';
 import { executeAiTurnActions, NAIVE_WEIGHTS, TACTICAL_WEIGHTS, TRAINED_WEIGHTS } from './ai';
 import { BattleClashOverlay } from './components/BattleClashOverlay';
+import { BattleMinimap } from './components/BattleMinimap';
 import { BattleOutcomeModal } from './components/BattleOutcomeModal';
 import { BattleTopBar } from './components/BattleTopBar';
+import { EquipmentDrawer } from './components/EquipmentDrawer';
 import { PortalSummonModal } from './components/PortalSummonModal';
 import { UnitCard } from './components/UnitCard';
 import {
   areAllies, castGodPower, executeSpecialAction, getAttackableTargets,
-  getAvailableSpecialActions, getPlayerManaIncome, getUnitAt, previewCombat,
-  summonUnitAtPortal, undoLastMove,
+  getAvailableSpecialActions, getEquipmentTargets, getPlayerManaIncome, getUnitAt, isHumanPlayer, previewCombat,
+  summonUnitAtPortal, undoLastMove, useEquipment,
 } from './engine';
-import { useBattleCanvas } from './hooks/useBattleCanvas';
+import { playTransitionSfx, useBattleCanvas, type PendingAbilityState } from './hooks/useBattleCanvas';
 import { useEnemyPlayback } from './hooks/useEnemyPlayback';
 import { TILE_H, TILE_W, tileToScreen } from './renderer';
 import styles from './BattleScreen.module.css';
@@ -32,41 +33,17 @@ export interface BattleScreenProps {
   commanderName?: string;
   options?: GameOptions;
   tutorialMode?: boolean;
+  rewardTrinketId?: number;
+  resetVersion?: number;
   onOpenOptions?: () => void;
 }
 
 const pickEnemyWeights = (diff?: GameOptions['aiDifficulty']) =>
   diff === 'casual' ? NAIVE_WEIGHTS : diff === 'master' ? TRAINED_WEIGHTS : TACTICAL_WEIGHTS;
 
-function playTransitionSfx(prev: BattleState, next: BattleState): void {
-  if (prev.status === 'playing' && next.status === 'victory') { soundEngine.play('victory'); return; }
-  if (prev.status === 'playing' && next.status === 'defeat') { soundEngine.play('defeat'); return; }
-  if (next.lastAction && next.lastAction.ts !== prev.lastAction?.ts) {
-    if (next.lastAction.type === 'move') soundEngine.play(next.godPower > prev.godPower ? 'capture' : 'move');
-    else if (next.lastAction.type === 'summon') soundEngine.play('summon');
-    else if (next.lastAction.type === 'attack') {
-      const atk = prev.units.find((u) => u.uid === prev.selectedUid) ?? next.units.find((u) => u.x === next.lastAction?.fromX && u.y === next.lastAction?.fromY);
-      const role = atk ? getUnitDef(atk.defId).role : ROLES.MELEE;
-      soundEngine.play(role === ROLES.RANGED ? 'ranged' : role === ROLES.MAGE ? 'magic' : 'attack');
-    } else if (next.lastAction.type === 'ability') {
-      const latest = next.floating[next.floating.length - 1];
-      soundEngine.play(
-        latest?.kind === 'capture' ? (latest.text.includes('TURN') || latest.text === 'CAPTURED!' ? 'capture' : 'select')
-          : latest?.kind === 'heal' ? 'heal'
-            : latest?.text === 'CURSED' ? 'curse'
-              : latest?.text === 'RAISE!' || latest?.text === 'PORTAL!' ? 'summon' : 'attack',
-      );
-    }
-    return;
-  }
-  if (next.activePlayer === 0 && (prev.activePlayer !== 0 || next.turn > prev.turn)) soundEngine.play('turn');
-  else if (next.selectedUid !== null && next.selectedUid !== prev.selectedUid) soundEngine.play('select');
-  else if (next.selectedPortal !== null && next.selectedPortal !== prev.selectedPortal) soundEngine.play('click');
-}
-
 export function BattleScreen({
   state, onUpdateState, onVictoryContinue, onRestart, onExit,
-  coatOfArms, commanderName, options, tutorialMode, onOpenOptions,
+  coatOfArms, commanderName, options, tutorialMode, rewardTrinketId, resetVersion, onOpenOptions,
 }: BattleScreenProps) {
   const stateRef = useRef(state); stateRef.current = state;
   const optionsRef = useRef(options); optionsRef.current = options;
@@ -74,22 +51,59 @@ export function BattleScreen({
 
   const [dismissedClashId, setDismissedClashId] = useState(0);
   const [turnToast, setTurnToast] = useState<{ id: number; turn: number; manaGain: number } | null>(null);
+  const [pendingAbility, setPendingAbility] = useState<PendingAbilityState | null>(null);
+  const [equipmentOpen, setEquipmentOpen] = useState(false);
   const [muted, setMuted] = useState(() => (options?.sfxVolume ?? 0.55) === 0 && (options?.musicVolume ?? 0) === 0);
   const [tutStep, setTutStep] = useState(0);
   const prevTurnOwnerRef = useRef({ turn: state.turn, activePlayer: state.activePlayer, gold0: state.gold[0] ?? 0 });
 
   const applyNext = useCallback((next: BattleState) => { playTransitionSfx(stateRef.current, next); onUpdateState(next); }, [onUpdateState]);
   const [enemyTurnFlag, setEnemyTurnFlag] = useState(false);
-  const isOpponentTurn = enemyTurnFlag || state.activePlayer !== 0;
+  const activePlayer = state.activePlayer;
+  const isOpponentTurn = enemyTurnFlag || !isHumanPlayer(state, activePlayer);
 
-  const canvasCtrl = useBattleCanvas({ state, stateRef, optionsRef, crestRef, isOpponentTurn, onUpdateState, applyNext });
+  const handleSelectAbilityTarget = useCallback((tx: number, ty: number) => {
+    if (!pendingAbility) return;
+    applyNext(executeSpecialAction(stateRef.current, pendingAbility.unitUid, tx, ty));
+    setPendingAbility(null);
+  }, [pendingAbility, applyNext]);
+  const handleCancelAbility = useCallback(() => { soundEngine.play('click'); setPendingAbility(null); }, []);
+  const focusTileRef = useRef<(x: number, y: number) => void>(() => {});
+  const handleCycleReadyUnit = useCallback(() => {
+    const cur = stateRef.current;
+    if (cur.status !== 'playing' || !isHumanPlayer(cur, cur.activePlayer)) return;
+    const ready = cur.units.filter((u) => u.owner === cur.activePlayer && u.hp > 0 && !u.acted && (u.entangledTurns ?? 0) === 0);
+    if (ready.length === 0) return;
+    const idx = ready.findIndex((u) => u.uid === cur.selectedUid);
+    const nextUnit = ready[(idx + 1) % ready.length];
+    soundEngine.play('select');
+    onUpdateState({ ...cur, selectedUid: nextUnit.uid, selectedPortal: null, selectedEquipmentId: null });
+    focusTileRef.current(nextUnit.x, nextUnit.y);
+  }, [onUpdateState]);
+
+  const canvasCtrl = useBattleCanvas({
+    state, stateRef, optionsRef, crestRef, isOpponentTurn, pendingAbility, resetVersion,
+    onSelectAbilityTarget: handleSelectAbilityTarget, onCancelAbility: handleCancelAbility,
+    onCycleReadyUnit: handleCycleReadyUnit, onUpdateState, applyNext,
+  });
+  focusTileRef.current = canvasCtrl.focusTile;
   const playback = useEnemyPlayback({
     stateRef, optionsRef, camRef: canvasCtrl.camRef, viewport: canvasCtrl.viewport,
-    campaignId: state.campaignId, missionId: state.missionId, applyNext,
+    campaignId: state.campaignId, missionId: state.missionId, resetVersion, applyNext,
   });
 
   useEffect(() => { setEnemyTurnFlag(playback.enemyTurnActive); }, [playback.enemyTurnActive]);
   useEffect(() => { setMuted((options?.sfxVolume ?? 0.55) === 0 && (options?.musicVolume ?? 0) === 0); }, [options?.sfxVolume, options?.musicVolume]);
+  useEffect(() => {
+    setDismissedClashId(0); setTutStep(0); setPendingAbility(null); setEquipmentOpen(false); setTurnToast(null);
+    prevTurnOwnerRef.current = { turn: stateRef.current.turn, activePlayer: stateRef.current.activePlayer, gold0: stateRef.current.gold[0] ?? 0 };
+  }, [resetVersion]);
+  useEffect(() => {
+    if (pendingAbility && (isOpponentTurn || state.status !== 'playing' || state.selectedUid !== pendingAbility.unitUid)) setPendingAbility(null);
+  }, [pendingAbility, isOpponentTurn, state.status, state.selectedUid]);
+  useEffect(() => {
+    if (equipmentOpen && (isOpponentTurn || state.status !== 'playing' || state.selectedEquipmentId != null || state.selectedPortal != null)) setEquipmentOpen(false);
+  }, [equipmentOpen, isOpponentTurn, state.status, state.selectedEquipmentId, state.selectedPortal]);
   useEffect(() => {
     if (!tutorialMode) return;
     setTutStep((prev) => (state.turn >= 2 && prev < 4 ? 4 : (state.damageDealt > 0 || state.enemiesDefeated > 0) && prev < 3 ? 3 : state.units.some((u) => u.owner === 0 && u.moved) && prev < 2 ? 2 : state.selectedUid !== null && prev < 1 ? 1 : prev));
@@ -97,14 +111,15 @@ export function BattleScreen({
 
   useEffect(() => {
     const prev = prevTurnOwnerRef.current;
-    const becameMyTurn = state.status === 'playing' && state.activePlayer === 0 && (prev.activePlayer !== 0 || state.turn > prev.turn);
+    const becameMyTurn = state.status === 'playing' && isHumanPlayer(state, state.activePlayer) && (prev.activePlayer !== state.activePlayer || state.turn > prev.turn);
     if (becameMyTurn) {
-      const manaGain = Math.max(getPlayerManaIncome(state, 0), (state.gold[0] ?? 0) - prev.gold0);
+      const p = state.activePlayer;
+      const manaGain = Math.max(getPlayerManaIncome(state, p), p === 0 ? (state.gold[0] ?? 0) - prev.gold0 : 0);
       setTurnToast({ id: Date.now(), turn: state.turn, manaGain });
-      const p0 = state.units.filter((u) => u.owner === 0 && u.hp > 0);
-      if (p0.length > 0) {
-        const ax = p0.reduce((s, u) => s + u.x, 0) / p0.length;
-        const ay = p0.reduce((s, u) => s + u.y, 0) / p0.length;
+      const owned = state.units.filter((u) => u.owner === p && u.hp > 0);
+      if (owned.length > 0) {
+        const ax = owned.reduce((s, u) => s + u.x, 0) / owned.length;
+        const ay = owned.reduce((s, u) => s + u.y, 0) / owned.length;
         const { sx, sy } = tileToScreen(ax, ay, canvasCtrl.camRef.current, canvasCtrl.viewport.w, canvasCtrl.viewport.h);
         if (sx < canvasCtrl.viewport.w * 0.2 || sx > canvasCtrl.viewport.w * 0.8 || sy < canvasCtrl.viewport.h * 0.2 || sy > canvasCtrl.viewport.h * 0.8) {
           canvasCtrl.camRef.current.x = -(ax - ay) * (TILE_W / 2);
@@ -121,12 +136,40 @@ export function BattleScreen({
   const selectedUnit = !isOpponentTurn && state.selectedUid !== null ? state.units.find((u) => u.uid === state.selectedUid && u.hp > 0) ?? null : null;
   const hoveredUnit = canvasCtrl.hoveredTile ? getUnitAt(state, canvasCtrl.hoveredTile.x, canvasCtrl.hoveredTile.y) ?? null : null;
   const inspectUnit = hoveredUnit ?? selectedUnit;
-  const specialActions = useMemo(() => (!isOpponentTurn && selectedUnit && selectedUnit.owner === 0 && state.activePlayer === 0 ? getAvailableSpecialActions(state, selectedUnit) : []), [state, selectedUnit, isOpponentTurn]);
-  const combatPreview = useMemo(() => (isOpponentTurn || !selectedUnit || selectedUnit.owner !== 0 || !hoveredUnit || areAllies(state, 0, hoveredUnit.owner) ? null : getAttackableTargets(state, selectedUnit).some((t) => t.uid === hoveredUnit.uid) ? previewCombat(state, selectedUnit, hoveredUnit) : null), [state, selectedUnit, hoveredUnit, isOpponentTurn]);
-  const isEnemyInspect = Boolean(selectedUnit && !areAllies(state, 0, selectedUnit.owner) && (!hoveredUnit || hoveredUnit.uid === selectedUnit.uid));
-  const manaIncome = useMemo(() => getPlayerManaIncome(state, 0), [state]);
-  const readyCount = state.units.filter((u) => u.owner === 0 && u.hp > 0 && !u.acted).length;
-  const enemyWeights = state.skirmishDifficulty ? pickEnemyWeights(state.skirmishDifficulty) : TRAINED_WEIGHTS;
+  const specialActions = useMemo(() => (!isOpponentTurn && selectedUnit && selectedUnit.owner === activePlayer ? getAvailableSpecialActions(state, selectedUnit) : []), [state, selectedUnit, isOpponentTurn, activePlayer]);
+  const combatPreview = useMemo(() => (isOpponentTurn || !selectedUnit || selectedUnit.owner !== activePlayer || !hoveredUnit || areAllies(state, activePlayer, hoveredUnit.owner) ? null : getAttackableTargets(state, selectedUnit).some((t) => t.uid === hoveredUnit.uid) ? previewCombat(state, selectedUnit, hoveredUnit) : null), [state, selectedUnit, hoveredUnit, isOpponentTurn, activePlayer]);
+  const isEnemyInspect = Boolean(selectedUnit && !areAllies(state, activePlayer, selectedUnit.owner) && (!hoveredUnit || hoveredUnit.uid === selectedUnit.uid));
+  const manaIncome = useMemo(() => getPlayerManaIncome(state, activePlayer), [state, activePlayer]);
+  const readyCount = state.units.filter((u) => u.owner === activePlayer && u.hp > 0 && !u.acted).length;
+  const enemyWeights = pickEnemyWeights(state.skirmishDifficulty ?? options?.aiDifficulty ?? 'master');
+  const selectedEquipTargets = useMemo(() => (state.selectedEquipmentId != null && !isOpponentTurn ? getEquipmentTargets(state, state.selectedEquipmentId) : []), [state, isOpponentTurn]);
+
+  const handleSelectEquipment = (trinketId: number) => {
+    if (state.status !== 'playing' || isOpponentTurn) return;
+    const def = getTrinket(trinketId);
+    if (!def || state.turn < def.turnUnlocked || state.usedEquipment?.includes(trinketId)) return;
+    setPendingAbility(null);
+    setEquipmentOpen(false);
+    if (def.targetMode === 'self') {
+      soundEngine.play('power');
+      onUpdateState(useEquipment(state, trinketId, 0, 0));
+      return;
+    }
+    soundEngine.play('click');
+    onUpdateState({
+      ...state,
+      selectedEquipmentId: state.selectedEquipmentId === trinketId ? null : trinketId,
+      selectedUid: null,
+      selectedPortal: null,
+    });
+  };
+
+  const handleRestart = () => {
+    playback.stopPlayback();
+    setPendingAbility(null);
+    setEquipmentOpen(false);
+    onRestart();
+  };
 
   return (
     <div className={styles.shell}>
@@ -137,40 +180,65 @@ export function BattleScreen({
         onPointerDown={canvasCtrl.handlePointerDown}
         onPointerMove={canvasCtrl.handlePointerMove}
         onPointerUp={canvasCtrl.handlePointerUp}
+        onContextMenu={(e) => {
+          if (pendingAbility) { e.preventDefault(); setPendingAbility(null); }
+          else if (state.selectedEquipmentId != null) { e.preventDefault(); onUpdateState({ ...state, selectedEquipmentId: null }); }
+        }}
         onWheel={canvasCtrl.handleWheel}
       />
       <BattleTopBar
-        state={state} manaIncome={manaIncome} readyCount={readyCount} isOpponentTurn={isOpponentTurn}
+        state={state} manaIncome={manaIncome} readyCount={readyCount} isOpponentTurn={isOpponentTurn} isEquipmentOpen={equipmentOpen}
         muted={muted} coatOfArms={coatOfArms} commanderName={commanderName}
-        onEndTurn={() => playback.startEnemyPlayback({ ...state, selectedUid: null, selectedPortal: null }, enemyWeights)}
-        onCastGodPower={() => { soundEngine.play('power'); onUpdateState(castGodPower(state)); }}
-        onUndoMove={() => { soundEngine.play('click'); onUpdateState(undoLastMove(state)); }}
-        onAiTurn={() => { const afterP0 = executeAiTurnActions(state, 0); applyNext(afterP0); playback.startEnemyPlayback({ ...afterP0, selectedUid: null, selectedPortal: null }, enemyWeights); }}
+        pendingAbilityLabel={pendingAbility?.label} selectedEquipTargetsCount={selectedEquipTargets.length}
+        enemyTurnActive={playback.enemyTurnActive} turnToast={turnToast} tutorialMode={tutorialMode} tutStep={tutStep}
+        onToggleEquipment={() => { soundEngine.play('click'); setEquipmentOpen((o) => !o); }}
+        onCastGodPower={() => { soundEngine.play('power'); setPendingAbility(null); setEquipmentOpen(false); applyNext(castGodPower(state)); }}
+        onCancelEquipment={() => onUpdateState({ ...state, selectedEquipmentId: null })}
+        onCancelAbility={handleCancelAbility} onSkipEnemyPlayback={playback.skipEnemyPlayback} onTutStep={setTutStep}
+        onEndTurn={() => { setPendingAbility(null); setEquipmentOpen(false); playback.startEnemyPlayback({ ...state, selectedUid: null, selectedPortal: null, selectedEquipmentId: null }, enemyWeights); }}
+        onUndoMove={() => { setPendingAbility(null); soundEngine.play('click'); onUpdateState(undoLastMove(state)); }}
+        onAiTurn={() => { setPendingAbility(null); setEquipmentOpen(false); const afterP = executeAiTurnActions(state, activePlayer); applyNext(afterP); playback.startEnemyPlayback({ ...afterP, selectedUid: null, selectedPortal: null, selectedEquipmentId: null }, enemyWeights); }}
+        onCycleReadyUnit={handleCycleReadyUnit}
         onZoom={canvasCtrl.zoomBy}
         onResetCamera={canvasCtrl.resetCamera}
         onToggleMute={() => { const next = !muted; setMuted(next); soundEngine.setVolumes(next ? 0 : options?.sfxVolume || 0.55, next ? 0 : options?.musicVolume || 0.35); if (!next) soundEngine.play('click'); }}
-        onOpenOptions={onOpenOptions} onRestart={onRestart} onExit={onExit}
+        onOpenOptions={onOpenOptions} onRestart={handleRestart} onExit={onExit}
       />
 
-      {tutorialMode && TUTORIAL_STEPS[tutStep] && (
-        <div className={styles.tutorialBanner} role="region" aria-label="Tutorial Guide">
-          <div><div className={styles.tutorialTitle}>{TUTORIAL_STEPS[tutStep].title}</div><div className={styles.tutorialTip}>{TUTORIAL_STEPS[tutStep].tip}</div></div>
-          <div className={styles.tutorialNav}>
-            <button type="button" className={styles.toolBtn} disabled={tutStep === 0} onClick={() => setTutStep((s) => Math.max(0, s - 1))}>◀</button>
-            <button type="button" className={styles.toolBtn} disabled={tutStep >= TUTORIAL_STEPS.length - 1} onClick={() => setTutStep((s) => Math.min(TUTORIAL_STEPS.length - 1, s + 1))}>▶</button>
-          </div>
-        </div>
+      {equipmentOpen && !isOpponentTurn && state.status === 'playing' && (
+        <EquipmentDrawer
+          state={state}
+          isOpponentTurn={isOpponentTurn}
+          hasFactionStrip={state.numPlayers > 2}
+          onSelectEquipment={handleSelectEquipment}
+          onClose={() => setEquipmentOpen(false)}
+        />
       )}
 
       <div className={styles.bottomLeft}>
         {inspectUnit && <UnitCard unit={inspectUnit} terrainType={state.terrain[inspectUnit.y * state.w + inspectUnit.x]} combatPreview={combatPreview} isEnemyInspect={isEnemyInspect} />}
         {specialActions.length > 0 && selectedUnit && (
           <div className={styles.abilityBar}>
-            {specialActions.map((act) => (
-              <button key={act.id} type="button" className={styles.abilityBtn} title={act.desc} onClick={() => applyNext(act.requiresTarget && act.targets[0] ? executeSpecialAction(state, selectedUnit.uid, act.targets[0].x, act.targets[0].y) : executeSpecialAction(state, selectedUnit.uid))}>
-                {act.name}{act.goldCost > 0 ? ` (${act.goldCost}★)` : ''}
-              </button>
-            ))}
+            {specialActions.map((act) => {
+              const isTargetingThis = pendingAbility?.unitUid === selectedUnit.uid && pendingAbility.label === act.name;
+              return (
+                <button
+                  key={act.id} type="button" title={act.desc}
+                  className={`${styles.abilityBtn} ${isTargetingThis ? styles.abilityBtnActive : ''}`}
+                  onClick={() => {
+                    if (act.requiresTarget && act.targets.length > 1) {
+                      soundEngine.play('click');
+                      setPendingAbility(isTargetingThis ? null : { unitUid: selectedUnit.uid, label: act.name, targets: act.targets });
+                    } else {
+                      setPendingAbility(null);
+                      applyNext(act.requiresTarget && act.targets[0] ? executeSpecialAction(state, selectedUnit.uid, act.targets[0].x, act.targets[0].y) : executeSpecialAction(state, selectedUnit.uid));
+                    }
+                  }}
+                >
+                  {act.name}{act.goldCost > 0 ? ` (${act.goldCost}★)` : ''}
+                </button>
+              );
+            })}
           </div>
         )}
         {!inspectUnit && canvasCtrl.hoveredTile && (() => {
@@ -186,29 +254,16 @@ export function BattleScreen({
       )}
 
       <div className={styles.bottomRight}>
+        <BattleMinimap state={state} onFocusTile={canvasCtrl.focusTile} />
         <div className={styles.objectiveBox}><div className={styles.objectiveTitle}>{state.missionName}</div><div>{state.objectiveText}</div></div>
         <div className={styles.logBox}>{state.log.slice(0, 6).map((e) => <div key={e.id} className={styles.logLine}>[T{e.turn}] {e.text}</div>)}</div>
       </div>
-
-      {isOpponentTurn && state.status === 'playing' && (
-        <div className={styles.enemyTurnBanner} role="status" aria-live="polite">
-          <span>⚔ Enemy Turn — {state.factionNames[state.activePlayer] || `Faction ${state.activePlayer}`}</span>
-          {playback.enemyTurnActive && <button type="button" className={styles.toolBtn} onClick={playback.skipEnemyPlayback}>Skip</button>}
-        </div>
-      )}
-
-      {!isOpponentTurn && turnToast && state.status === 'playing' && (
-        <div key={turnToast.id} className={styles.yourTurnToast} role="status" aria-live="polite">
-          <span>⚔ YOUR TURN · Turn {turnToast.turn}</span>
-          {turnToast.manaGain > 0 && <span className={styles.yourTurnMana}>+{turnToast.manaGain} ★ Mana</span>}
-        </div>
-      )}
 
       {options?.showBattlePopup && state.lastClash && state.lastClash.id !== dismissedClashId && (
         <BattleClashOverlay clash={state.lastClash} fast={options?.animationSpeed === 'fast'} onDone={() => setDismissedClashId(state.lastClash!.id)} />
       )}
 
-      <BattleOutcomeModal state={state} onVictoryContinue={onVictoryContinue} onRestart={onRestart} onExit={onExit} />
+      <BattleOutcomeModal state={state} rewardTrinketId={rewardTrinketId} isSkirmish={Boolean(state.skirmishDifficulty)} onVictoryContinue={onVictoryContinue} onRestart={handleRestart} onExit={onExit} />
     </div>
   );
 }

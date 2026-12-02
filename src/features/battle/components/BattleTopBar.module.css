@@ -1,0 +1,159 @@
+.hudTop {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  pointer-events: none;
+}
+
+.topBarRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.leftGroup {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.rightGroup {
+  flex-shrink: 0;
+}
+
+.equipToggleBtn {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  gap: 0.38rem;
+  padding: 0.44rem 0.72rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-panel);
+  transition: border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.equipToggleBtn:hover:not(:disabled) {
+  border-color: var(--border-gold-bright);
+  background: var(--bg-card-hover);
+  color: var(--text-gold);
+}
+
+.equipToggleBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  border-color: var(--border-subtle);
+}
+
+.equipToggleActive {
+  border-color: var(--border-gold-bright);
+  background: linear-gradient(180deg, rgba(245, 200, 76, 0.28) 0%, rgba(190, 140, 34, 0.2) 100%);
+  color: var(--text-gold);
+  box-shadow: 0 0 12px rgba(245, 200, 76, 0.35);
+}
+
+.equipBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f7dd86 0%, #c89b32 100%);
+  color: #16130b;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.factionStrip {
+  display: flex;
+  align-items: center;
+  gap: 0.32rem;
+  flex-wrap: wrap;
+  pointer-events: auto;
+}
+
+.factionChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.25rem 0.52rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  box-shadow: var(--shadow-panel);
+}
+
+.factionActive {
+  border-color: var(--border-gold);
+}
+
+.factionEliminated {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.factionDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.allyTag {
+  padding: 0.05rem 0.28rem;
+  border-radius: var(--radius-sm);
+  background: rgba(79, 212, 232, 0.18);
+  border: 1px solid rgba(79, 212, 232, 0.5);
+  color: #4fd4e8;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.factionCount {
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+.targetingBanner {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.45rem 0.85rem;
+  background: rgba(24, 22, 14, 0.94);
+  border: 1px solid var(--border-gold-bright);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+  font-size: 0.82rem;
+  color: var(--text-gold);
+  pointer-events: auto;
+}
+
+.rewardBanner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.6rem 0.85rem;
+  background: rgba(212, 175, 76, 0.12);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+}
+
+.rewardBanner strong {
+  color: var(--text-gold);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+}
