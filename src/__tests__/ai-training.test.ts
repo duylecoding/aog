@@ -28,7 +28,7 @@ describe('Trained Local AI & BFS Pathfinding', () => {
 
     const unlocked = [...camp.startingUnits, 54, 55];
     let masterState = { ...createBattleState(camp, mission, unlocked), gold: [250, 250] };
-    for (let t = 0; t < 25 && masterState.status === 'playing'; t++) {
+    for (let t = 0; t < 35 && masterState.status === 'playing'; t++) {
       masterState = executeAiTurnActions(masterState, 0, TRAINED_WEIGHTS);
       if (masterState.status === 'playing') masterState = endPlayerTurn(masterState, TRAINED_WEIGHTS);
     }

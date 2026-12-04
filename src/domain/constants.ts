@@ -98,7 +98,6 @@ export const HEAL_SUPPORT_ABILITIES = new Set<number>([
 ]);
 
 export const CURSE_SUPPORT_ABILITIES = new Set<number>([
-  ABILITY_ID.REANIMATE_DEAD,
   ABILITY_ID.CONFUSE_AURA,
 ]);
 

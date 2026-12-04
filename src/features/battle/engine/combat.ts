@@ -17,12 +17,12 @@ export function getAoGClassPct(atk: UnitDef, def: UnitDef): number {
     return STRONG;
   }
 
-  // Strong Advantages (90%)
-  if (atk.role === ROLES.MELEE && (def.role === ROLES.RANGED || def.role === ROLES.SKIRMISH || def.role === ROLES.SUPPORT || def.role === ROLES.STATIC)) return STRONG;
-  if (atk.role === ROLES.RANGED && (def.role === ROLES.MAGE || def.role === ROLES.FLYING || def.role === ROLES.SUPPORT)) return STRONG;
+  // Strong Advantages (90%) — Support units are Neutral (50%) defensively
+  if (atk.role === ROLES.MELEE && (def.role === ROLES.RANGED || def.role === ROLES.SKIRMISH || def.role === ROLES.STATIC)) return STRONG;
+  if (atk.role === ROLES.RANGED && (def.role === ROLES.MAGE || def.role === ROLES.FLYING)) return STRONG;
   if (atk.role === ROLES.MAGE && (def.role === ROLES.MELEE || def.role === ROLES.TITAN || def.role === ROLES.FLYING)) return STRONG;
-  if (atk.role === ROLES.SKIRMISH && (def.role === ROLES.RANGED || def.role === ROLES.SUPPORT)) return STRONG;
-  if (atk.role === ROLES.FLYING && (def.role === ROLES.SKIRMISH || def.role === ROLES.SUPPORT || def.role === ROLES.STATIC)) return STRONG;
+  if (atk.role === ROLES.SKIRMISH && def.role === ROLES.RANGED) return STRONG;
+  if (atk.role === ROLES.FLYING && (def.role === ROLES.SKIRMISH || def.role === ROLES.STATIC)) return STRONG;
   if (atk.role === ROLES.TITAN && (def.role === ROLES.MELEE || def.role === ROLES.SKIRMISH || def.role === ROLES.RANGED || def.role === ROLES.SUPPORT || def.role === ROLES.STATIC)) return STRONG;
 
   // Severe Disadvantages (25%)
@@ -76,7 +76,7 @@ function calcStrikeDamage(
   const confused = isConfusedByGoblinPriest(state, defender);
 
   const classPct = getAoGClassPct(atkDef, defDef);
-  const basePower = getEffectiveStrength(attacker) * classPct + atkDef.level * 0.6;
+  const basePower = getEffectiveStrength(attacker) * classPct;
 
   const rawTerrainPct = TERRAIN_DAMAGE_PCT[defenderTerrain] ?? 100;
   let terrainPct = rawTerrainPct;

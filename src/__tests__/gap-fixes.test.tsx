@@ -7,7 +7,7 @@ import { TERRAIN } from '@/domain/terrain';
 import type { BattleState, CampaignData } from '@/domain/types';
 import { endPlayerTurn, executeAiTurnActions } from '@/features/battle/ai';
 import { BattleScreen } from '@/features/battle/BattleScreen';
-import { createBattleState, getPortalSpawnTiles, selectTile, summonUnitAtPortal, useEquipment } from '@/features/battle/engine';
+import { createBattleState, getMoveAndAttackTargets, getPortalSpawnTiles, previewCombat, selectTile, summonUnitAtPortal, useEquipment } from '@/features/battle/engine';
 import { OptionsModal } from '@/features/options/OptionsModal';
 import { DEFAULT_OPTIONS } from '@/shared/storage/profile';
 
@@ -65,7 +65,7 @@ describe('Gap Fixes: Clone Spells, AI Specials, Options, Hotseat & Battle UX', (
     expect(after.units.find((u) => u.uid === 1)?.blessed).toBe(true);
   });
 
-  it('AI deploys Dwarf Cannon when enemies are in siege range, breaches walls with Titans, and raises Skeletons with Necromancers', () => {
+  it('AI deploys Dwarf Cannon when enemies are in siege range and breaches walls with Titans', () => {
     const terrain = new Array<number>(100).fill(TERRAIN.OPEN);
     terrain[4 * 10 + 5] = TERRAIN.WALL;
     const state = makeSandbox({
@@ -75,14 +75,12 @@ describe('Gap Fixes: Clone Spells, AI Specials, Options, Hotseat & Battle UX', (
         { uid: 1, defId: UNIT_ID.PALADIN, owner: 0, x: 8, y: 4, hp: 10, maxHp: 10, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
         { uid: 2, defId: UNIT_ID.OURG, owner: 1, x: 4, y: 4, hp: 55, maxHp: 55, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
         { uid: 3, defId: UNIT_ID.DWARF_CANNON, owner: 1, x: 3, y: 4, hp: 10, maxHp: 10, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
-        { uid: 4, defId: UNIT_ID.NECROMANCER, owner: 1, x: 1, y: 1, hp: 10, maxHp: 10, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
       ],
     });
 
     const after = executeAiTurnActions(state, 1);
     expect(after.terrain[4 * 10 + 5]).toBe(TERRAIN.DESTROYED_WALL);
     expect(after.units.find((u) => u.uid === 3)?.defId).toBe(UNIT_ID.DWARF_CANNON_DEPLOYED);
-    expect(after.units.some((u) => u.owner === 1 && u.defId === UNIT_ID.SKELETON)).toBe(true);
   });
 
   it('AI Portal Mage conjures a Temp Portal and AI casts ready self-target equipment for P0', () => {
@@ -151,6 +149,34 @@ describe('Gap Fixes: Clone Spells, AI Specials, Options, Hotseat & Battle UX', (
     const selEnemy = selectTile(contested, 4, 4);
     expect(selEnemy.selectedUid).toBe(2);
     expect(selectTile(selEnemy, 4, 4).selectedUid).toBeNull();
+  });
+
+  it('Deus Ex parity: Paladin deals 5 to Goblin High Priest, Mountains block Archers from hitting Icyene at start, and Guard Archers move to hunt', () => {
+    const sara = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'public/data/campaign-saradomin.json'), 'utf8')) as CampaignData;
+    const deusEx = sara.missions.find((m) => m.name === 'Deus Ex')!;
+    const state = createBattleState(sara, deusEx);
+
+    // 1. Paladin (10 Str) vs Goblin High Priest (10 HP) on Open Plains -> 5 damage (not 1-shot!)
+    const paladin = state.units.find((u) => u.owner === 0 && u.defId === UNIT_ID.PALADIN && u.x === 6 && u.y === 11)!;
+    const priest = state.units.find((u) => u.owner === 1 && u.defId === UNIT_ID.GOBLIN_HIGH_PRIEST && u.x === 9 && u.y === 11)!;
+    expect(previewCombat(state, paladin, priest).damageToDefender).toBe(5);
+
+    // 2. At start, Icyene at (25,20) behind Mountains is NOT attackable by any Zamorak Ranger!
+    const icyene = state.units.find((u) => u.owner === 0 && u.defId === 18)!;
+    const rangers = state.units.filter((u) => u.owner === 1 && u.defId === 25);
+    expect(rangers.length).toBeGreaterThanOrEqual(6);
+    for (const r of rangers) {
+      const targets = getMoveAndAttackTargets({ ...state, activePlayer: 1 }, r);
+      expect(targets.some((t) => t.uid === icyene.uid)).toBe(false);
+    }
+
+    // 3. Guard Archers are no longer frozen — nearby Rangers reposition on Enemy Turn 1 to hunt the boss!
+    const afterTurn1 = endPlayerTurn(state);
+    const movedRangers = rangers.filter((r) => {
+      const after = afterTurn1.units.find((u) => u.uid === r.uid);
+      return after && (after.x !== r.x || after.y !== r.y);
+    });
+    expect(movedRangers.length).toBeGreaterThanOrEqual(2);
   });
 
   it('OptionsModal exposes Campaign AI Difficulty selector', () => {

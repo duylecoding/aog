@@ -1,5 +1,5 @@
 import { ABILITY_ID, GAME_RULES, UNIT_ID } from '@/domain/constants';
-import { getMoveCost, TERRAIN } from '@/domain/terrain';
+import { TERRAIN } from '@/domain/terrain';
 import { getTrinket } from '@/domain/trinkets';
 import type { BattleState, UnitDef, UnitInstance } from '@/domain/types';
 import { getUnitDef } from '@/domain/units';
@@ -101,31 +101,6 @@ export function tryAiSpecialAbility(
     });
     if (!foeNearby) {
       const next = executeSpecialAction(state, unit.uid);
-      if (next !== state) { onStep?.(next); return next; }
-    }
-  }
-
-  if (
-    (unit.defId === UNIT_ID.NECROMANCER || unit.defId === UNIT_ID.ZEMOUREGAL) &&
-    cd === 0 &&
-    !immediateKills &&
-    (state.gold[unit.owner] ?? 0) >= GAME_RULES.RAISE_SKELETON_COST
-  ) {
-    const skelDef = getUnitDef(UNIT_ID.SKELETON);
-    const spots = ADJ.map(([dx, dy]) => ({ x: unit.x + dx, y: unit.y + dy })).filter(
-      (c) =>
-        c.x >= 0 &&
-        c.y >= 0 &&
-        c.x < state.w &&
-        c.y < state.h &&
-        !getUnitAt(state, c.x, c.y) &&
-        getMoveCost(skelDef, state.terrain[c.y * state.w + c.x]) >= 0,
-    );
-    if (spots.length > 0) {
-      spots.sort(
-        (a, b) => nearestEnemyDist(state, a.x, a.y, unit.owner) - nearestEnemyDist(state, b.x, b.y, unit.owner),
-      );
-      const next = executeSpecialAction(state, unit.uid, spots[0].x, spots[0].y);
       if (next !== state) { onStep?.(next); return next; }
     }
   }

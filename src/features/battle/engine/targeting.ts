@@ -31,6 +31,33 @@ export function isTileSmoked(state: BattleState, x: number, y: number): boolean 
   return x >= 0 && y >= 0 && x < state.w && y < state.h && (state.smokeTiles?.[y * state.w + x] ?? 0) > 0;
 }
 
+/**
+ * Returns true if any intermediate tile strictly between `(fromX, fromY)` and `(targetX, targetY)`
+ * is a Mountain, blocking ranged archer line-of-sight.
+ */
+export function isBlockedByMountain(
+  state: BattleState,
+  fromX: number,
+  fromY: number,
+  targetX: number,
+  targetY: number,
+): boolean {
+  const dx = targetX - fromX;
+  const dy = targetY - fromY;
+  const steps = Math.max(Math.abs(dx), Math.abs(dy)) * 3;
+  if (steps <= 1) return false;
+  for (let s = 1; s < steps; s++) {
+    const t = s / steps;
+    const x = Math.round(fromX + dx * t);
+    const y = Math.round(fromY + dy * t);
+    if ((x === fromX && y === fromY) || (x === targetX && y === targetY)) continue;
+    if (x >= 0 && y >= 0 && x < state.w && y < state.h && state.terrain[y * state.w + x] === TERRAIN.MOUNTAIN) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function canAttackTarget(state: BattleState, attacker: UnitInstance, target: UnitInstance): boolean {
   if (target.hp <= 0 || areAllies(state, target.owner, attacker.owner)) return false;
   const atkDef = getUnitDef(attacker.defId);
@@ -53,6 +80,9 @@ function canStrikeFrom(
   const dist = manhattan(fromX, fromY, targetX, targetY);
   if (dist < minRange || dist > maxRange) return false;
   if ((atkDef.minRange > 1 || dist > 1) && (isTileSmoked(state, fromX, fromY) || isTileSmoked(state, targetX, targetY))) {
+    return false;
+  }
+  if (atkDef.role === ROLES.RANGED && dist > 1 && isBlockedByMountain(state, fromX, fromY, targetX, targetY)) {
     return false;
   }
   return true;
@@ -182,6 +212,7 @@ export function computeUnitThreatZone(
         const ty = o.y + dy;
         if (tx < 0 || ty < 0 || tx >= state.w || ty >= state.h) continue;
         if ((atkDef.minRange > 1 || d > 1) && (atkSmoked || isTileSmoked(state, tx, ty))) continue;
+        if (atkDef.role === ROLES.RANGED && d > 1 && isBlockedByMountain(state, o.x, o.y, tx, ty)) continue;
         attackKeys.add(coordKey(tx, ty));
       }
     }

@@ -1,5 +1,5 @@
 import { ABILITY_ID, GAME_RULES, UNIT_ID } from '@/domain/constants';
-import { getMoveCost, TERRAIN } from '@/domain/terrain';
+import { TERRAIN } from '@/domain/terrain';
 import type { BattleState, FloatingText, UnitInstance } from '@/domain/types';
 import { getUnitDef, ROLES } from '@/domain/units';
 import { addBattleEvent } from './capture';
@@ -8,7 +8,7 @@ import { facingFromDelta } from './state';
 import { getSupportTargets } from './targeting';
 
 export type SpecialActionId =
-  | 'capture_structure' | 'raise_skeleton' | 'temp_portal' | 'deploy_cannon' | 'pack_cannon'
+  | 'capture_structure' | 'temp_portal' | 'deploy_cannon' | 'pack_cannon'
   | 'breach_wall' | 'support_heal' | 'support_curse' | 'smoke_cloud' | 'paralyzing_gaze';
 
 export interface SpecialActionTarget { x: number; y: number; }
@@ -60,10 +60,6 @@ export function getAvailableSpecialActions(state: BattleState, unit: UnitInstanc
   const cd = unit.abilityCooldown ?? 0;
   const def = getUnitDef(unit.defId);
 
-  if ((unit.defId === UNIT_ID.NECROMANCER || unit.defId === UNIT_ID.ZEMOUREGAL) && cd === 0 && (state.gold[unit.owner] ?? 0) >= GAME_RULES.RAISE_SKELETON_COST) {
-    const targets = adjacentEmptyTiles(state, unit, (t) => getMoveCost(getUnitDef(UNIT_ID.SKELETON), t) >= 0);
-    if (targets.length > 0) actions.push({ id: 'raise_skeleton', name: 'Raise Skeleton', requiresTarget: true, targets, goldCost: GAME_RULES.RAISE_SKELETON_COST, cooldown: GAME_RULES.RAISE_SKELETON_COOLDOWN, desc: 'Summons a friendly Skeleton on an adjacent tile (50★ Mana, 2-turn CD).' });
-  }
   if (unit.defId === UNIT_ID.PORTAL_MAGE && cd === 0) {
     const targets = adjacentEmptyTiles(state, unit, (t) => t === TERRAIN.OPEN || t === TERRAIN.TRACK);
     if (targets.length > 0) actions.push({ id: 'temp_portal', name: 'Conjure Temp Portal', requiresTarget: true, targets, goldCost: 0, cooldown: GAME_RULES.TEMP_PORTAL_COOLDOWN, desc: 'Converts an adjacent Open/Road tile into an owned Temp Portal.' });
@@ -185,20 +181,6 @@ export function executeSpecialAction(state: BattleState, unitUid: number, target
   if (hasCoord) {
     const targetUnit = getUnitAt(state, targetX!, targetY!);
     if (targetUnit && getSupportTargets(state, unit).targets.some((t) => t.uid === targetUnit.uid)) return applySupportAbility(state, unitUid, targetUnit.uid);
-  }
-
-  if ((unit.defId === UNIT_ID.NECROMANCER || unit.defId === UNIT_ID.ZEMOUREGAL) && (unit.abilityCooldown ?? 0) === 0 && (state.gold[unit.owner] ?? 0) >= GAME_RULES.RAISE_SKELETON_COST) {
-    const skelDef = getUnitDef(UNIT_ID.SKELETON);
-    const valid = adjacentEmptyTiles(state, unit, (t) => getMoveCost(skelDef, t) >= 0);
-    const spot = hasCoord ? valid.find((t) => t.x === targetX && t.y === targetY) : valid[0];
-    if (spot) {
-      const gold = [...state.gold];
-      gold[unit.owner] -= GAME_RULES.RAISE_SKELETON_COST;
-      const facing = facingFromDelta(unit.x, unit.y, spot.x, spot.y, unit.facing ?? 'se');
-      const skeleton: UnitInstance = { uid: state.nextUid, defId: UNIT_ID.SKELETON, owner: unit.owner, x: spot.x, y: spot.y, hp: skelDef.maxStr, maxHp: skelDef.maxStr, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false, facing };
-      const units = [...state.units.map((u) => (u.uid === unitUid ? { ...u, moved: true, acted: true, facing, abilityCooldown: GAME_RULES.RAISE_SKELETON_COOLDOWN } : u)), skeleton];
-      return finish({ ...state, gold, nextUid: state.nextUid + 1, units }, spot.x, spot.y, `${unitName} raised a Skeleton!`, 'RAISE!', 'buff');
-    }
   }
 
   if (unit.defId === UNIT_ID.PORTAL_MAGE && (unit.abilityCooldown ?? 0) === 0) {

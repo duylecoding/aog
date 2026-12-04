@@ -146,28 +146,16 @@ describe('AoG Tactical Parity: Teams, Abilities, Passives, Fog & Undo', () => {
     expect(state.status).toBe('victory');
   });
 
-  it('allows Necromancer (21) to Raise Skeleton with cooldown & gold cost', () => {
+  it('keeps Necromancer (21) passive-only (no active Raise Skeleton or War Curse) so moving finishes its turn', () => {
     const camp = loadBandos();
     let state = createBattleState(camp, makeSandboxMission());
     const added = addTestUnit(state, 21, 0, 4, 4, { hp: 10, maxHp: 10 });
     state = added.state;
     const necro = state.units.find((u) => u.uid === added.uid)!;
 
-    const action = getAvailableSpecialAction(state, necro);
-    expect(action?.id).toBe('raise_skeleton');
-
-    const goldBefore = state.gold[0];
-    state = executeSpecialAction(state, necro.uid, 4, 5);
-    expect(state.gold[0]).toBe(goldBefore - 50);
-    const skel = state.units.find((u) => u.defId === 20 && u.x === 4 && u.y === 5);
-    expect(skel).toBeDefined();
-    expect(skel?.owner).toBe(0);
-
-    // Next turn still on cooldown (2 -> 1), turn after reaches 0
-    state = startTurnForPlayer(state, 0);
-    expect(getAvailableSpecialAction(state, state.units.find((u) => u.uid === necro.uid)!)).toBeNull();
-    state = startTurnForPlayer(state, 0);
-    expect(getAvailableSpecialAction(state, state.units.find((u) => u.uid === necro.uid)!)?.id).toBe('raise_skeleton');
+    expect(getAvailableSpecialAction(state, necro)).toBeNull();
+    state = moveUnit(state, necro.uid, 4, 5);
+    expect(state.units.find((u) => u.uid === necro.uid)!.acted).toBe(true);
   });
 
   it('allows Portal Mage (7) to conjure a Temp Portal and summon units, while fixedArmy blocks summoning', () => {

@@ -109,7 +109,7 @@ describe('Core Engine, Combat, Objectives & Abilities Parity Fixes', () => {
     expect(p.defenderDies).toBe(false);
     expect(p.canCounter).toBe(true);
     const afterPaladin = attackUnit(s2, 1, 2);
-    expect(afterPaladin.units.find((u) => u.uid === 2)).toMatchObject({ hp: 4, druidBuff: 0 });
+    expect(afterPaladin.units.find((u) => u.uid === 2)).toMatchObject({ hp: 5, druidBuff: 0 });
     const afterPyre = attackUnit(afterPaladin, 3, 4);
     expect(afterPyre.units.find((u) => u.uid === 5)?.hp).toBe(20);
     const afterBolt = useEquipment(afterPyre, 0, 8, 8);
