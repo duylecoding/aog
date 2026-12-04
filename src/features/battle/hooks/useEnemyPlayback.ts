@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 
 import type { BattleState } from '@/domain/types';
 import type { GameOptions } from '@/shared/storage/profile';
 import { collectEnemyTurnPlayback, type AiWeights } from '../ai';
-import { TILE_H, TILE_W, tileToScreen, type Camera } from '../renderer';
+import { cameraTargetForTile, tileToScreen, type Camera } from '../renderer';
 
 interface UseEnemyPlaybackArgs {
   stateRef: MutableRefObject<BattleState>;
@@ -58,19 +58,20 @@ export function useEnemyPlayback({
       if (refreshed.lastAction) {
         const { sx, sy } = tileToScreen(refreshed.lastAction.toX, refreshed.lastAction.toY, camRef.current, viewport.w, viewport.h);
         if (sx < viewport.w * 0.16 || sx > viewport.w * 0.84 || sy < viewport.h * 0.18 || sy > viewport.h * 0.82) {
-          camRef.current.x = -(refreshed.lastAction.toX - refreshed.lastAction.toY) * (TILE_W / 2);
-          camRef.current.y = -(refreshed.lastAction.toX + refreshed.lastAction.toY) * (TILE_H / 2);
+          const target = cameraTargetForTile(refreshed.lastAction.toX, refreshed.lastAction.toY);
+          camRef.current.x = target.x;
+          camRef.current.y = target.y;
         }
       }
       applyNext(refreshed);
       if (playbackRef.current.queue.length === 0) { setEnemyTurnActive(false); return; }
       const fast = optionsRef.current?.animationSpeed === 'fast';
-      const stepMs = fast ? 38 : 65;
+      const stepMs = fast ? 45 : 115;
       const delay = refreshed.activeWalk && refreshed.activeWalk.path.length >= 2
-        ? Math.min(360, (refreshed.activeWalk.path.length - 1) * stepMs + (fast ? 45 : 85))
+        ? Math.min(fast ? 260 : 720, (refreshed.activeWalk.path.length - 1) * stepMs + (fast ? 75 : 220))
         : refreshed.lastAction?.type === 'attack' || refreshed.lastAction?.type === 'summon'
-          ? (fast ? 150 : 280)
-          : (fast ? 95 : 170);
+          ? (fast ? 220 : 620)
+          : (fast ? 140 : 420);
       playbackRef.current.timer = setTimeout(advance, delay);
     };
     advance();

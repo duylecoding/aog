@@ -188,6 +188,9 @@ export function selectTile(state: BattleState, x: number, y: number): BattleStat
     if (isOwnedPortal && areAllies(state, clickedUnit.owner, p) && (selected?.uid === clickedUnit.uid || clickedUnit.acted)) {
       return { ...state, selectedUid: null, selectedPortal: { x, y } };
     }
+    if (selected?.uid === clickedUnit.uid) {
+      return { ...state, selectedUid: null, selectedPortal: null };
+    }
     return { ...state, selectedUid: clickedUnit.uid, selectedPortal: null };
   }
   if (isOwnedPortal) {

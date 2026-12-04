@@ -90,6 +90,18 @@ describe('Authentic Armies of Gielinor Rules', () => {
     const paladinDecayed = state.units.find((u) => u.uid === 2)!;
     expect(paladinDecayed.druidBuff).toBe(4);
     expect(getEffectiveStrength(paladinDecayed)).toBe(14);
+
+    // 5. Skeleton (uid 3) took 2 turns of passive decay (15 -> 13, decayLost === 2).
+    // Now deal 5 battle damage (13 -> 8) and place it next to Necromancer (11,12):
+    // Necromancer restores ONLY the 2 HP lost to passive decay (8 -> 10), NOT the 5 battle damage!
+    state = {
+      ...state,
+      units: state.units.map((u) => (u.uid === 3 ? { ...u, x: 10, y: 12, hp: u.hp - 5 } : u)),
+    };
+    expect(state.units.find((u) => u.uid === 3)!.hp).toBe(8);
+    state = startTurnForPlayer(state, 0);
+    expect(state.units.find((u) => u.uid === 3)!.hp).toBe(10);
+    expect(state.units.find((u) => u.uid === 3)!.decayLost).toBe(0);
   });
 
   it('grants permanent +1 maxStr on killing blow, drops Bones, applies class triangle, Goblin Priest Confuse aura, and stores walk/clash animation data', () => {

@@ -143,6 +143,14 @@ describe('Gap Fixes: Clone Spells, AI Specials, Options, Hotseat & Battle UX', (
     const attempted = summonUnitAtPortal(contested, 4, 4, UNIT_ID.PALADIN);
     expect(attempted).toBe(contested);
     expect(attempted.units).toHaveLength(2);
+
+    // Clicking an already-selected unit toggles selection off (clears range overlay)
+    const selAlly = selectTile(contested, 1, 1);
+    expect(selAlly.selectedUid).toBe(1);
+    expect(selectTile(selAlly, 1, 1).selectedUid).toBeNull();
+    const selEnemy = selectTile(contested, 4, 4);
+    expect(selEnemy.selectedUid).toBe(2);
+    expect(selectTile(selEnemy, 4, 4).selectedUid).toBeNull();
   });
 
   it('OptionsModal exposes Campaign AI Difficulty selector', () => {

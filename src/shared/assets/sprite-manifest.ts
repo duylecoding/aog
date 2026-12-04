@@ -24,6 +24,12 @@ export interface CampaignRegionMapEntry {
 
 export const MENU_BG_URL = './assets/bg_25.jpg' as const;
 
+export const CAMPAIGN_OVERWORLD_MAPS: Record<string, string> = {
+  zamorak: './assets/sprites/g71_f1_0.png',
+  saradomin: './assets/sprites/g71_f11_0.png',
+  guthix: './assets/sprites/g71_f14_0.png',
+};
+
 export const CAMPAIGN_REGION_MAPS = {
   zamorak: {
     url: './assets/bg_4.jpg',

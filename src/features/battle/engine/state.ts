@@ -1,6 +1,6 @@
 import { GAME_RULES, UNIT_ID } from '@/domain/constants';
 import { getGodInfo } from '@/domain/gods';
-import { getCampaignStarterTrinkets, getTrinket } from '@/domain/trinkets';
+import { getTrinket } from '@/domain/trinkets';
 import type { BattleState, CampaignData, MissionDef, UnitFacing, UnitInstance } from '@/domain/types';
 import { getUnitDef } from '@/domain/units';
 import { addBattleEvent } from './capture';
@@ -67,11 +67,8 @@ export function createBattleState(
   const objective = resolveMissionObjective(mission, units, map.terrain, owners, teams);
   const objectiveText = formatObjectiveText({ w: map.w, mods: map.mods, units, terrain: map.terrain, owners, teams, objective });
 
-  const baseEquip = unlockedTrinkets && unlockedTrinkets.length > 0
-    ? unlockedTrinkets
-    : getCampaignStarterTrinkets(campaign.godId);
+  const baseEquip = unlockedTrinkets ?? [];
   const equipSet = new Set<number>(baseEquip.filter((id) => id >= 0));
-  if (unlockedTrinkets === undefined && mission.trinket >= 0) equipSet.add(mission.trinket);
   const availableEquipment = [...equipSet].sort((a, b) => (getTrinket(a)?.turnUnlocked ?? 1) - (getTrinket(b)?.turnUnlocked ?? 1) || a - b);
 
   const fogOfWar = (mission.flags & 1) !== 0;

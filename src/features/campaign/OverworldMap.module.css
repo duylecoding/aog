@@ -136,7 +136,40 @@
 }
 
 .startBtn:disabled { opacity: 0.45; cursor: not-allowed; }
-.mapStage { padding: 1rem; overflow: auto; background: #14110c; display: flex; }
+.mapStage { padding: 1rem; overflow: auto; background: #14110c; display: flex; align-items: center; justify-content: center; }
+
+.officialParchmentBoard {
+  position: relative;
+  width: min(100%, calc((100vh - 120px) * 4 / 3));
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-lg);
+  border: 3px solid var(--border-gold);
+  background: #1a120a;
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+}
+
+.officialMapImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+}
+
+.officialPinBtn .pinLabel {
+  opacity: 0;
+  transition: opacity 0.14s ease;
+  pointer-events: none;
+}
+
+.officialPinBtn:hover .pinLabel,
+.officialPinBtn:focus-visible .pinLabel,
+.officialPinBtn.pinSelected .pinLabel {
+  opacity: 1;
+}
 
 .parchmentBoard {
   position: relative;

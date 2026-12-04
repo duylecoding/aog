@@ -162,7 +162,7 @@ describe('Authentic Equipment / Trinkets Engine & Save Persistence', () => {
       clear: () => { mem.clear(); },
     });
     try {
-      expect(getCampaignProgress(loadProgressStore(), 'bandos', 4).unlockedTrinketIds).toEqual([15, 114]);
+      expect(getCampaignProgress(loadProgressStore(), 'bandos', 4).unlockedTrinketIds).toEqual([]);
       const mWithTrinket = BANDOS.missions.find((m) => m.trinket >= 0)!;
       expect(recordMissionVictory(BANDOS, mWithTrinket, s2).bandos.unlockedTrinketIds).toContain(mWithTrinket.trinket);
     } finally {

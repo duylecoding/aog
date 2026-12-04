@@ -12,7 +12,6 @@ import { OptionsModal } from '@/features/options/OptionsModal';
 import { OverworldMap } from '@/features/campaign/OverworldMap';
 import { SkirmishSetup } from '@/features/skirmish/SkirmishSetup';
 import { TERRAIN } from '@/domain/terrain';
-import { getCampaignStarterTrinkets } from '@/domain/trinkets';
 import { TUTORIAL_CAMPAIGN, TUTORIAL_MISSION } from '@/domain/tutorial';
 import { createBattleState } from '@/features/battle/engine';
 import { ACHIEVEMENTS, loadProfile, recordBattleHighscore, resetAllProgress, saveProfile, unlockAchievement, type PlayerProfile } from '@/shared/storage/profile';
@@ -92,7 +91,7 @@ export function App() {
     const isSkirmish = skirmishDifficulty !== undefined;
     const prog = isSkirmish ? null : getCampaignProgress(progress, camp.id, camp.godId, camp.missions);
     const unlockedUnits = prog ? prog.unlockedUnitIds : [];
-    const baseTrinkets = prog ? prog.unlockedTrinketIds : getCampaignStarterTrinkets(camp.godId);
+    const baseTrinkets = prog ? (prog.unlockedTrinketIds ?? []) : [];
     const unlockedTrinkets = extraTrinkets && extraTrinkets.length > 0
       ? [...new Set([...(baseTrinkets ?? []), ...extraTrinkets])]
       : baseTrinkets;

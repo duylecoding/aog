@@ -62,17 +62,18 @@ export function drawTileProp(
   if (terrainType === TERRAIN.WALL || terrainType === TERRAIN.DESTROYED_WALL) {
     const runsAlongX = isWall(tileAt(grid, tx - 1, ty)) || isWall(tileAt(grid, tx + 1, ty));
     const runsAlongY = isWall(tileAt(grid, tx, ty - 1)) || isWall(tileAt(grid, tx, ty + 1));
-    const useXAxis = runsAlongX && !runsAlongY;
-    const frame = terrainType === TERRAIN.WALL ? (useXAxis ? 25 : 26) : (useXAxis ? 33 : 34);
+    const useSeNwAxis = runsAlongY && !runsAlongX;
+    const frame = terrainType === TERRAIN.WALL ? (useSeNwAxis ? 25 : 26) : (useSeNwAxis ? 33 : 34);
     const wall = getSpriteImage(`./assets/sprites/g0_f93_${frame}.png`);
     if (wall) ctx.drawImage(wall, px, py, pw, ph);
     return;
   }
   if (terrainType === TERRAIN.PORTAL || terrainType === TERRAIN.TEMP_PORTAL) {
     const isTemp = terrainType === TERRAIN.TEMP_PORTAL;
-    const color = isTemp ? '#4fe8d8' : owner >= 0 ? getFactionColor(owner, godId, playerColorOverride, isAlly) : '#a875ff';
     const baseImg = getSpriteImage('./assets/sprites/g0_f93_17.png');
     if (baseImg) ctx.drawImage(baseImg, px, py, pw, ph);
+    if (!isTemp && owner < 0) return; // Unclaimed portals are empty stone rings with no color
+    const color = owner >= 0 ? getFactionColor(owner, godId, playerColorOverride, isAlly) : '#4fe8d8';
     const pulse = 0.85 + Math.sin(timeSec * 4) * 0.15;
     ctx.save();
     ctx.fillStyle = color;
@@ -104,18 +105,19 @@ export function drawTileProp(
   }
 }
 
-/** Pass 4 overlay: draws a crisp amber capture meter ABOVE any partially captured structure. */
+/** Pass 4 overlay: draws a crisp amber capture progress meter ABOVE any structure being captured (0 -> max). */
 export function drawCaptureProgressBar(
   ctx: CanvasRenderingContext2D, terrainType: number, captureRemaining: number,
   cx: number, cy: number, hw: number, hh: number, forceShow = false,
 ): void {
   const maxStructHp = getStructureMaxHp(terrainType);
   if (maxStructHp <= 0 || (!forceShow && captureRemaining >= maxStructHp)) return;
+  const progress = Math.max(0, Math.min(maxStructHp, maxStructHp - captureRemaining));
   const bw = Math.max(32, hw * 1.15);
   const bh = Math.max(5, hh * 0.3);
   const bx = cx - bw / 2;
   const by = cy - hh * 2.55;
-  const pct = Math.max(0, Math.min(1, captureRemaining / maxStructHp));
+  const pct = progress / maxStructHp;
   ctx.save();
   ctx.fillStyle = 'rgba(0,0,0,0.9)';
   ctx.fillRect(bx - 1.5, by - 1.5, bw + 3, bh + 3);
@@ -128,7 +130,7 @@ export function drawCaptureProgressBar(
   ctx.textBaseline = 'bottom';
   ctx.strokeStyle = 'rgba(0,0,0,0.95)';
   ctx.lineWidth = 2.8;
-  const label = `⚑ ${captureRemaining}/${maxStructHp}`;
+  const label = `⚑ ${progress}/${maxStructHp}`;
   ctx.strokeText(label, cx, by - 2);
   ctx.fillStyle = '#ffe588';
   ctx.fillText(label, cx, by - 2);

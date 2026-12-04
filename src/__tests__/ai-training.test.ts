@@ -27,14 +27,14 @@ describe('Trained Local AI & BFS Pathfinding', () => {
     const mission = camp.missions.find((m) => m.name === 'Barrows Outskirts')!;
 
     const unlocked = [...camp.startingUnits, 54, 55];
-    let masterState = createBattleState(camp, mission, unlocked);
+    let masterState = { ...createBattleState(camp, mission, unlocked), gold: [250, 250] };
     for (let t = 0; t < 25 && masterState.status === 'playing'; t++) {
       masterState = executeAiTurnActions(masterState, 0, TRAINED_WEIGHTS);
       if (masterState.status === 'playing') masterState = endPlayerTurn(masterState, TRAINED_WEIGHTS);
     }
     expect(masterState.status).toBe('victory');
 
-    let naiveState = createBattleState(camp, mission, unlocked);
+    let naiveState = { ...createBattleState(camp, mission, unlocked), gold: [250, 250] };
     for (let t = 0; t < 25 && naiveState.status === 'playing'; t++) {
       naiveState = executeAiTurnActions(naiveState, 0, NAIVE_WEIGHTS);
       if (naiveState.status === 'playing') naiveState = endPlayerTurn(naiveState, TRAINED_WEIGHTS);

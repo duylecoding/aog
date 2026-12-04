@@ -20,7 +20,7 @@ import {
 } from './engine';
 import { playTransitionSfx, useBattleCanvas, type PendingAbilityState } from './hooks/useBattleCanvas';
 import { useEnemyPlayback } from './hooks/useEnemyPlayback';
-import { TILE_H, TILE_W, tileToScreen } from './renderer';
+import { cameraTargetForTile, tileToScreen } from './renderer';
 import styles from './BattleScreen.module.css';
 
 export interface BattleScreenProps {
@@ -122,8 +122,9 @@ export function BattleScreen({
         const ay = owned.reduce((s, u) => s + u.y, 0) / owned.length;
         const { sx, sy } = tileToScreen(ax, ay, canvasCtrl.camRef.current, canvasCtrl.viewport.w, canvasCtrl.viewport.h);
         if (sx < canvasCtrl.viewport.w * 0.2 || sx > canvasCtrl.viewport.w * 0.8 || sy < canvasCtrl.viewport.h * 0.2 || sy > canvasCtrl.viewport.h * 0.8) {
-          canvasCtrl.camRef.current.x = -(ax - ay) * (TILE_W / 2);
-          canvasCtrl.camRef.current.y = -(ax + ay) * (TILE_H / 2);
+          const target = cameraTargetForTile(ax, ay);
+          canvasCtrl.camRef.current.x = target.x;
+          canvasCtrl.camRef.current.y = target.y;
         }
       }
       const tid = setTimeout(() => setTurnToast(null), 1650);
@@ -195,7 +196,7 @@ export function BattleScreen({
         onCastGodPower={() => { soundEngine.play('power'); setPendingAbility(null); setEquipmentOpen(false); applyNext(castGodPower(state)); }}
         onCancelEquipment={() => onUpdateState({ ...state, selectedEquipmentId: null })}
         onCancelAbility={handleCancelAbility} onSkipEnemyPlayback={playback.skipEnemyPlayback} onTutStep={setTutStep}
-        onEndTurn={() => { setPendingAbility(null); setEquipmentOpen(false); playback.startEnemyPlayback({ ...state, selectedUid: null, selectedPortal: null, selectedEquipmentId: null }, enemyWeights); }}
+        onEndTurn={() => { soundEngine.play('turn'); setPendingAbility(null); setEquipmentOpen(false); playback.startEnemyPlayback({ ...state, selectedUid: null, selectedPortal: null, selectedEquipmentId: null }, enemyWeights); }}
         onUndoMove={() => { setPendingAbility(null); soundEngine.play('click'); onUpdateState(undoLastMove(state)); }}
         onAiTurn={() => { setPendingAbility(null); setEquipmentOpen(false); const afterP = executeAiTurnActions(state, activePlayer); applyNext(afterP); playback.startEnemyPlayback({ ...afterP, selectedUid: null, selectedPortal: null, selectedEquipmentId: null }, enemyWeights); }}
         onCycleReadyUnit={handleCycleReadyUnit}

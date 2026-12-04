@@ -21,7 +21,7 @@ function drawSortedBorderSlabs(
   ctx: CanvasRenderingContext2D, slabs: { x: number; y: number; idx: number }[],
   cam: Camera, width: number, height: number, hw: number, hh: number,
 ): void {
-  slabs.sort((a, b) => a.x + a.y - (b.x + b.y));
+  slabs.sort((a, b) => (a.y - a.x) - (b.y - b.x));
   for (const s of slabs) {
     const { sx, sy } = tileToScreen(s.x, s.y, cam, width, height);
     if (sx < -hw * 2 || sx > width + hw * 2 || sy < -hh * 4 || sy > height + hh * 4) continue;
@@ -76,14 +76,14 @@ export function renderBattleCanvas(
   const visibility = state.fogEnabled ? computeVisibility(state) : null;
   const ov = computeTacticalOverlay(state, opts.hoveredTile, opts.abilityTargets, visibility);
 
-  // Pass 1: Back border slabs, isometric ground tiles, front border slabs
+  // Pass 1: Back border slabs (top-left y=-1, top-right x=w), isometric ground tiles, front border slabs (bottom-left x=-1, bottom-right y=h)
   const backBorder: { x: number; y: number; idx: number }[] = [];
   for (let i = -1; i <= state.w; i++) backBorder.push({ x: i, y: -1, idx: i + 1 });
-  for (let j = 0; j < state.h; j++) backBorder.push({ x: -1, y: j, idx: j + 5 });
+  for (let j = 0; j < state.h; j++) backBorder.push({ x: state.w, y: j, idx: j + 2 });
   drawSortedBorderSlabs(ctx, backBorder, cam, width, height, hw, hh);
 
   for (let y = 0; y < state.h; y++) {
-    for (let x = 0; x < state.w; x++) {
+    for (let x = state.w - 1; x >= 0; x--) {
       const { sx, sy } = tileToScreen(x, y, cam, width, height);
       if (sx < -hw * 2 || sx > width + hw * 2 || sy < -hh * 4 || sy > height + hh * 4) continue;
       drawTileGround(ctx, state, x, y, state.terrain[y * state.w + x], state.theme, sx, sy, hw, hh, opts.timeSec);
@@ -91,8 +91,8 @@ export function renderBattleCanvas(
   }
 
   const frontBorder: { x: number; y: number; idx: number }[] = [];
-  for (let j = 0; j <= state.h; j++) frontBorder.push({ x: state.w, y: j, idx: j + 2 });
-  for (let i = -1; i < state.w; i++) frontBorder.push({ x: i, y: state.h, idx: i + 7 });
+  for (let j = 0; j <= state.h; j++) frontBorder.push({ x: -1, y: j, idx: j + 5 });
+  for (let i = 0; i <= state.w; i++) frontBorder.push({ x: i, y: state.h, idx: i + 7 });
   drawSortedBorderSlabs(ctx, frontBorder, cam, width, height, hw, hh);
 
   // Pass 2: Tactical overlays, preview walk path & Bones
@@ -173,19 +173,22 @@ export function renderBattleCanvas(
       }
     }
 
-    const d = Math.max(0, Math.min(state.w + state.h - 2, Math.floor(drawX + drawY)));
+    const minDiag = -(state.w - 1);
+    const maxDiag = state.h - 1;
+    const d = Math.max(minDiag, Math.min(maxDiag, Math.floor(drawY - drawX)));
     const entry = { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing };
     const bucket = unitBuckets.get(d);
     if (bucket) bucket.push(entry);
     else unitBuckets.set(d, [entry]);
   }
 
-  const maxDiag = state.w + state.h - 2;
-  for (let d = 0; d <= maxDiag; d++) {
-    const xStart = Math.max(0, d - (state.h - 1));
-    const xEnd = Math.min(state.w - 1, d);
+  const minDiag = -(state.w - 1);
+  const maxDiag = state.h - 1;
+  for (let d = minDiag; d <= maxDiag; d++) {
+    const xStart = Math.max(0, -d);
+    const xEnd = Math.min(state.w - 1, state.h - 1 - d);
     for (let x = xStart; x <= xEnd; x++) {
-      const y = d - x;
+      const y = x + d;
       const { sx, sy } = tileToScreen(x, y, cam, width, height);
       if (sx < -hw * 2 || sx > width + hw * 2 || sy < -hh * 4 || sy > height + hh * 4) continue;
       const idx = y * state.w + x;
@@ -195,7 +198,7 @@ export function renderBattleCanvas(
 
     const bucket = unitBuckets.get(d);
     if (bucket) {
-      bucket.sort((a, b) => a.drawX + a.drawY - (b.drawX + b.drawY));
+      bucket.sort((a, b) => (a.drawY - a.drawX) - (b.drawY - b.drawX));
       for (const { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing } of bucket) {
         const { sx, sy } = tileToScreen(drawX, drawY, cam, width, height);
         drawUnit(ctx, unit, state.godId, sx, sy, hw, hh, unit.uid === state.selectedUid, ov.attackableIds.has(unit.uid), ov.supportIds.has(unit.uid), opts.timeSec, isAlly, opts.playerColor, { walkFrac, lungeX, lungeY, facing: walkFacing });

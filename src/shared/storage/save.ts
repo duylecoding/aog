@@ -1,15 +1,7 @@
-import { getCampaignStarterTrinkets } from '@/domain/trinkets';
 import type { BattleState, CampaignData, CampaignProgress, MissionDef, SaveStore } from '@/domain/types';
 
 const PROGRESS_KEY = 'aog_progress_v2';
 const QUICKSAVE_KEY = 'aog_quicksave_v2';
-
-const CAMPAIGN_GOD_BY_ID: Record<string, number> = {
-  saradomin: 0,
-  zamorak: 1,
-  guthix: 2,
-  bandos: 4,
-};
 
 export function loadProgressStore(): SaveStore {
   try {
@@ -23,24 +15,23 @@ export function loadProgressStore(): SaveStore {
 export function getCampaignProgress(
   store: SaveStore,
   campaignId: string,
-  godId?: number,
+  _godId?: number,
   missions?: MissionDef[],
 ): CampaignProgress {
-  const starters = getCampaignStarterTrinkets(godId ?? CAMPAIGN_GOD_BY_ID[campaignId] ?? -1);
   const existing = store[campaignId];
   if (!existing) {
     return {
       completedMissionIds: [],
       unlockedUnitIds: [],
-      unlockedTrinketIds: starters,
+      unlockedTrinketIds: [],
       medals: {},
     };
   }
   let unlockedTrinketIds: number[];
-  if (Array.isArray(existing.unlockedTrinketIds) && existing.unlockedTrinketIds.length > 0) {
+  if (Array.isArray(existing.unlockedTrinketIds)) {
     unlockedTrinketIds = existing.unlockedTrinketIds;
   } else {
-    const set = new Set<number>(starters);
+    const set = new Set<number>();
     if (missions && existing.completedMissionIds.length > 0) {
       const completed = new Set(existing.completedMissionIds);
       for (const m of missions) {
@@ -63,7 +54,7 @@ export function recordMissionVictory(
   completed.add(mission.id);
 
   const unlocked = new Set([...prev.unlockedUnitIds, ...mission.rewards]);
-  const unlockedTrinkets = new Set([...(prev.unlockedTrinketIds ?? getCampaignStarterTrinkets(campaign.godId))]);
+  const unlockedTrinkets = new Set([...(prev.unlockedTrinketIds ?? [])]);
   if (mission.trinket >= 0) unlockedTrinkets.add(mission.trinket);
 
   const medal: 'gold' | 'silver' | 'bronze' =

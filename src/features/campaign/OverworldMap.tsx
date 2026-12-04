@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CAMPAIGN_REGION_MAPS, SPRITE_CATALOG } from '@/shared/assets/sprite-manifest';
+import { CAMPAIGN_OVERWORLD_MAPS, CAMPAIGN_REGION_MAPS, SPRITE_CATALOG } from '@/shared/assets/sprite-manifest';
 import { TERRAIN } from '@/domain/terrain';
 import { getUnitDef } from '@/domain/units';
 import { isMissionUnlocked } from '@/shared/storage/save';
@@ -79,7 +79,7 @@ export function OverworldMap({ campaign, progress, onStartMission, onBack }: Ove
     return d !== 0 ? d : a.difficulty !== b.difficulty ? a.difficulty - b.difficulty : a.id - b.id;
   }), [campaign]);
 
-  const { nodes, edges } = useMemo(() => computeMapGraph(orderedMissions), [orderedMissions]);
+  const { nodes, edges } = useMemo(() => computeMapGraph(orderedMissions, campaign.id), [orderedMissions, campaign.id]);
   const [selectedId, setSelectedId] = useState<number>(() => orderedMissions[0]?.id ?? 0);
   const selected = orderedMissions.find((m) => m.id === selectedId) ?? orderedMissions[0];
   const selectedUnlocked = selected ? unlockAll || isMissionUnlocked(campaign, selected, progress) : false;
@@ -93,7 +93,10 @@ export function OverworldMap({ campaign, progress, onStartMission, onBack }: Ove
   const rewardUnits = (selected?.rewards ?? []).filter((id) => id >= 0).map((id) => getUnitDef(id));
   const equipmentReward = selected ? getEquipmentRewardName(selected.trinket) : null;
   const formatBadge = selected ? getBattleFormatBadge(selected) : null;
-  const regionBg = campaign.id in CAMPAIGN_REGION_MAPS ? CAMPAIGN_REGION_MAPS[campaign.id as keyof typeof CAMPAIGN_REGION_MAPS].url : undefined;
+  const overworldMapUrl = CAMPAIGN_OVERWORLD_MAPS[campaign.id];
+  const regionBg = !overworldMapUrl && campaign.id in CAMPAIGN_REGION_MAPS
+    ? CAMPAIGN_REGION_MAPS[campaign.id as keyof typeof CAMPAIGN_REGION_MAPS].url
+    : undefined;
 
   return (
     <div className={styles.shell}>
@@ -160,15 +163,18 @@ export function OverworldMap({ campaign, progress, onStartMission, onBack }: Ove
 
         <main className={styles.mapStage}>
           {viewMode === 'map' ? (
-            <div className={styles.parchmentBoard}>
+            <div className={overworldMapUrl ? styles.officialParchmentBoard : styles.parchmentBoard}>
+              {overworldMapUrl && <img className={styles.officialMapImg} src={overworldMapUrl} alt={`${campaign.name} world map`} />}
               {regionBg && <img className={styles.regionWatermark} src={regionBg} alt="" aria-hidden="true" />}
-              <img className={styles.compassWatermark} src={SPRITE_CATALOG.compassRing.url} alt="" aria-hidden="true" />
-              <svg className={styles.pathLayer} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                {edges.map(({ key, a, b }) => {
-                  const active = unlockAll || progress.completedMissionIds.includes(a.mission.id) || progress.completedMissionIds.includes(b.mission.id);
-                  return <line key={key} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={active ? styles.edgeActive : styles.edgeLocked} />;
-                })}
-              </svg>
+              {!overworldMapUrl && <img className={styles.compassWatermark} src={SPRITE_CATALOG.compassRing.url} alt="" aria-hidden="true" />}
+              {!overworldMapUrl && (
+                <svg className={styles.pathLayer} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  {edges.map(({ key, a, b }) => {
+                    const active = unlockAll || progress.completedMissionIds.includes(a.mission.id) || progress.completedMissionIds.includes(b.mission.id);
+                    return <line key={key} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={active ? styles.edgeActive : styles.edgeLocked} />;
+                  })}
+                </svg>
+              )}
               {nodes.map(({ mission: m, x, y }) => {
                 const unlocked = unlockAll || isMissionUnlocked(campaign, m, progress);
                 const done = progress.completedMissionIds.includes(m.id);
@@ -177,8 +183,9 @@ export function OverworldMap({ campaign, progress, onStartMission, onBack }: Ove
                 return (
                   <button
                     key={m.id} type="button" style={{ left: `${x}%`, top: `${y}%` }}
-                    className={`${styles.pinBtn} ${pinState} ${m.id === selected?.id ? styles.pinSelected : ''}`}
+                    className={`${styles.pinBtn} ${overworldMapUrl ? styles.officialPinBtn : ''} ${pinState} ${m.id === selected?.id ? styles.pinSelected : ''}`}
                     onClick={() => setSelectedId(m.id)} onDoubleClick={() => { if (unlocked) onStartMission(m); }}
+                    title={m.name}
                     aria-label={`${m.name} (${done ? 'Cleared' : unlocked ? 'Available' : 'Locked'})`}
                   >
                     <span className={styles.pinMarker}>{renderMedal(medal) ?? (done ? <span>✓</span> : unlocked ? <span className={styles.pinDot} /> : <span>🔒</span>)}</span>

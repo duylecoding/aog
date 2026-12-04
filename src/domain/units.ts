@@ -124,7 +124,7 @@ const RAW_UNITS: Record<number, RawUnitTuple> = {
 const ABILITY_META: Record<number, { name: string; desc: string }> = {
   0:  { name: 'Heal & Bury Bones', desc: 'Heals adjacent allies +3 str/turn and buries adjacent Bones (+1 permanent max str).' },
   1:  { name: "Nature's Might", desc: 'Passively grants +5 bonus strength to adjacent allies each turn (decays -1/turn) and cures poison & curses.' },
-  2:  { name: 'Reanimate Dead', desc: 'Automatically raises adjacent Bones into free Skeletons and fully heals adjacent Skeletons.' },
+  2:  { name: 'Reanimate Dead', desc: 'Automatically raises adjacent Bones into free Skeletons and restores HP lost to passive Undead Decay on adjacent Skeletons (does not heal battle damage).' },
   3:  { name: 'Confuse Aura', desc: 'Strips all terrain defense bonuses from enemies within 2 tiles.' },
   4:  { name: 'Paralyzing Gaze', desc: 'Paralyzes enemies within 2 tiles for 1 turn (2-turn cooldown).' },
   5:  { name: 'Battle Hymn', desc: 'Blesses adjacent allies (+20% damage).' },

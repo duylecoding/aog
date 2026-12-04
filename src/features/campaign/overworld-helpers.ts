@@ -56,7 +56,31 @@ export function getBattleFormatBadge(mission: MissionDef): string | null {
   return `${numPlayers}-Way`;
 }
 
-export function computeMapGraph(missions: MissionDef[]): { nodes: NodePos[]; edges: EdgeDef[] } {
+/** Exact percentage centroids from Jagex's 640x480 territory hit-masks (g71_f2, g71_f12, g71_f15). */
+const OFFICIAL_OVERWORLD_COORDS: Record<string, Record<number, [number, number]>> = {
+  zamorak: {
+    0: [49.4, 12.5], 1: [80.8, 26.9], 2: [65.9, 19.2], 3: [53.0, 34.0], 4: [43.3, 27.7],
+    5: [73.0, 27.3], 6: [87.2, 28.3], 7: [59.1, 27.5], 8: [37.3, 43.8], 9: [60.9, 45.0],
+    10: [49.7, 47.3], 11: [53.8, 60.0], 12: [69.4, 74.4], 13: [78.3, 74.4], 14: [37.7, 68.8],
+    15: [58.4, 71.0], 16: [59.8, 84.8],
+  },
+  saradomin: {
+    0: [78.9, 17.5], 1: [80.2, 30.6], 2: [65.0, 46.5], 3: [54.5, 36.3], 4: [44.4, 38.5],
+    5: [82.2, 45.4], 6: [90.8, 46.5], 7: [74.2, 48.8], 8: [64.4, 33.5], 9: [54.8, 50.8],
+    10: [44.5, 49.0], 11: [36.3, 55.0], 12: [65.0, 59.4], 13: [53.1, 59.4], 14: [79.2, 67.1],
+    15: [70.9, 63.5], 16: [49.2, 72.3], 17: [56.7, 71.7], 18: [71.4, 72.3], 19: [74.2, 82.5],
+    20: [65.6, 85.8],
+  },
+  guthix: {
+    0: [39.8, 55.2], 1: [36.7, 44.2], 2: [39.5, 83.1], 3: [73.6, 17.5], 4: [41.1, 68.5],
+    5: [38.3, 32.3], 6: [58.4, 83.1], 7: [82.8, 84.6], 8: [86.4, 21.0], 9: [54.8, 67.3],
+    10: [45.8, 43.5], 11: [54.1, 53.8], 12: [84.8, 34.8], 13: [68.9, 68.3], 14: [63.0, 40.4],
+    15: [80.5, 67.3], 16: [92.5, 50.6], 17: [68.6, 50.4], 18: [62.8, 25.8], 19: [91.9, 69.0],
+    20: [73.4, 32.9], 21: [80.6, 53.5],
+  },
+};
+
+export function computeMapGraph(missions: MissionDef[], campaignId?: string): { nodes: NodePos[]; edges: EdgeDef[] } {
   if (missions.length === 0) return { nodes: [], edges: [] };
   const ids = new Set(missions.map((m) => m.id));
   const adj = new Map<number, Set<number>>(missions.map((m) => [m.id, new Set()]));
@@ -64,6 +88,16 @@ export function computeMapGraph(missions: MissionDef[]): { nodes: NodePos[]; edg
     for (const nId of m.neighbors) {
       if (ids.has(nId) && nId !== m.id) { adj.get(m.id)?.add(nId); adj.get(nId)?.add(m.id); }
     }
+  }
+  const edgeIds: [number, number][] = [];
+  for (const m of missions) for (const nId of adj.get(m.id) ?? []) if (nId > m.id) edgeIds.push([m.id, nId]);
+
+  const officialCoords = campaignId ? OFFICIAL_OVERWORLD_COORDS[campaignId] : undefined;
+  if (officialCoords && missions.every((m) => officialCoords[m.id] !== undefined)) {
+    const nodes = missions.map((m) => ({ mission: m, x: officialCoords[m.id][0], y: officialCoords[m.id][1] }));
+    const nodeMap = new Map(nodes.map((n) => [n.mission.id, n]));
+    const edges = edgeIds.map(([aId, bId]) => ({ key: `${aId}-${bId}`, a: nodeMap.get(aId)!, b: nodeMap.get(bId)! }));
+    return { nodes, edges };
   }
   const roots = missions.filter((m) => m.neighbors.length === 0);
   const queue = (roots.length > 0 ? roots : [missions[0]]).map((m) => m.id);
@@ -88,8 +122,6 @@ export function computeMapGraph(missions: MissionDef[]): { nodes: NodePos[]; edg
       y: 16 + ((idx + 0.5) / list.length) * 68 + ((m.id * 11) % 5) - 2,
     }));
   }
-  const edgeIds: [number, number][] = [];
-  for (const m of missions) for (const nId of adj.get(m.id) ?? []) if (nId > m.id) edgeIds.push([m.id, nId]);
   for (let iter = 0; iter < 65; iter++) {
     for (let i = 0; i < missions.length; i++) {
       const pa = pos.get(missions[i].id)!;

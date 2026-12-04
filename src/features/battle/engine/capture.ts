@@ -82,12 +82,13 @@ export function applyCaptureStructure(
   }
 
   captureHp[idx] = remaining;
+  const progress = maxHp - remaining;
   return addBattleEvent(
     {
       ...state, captureHp, units, selectedUid: null, selectedPortal: null, undoSnapshot: null,
       lastAction: { type: 'ability', fromX: unit.x, fromY: unit.y, toX: unit.x, toY: unit.y, ts: Date.now() },
     },
-    `${unitName} is capturing ${structName} (${remaining}/${maxHp} HP left).`,
-    { x: unit.x, y: unit.y, text: `CAPTURE ${remaining}/${maxHp}`, kind: 'capture' },
+    `${unitName} is capturing ${structName} (${progress}/${maxHp}).`,
+    { x: unit.x, y: unit.y, text: `CAPTURE ${progress}/${maxHp}`, kind: 'capture' },
   );
 }

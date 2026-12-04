@@ -42,6 +42,10 @@ export function applyAuthenticTurnStart(state: BattleState, nextPlayer: number):
   const events: { log: string | null; float?: Omit<FloatingText, 'id' | 'createdAt'> }[] = [];
   const endedPlayer = state.activePlayer;
 
+  const necromancers = state.units.filter(
+    (n) => n.hp > 0 && (n.defId === UNIT_ID.NECROMANCER || n.defId === UNIT_ID.ZEMOUREGAL) && areAllies(state, n.owner, nextPlayer),
+  );
+
   let units: UnitInstance[] = state.units.map((u) => {
     if (u.hp <= 0) return u;
     if (u.owner === endedPlayer && (u.entangledTurns ?? 0) > 0) {
@@ -53,13 +57,20 @@ export function applyAuthenticTurnStart(state: BattleState, nextPlayer: number):
     const tile = state.terrain[tileIdx];
     const def = getUnitDef(u.defId);
     let hp = u.hp;
+    let decayLost = u.decayLost ?? 0;
 
     if (def.abilityId === ABILITY_ID.UNDEAD_DECAY) {
-      hp = Math.max(0, hp - 1);
-      if (hp <= 0) {
-        if (!bones.some((b) => b.x === u.x && b.y === u.y)) bones.push({ x: u.x, y: u.y });
-        delete captureHp[tileIdx];
-        events.push({ log: `${u.name || def.name} crumbled to dust.`, float: { x: u.x, y: u.y, text: '-1 KO', kind: 'damage' } });
+      const sustainedByNecro =
+        u.defId === UNIT_ID.SKELETON &&
+        necromancers.some((n) => n.uid !== u.uid && manhattan(n.x, n.y, u.x, u.y) === 1);
+      if (!sustainedByNecro) {
+        hp = Math.max(0, hp - 1);
+        decayLost += 1;
+        if (hp <= 0) {
+          if (!bones.some((b) => b.x === u.x && b.y === u.y)) bones.push({ x: u.x, y: u.y });
+          delete captureHp[tileIdx];
+          events.push({ log: `${u.name || def.name} crumbled to dust.`, float: { x: u.x, y: u.y, text: '-1 KO', kind: 'damage' } });
+        }
       }
     } else {
       const onFriendlyStruct = CAPTURABLE_TERRAINS.has(tile) && state.owners[tileIdx] >= 0 && areAllies(state, state.owners[tileIdx], nextPlayer);
@@ -74,6 +85,7 @@ export function applyAuthenticTurnStart(state: BattleState, nextPlayer: number):
     return {
       ...u,
       hp,
+      decayLost,
       moved: false,
       acted: false,
       capturedThisTurn: false,
@@ -158,11 +170,23 @@ export function applyAuthenticTurnStart(state: BattleState, nextPlayer: number):
     }
 
     if (helper.defId === UNIT_ID.NECROMANCER || helper.defId === UNIT_ID.ZEMOUREGAL) {
-      units = units.map((u) =>
-        u.hp > 0 && u.defId === UNIT_ID.SKELETON && areAllies(state, u.owner, nextPlayer) && manhattan(helper.x, helper.y, u.x, u.y) === 1 && u.hp < u.maxHp
-          ? { ...u, hp: u.maxHp }
-          : u,
-      );
+      units = units.map((u) => {
+        const lostToDecay = u.decayLost ?? 0;
+        if (
+          u.hp > 0 &&
+          u.defId === UNIT_ID.SKELETON &&
+          areAllies(state, u.owner, nextPlayer) &&
+          manhattan(helper.x, helper.y, u.x, u.y) === 1 &&
+          lostToDecay > 0
+        ) {
+          const restored = Math.min(u.maxHp - u.hp, lostToDecay);
+          if (restored > 0) {
+            events.push({ log: null, float: { x: u.x, y: u.y, text: `+${restored} DECAY`, kind: 'heal' } });
+          }
+          return { ...u, hp: u.hp + restored, decayLost: 0 };
+        }
+        return u;
+      });
       const skelDef = getUnitDef(UNIT_ID.SKELETON);
       const boneIdx = bones.findIndex((b) =>
         manhattan(helper.x, helper.y, b.x, b.y) === 1 &&
@@ -218,9 +242,10 @@ export function applyAuthenticTurnStart(state: BattleState, nextPlayer: number):
       });
     } else {
       captureHp[tileIdx] = remaining;
+      const progress = maxHp - remaining;
       events.push({
-        log: `${uName} is capturing ${sName} (${remaining}/${maxHp} HP left).`,
-        float: { x: u.x, y: u.y, text: `CAPTURE ${remaining}/${maxHp}`, kind: 'capture' },
+        log: `${uName} is capturing ${sName} (${progress}/${maxHp}).`,
+        float: { x: u.x, y: u.y, text: `CAPTURE ${progress}/${maxHp}`, kind: 'capture' },
       });
     }
     return { ...u, capturedThisTurn: true };

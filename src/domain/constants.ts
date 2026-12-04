@@ -121,7 +121,7 @@ export const MOD_FLAGS = {
 /** Core Armies of Gielinor combat & economy tuning constants */
 export const GAME_RULES = {
   BASE_MANA_INCOME: 25,
-  STARTING_MANA: 250,
+  STARTING_MANA: 150,
   STARTING_GOD_POWER: 25,
   MAX_GOD_POWER: 100,
   MAX_FACTION_RANK: 5,

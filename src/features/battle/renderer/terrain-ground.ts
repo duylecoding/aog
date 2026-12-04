@@ -12,14 +12,15 @@ function drawAutotileLayer(
   grid: MapGridRef, tx: number, ty: number, matches: (t: number) => boolean,
   x: number, y: number, w: number, h: number,
 ): void {
-  const nTR = matches(tileAt(grid, tx, ty - 1));
-  const nTL = matches(tileAt(grid, tx - 1, ty));
-  const nBL = matches(tileAt(grid, tx, ty + 1));
-  const nBR = matches(tileAt(grid, tx + 1, ty));
-  const dT = matches(tileAt(grid, tx - 1, ty - 1));
-  const dL = matches(tileAt(grid, tx - 1, ty + 1));
-  const dR = matches(tileAt(grid, tx + 1, ty - 1));
-  const dB = matches(tileAt(grid, tx + 1, ty + 1));
+  // Screen-space neighbors under authentic AoG projection: isoX = (tx + ty), isoY = (ty - tx)
+  const nTR = matches(tileAt(grid, tx + 1, ty));
+  const nTL = matches(tileAt(grid, tx, ty - 1));
+  const nBL = matches(tileAt(grid, tx - 1, ty));
+  const nBR = matches(tileAt(grid, tx, ty + 1));
+  const dT = matches(tileAt(grid, tx + 1, ty - 1));
+  const dL = matches(tileAt(grid, tx - 1, ty - 1));
+  const dR = matches(tileAt(grid, tx + 1, ty + 1));
+  const dB = matches(tileAt(grid, tx - 1, ty + 1));
 
   const quadrants: [boolean, boolean, boolean][] = [
     [nTR, nTL, dT],

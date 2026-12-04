@@ -5,11 +5,13 @@ import { getUnitDef, ROLES } from '@/domain/units';
 import { soundEngine } from '@/shared/audio/sound';
 import type { GameOptions } from '@/shared/storage/profile';
 import { coordKey, isHumanPlayer, selectTile } from '../engine';
-import { createInitialCamera, pickTileOrUnitAtScreen, renderBattleCanvas, TILE_H, TILE_W, type Camera } from '../renderer';
+import { cameraTargetForTile, createInitialCamera, pickTileOrUnitAtScreen, renderBattleCanvas, type Camera } from '../renderer';
 
 export function playTransitionSfx(prev: BattleState, next: BattleState): void {
   if (prev.status === 'playing' && next.status === 'victory') { soundEngine.play('victory'); return; }
   if (prev.status === 'playing' && next.status === 'defeat') { soundEngine.play('defeat'); return; }
+  const capturedStruct = next.owners.some((o, i) => o >= 0 && o !== prev.owners[i] && prev.terrain[i] === next.terrain[i]);
+  if (capturedStruct) soundEngine.play('capture');
   if (next.lastAction && next.lastAction.ts !== prev.lastAction?.ts) {
     if (next.lastAction.type === 'move') soundEngine.play(next.godPower > prev.godPower ? 'capture' : 'move');
     else if (next.lastAction.type === 'summon') soundEngine.play('summon');
@@ -30,7 +32,7 @@ export function playTransitionSfx(prev: BattleState, next: BattleState): void {
     }
     return;
   }
-  if (next.activePlayer === 0 && (prev.activePlayer !== 0 || next.turn > prev.turn)) soundEngine.play('turn');
+  if (isHumanPlayer(next, next.activePlayer) && (prev.activePlayer !== next.activePlayer || next.turn > prev.turn)) soundEngine.play('turn');
   else if (next.selectedUid !== null && next.selectedUid !== prev.selectedUid) soundEngine.play('select');
   else if (next.selectedPortal !== null && next.selectedPortal !== prev.selectedPortal) soundEngine.play('click');
 }
@@ -229,8 +231,9 @@ export function useBattleCanvas({
   };
 
   const focusTile = useCallback((tx: number, ty: number) => {
-    camRef.current.x = -(tx - ty) * (TILE_W / 2);
-    camRef.current.y = -(tx + ty) * (TILE_H / 2);
+    const target = cameraTargetForTile(tx, ty);
+    camRef.current.x = target.x;
+    camRef.current.y = target.y;
   }, []);
 
   return {

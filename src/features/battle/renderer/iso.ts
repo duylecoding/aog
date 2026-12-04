@@ -15,11 +15,20 @@ export const TILE_H = 32;
 export function tileToScreen(
   tx: number, ty: number, cam: Camera, viewportW: number, viewportH: number,
 ): { sx: number; sy: number } {
-  const isoX = (tx - ty) * (TILE_W / 2);
-  const isoY = (tx + ty) * (TILE_H / 2);
+  // Authentic Armies of Gielinor isometric orientation:
+  // (0,0) = left, (w-1,0) = top, (w-1,h-1) = right, (0,h-1) = bottom.
+  const isoX = (tx + ty) * (TILE_W / 2);
+  const isoY = (ty - tx) * (TILE_H / 2);
   return {
     sx: viewportW / 2 + (isoX + cam.x) * cam.zoom,
     sy: viewportH / 2 + (isoY + cam.y) * cam.zoom,
+  };
+}
+
+export function cameraTargetForTile(tx: number, ty: number): { x: number; y: number } {
+  return {
+    x: -(tx + ty) * (TILE_W / 2),
+    y: -(ty - tx) * (TILE_H / 2),
   };
 }
 
@@ -30,8 +39,8 @@ export function screenToTile(
   const isoY = (sy - viewportH / 2) / cam.zoom - cam.y;
   const halfW = TILE_W / 2;
   const halfH = TILE_H / 2;
-  const fx = (isoX / halfW + isoY / halfH) / 2;
-  const fy = (isoY / halfH - isoX / halfW) / 2;
+  const fx = (isoX / halfW - isoY / halfH) / 2;
+  const fy = (isoX / halfW + isoY / halfH) / 2;
   return { tx: Math.round(fx), ty: Math.round(fy) };
 }
 
@@ -63,7 +72,7 @@ export function pickTileOrUnitAtScreen(
     return ground;
   }
 
-  const alive = state.units.filter((u) => u.hp > 0).sort((a, b) => (b.x + b.y) - (a.x + a.y));
+  const alive = state.units.filter((u) => u.hp > 0).sort((a, b) => (b.y - b.x) - (a.y - a.x));
   const selected = state.selectedEquipmentId == null && !priorityTargets?.size && state.activePlayer === 0 && state.selectedUid !== null
     ? state.units.find((u) => u.uid === state.selectedUid && u.owner === 0 && u.hp > 0)
     : undefined;
@@ -100,7 +109,8 @@ export function createInitialCamera(
   const zoom = Math.max(0.75, Math.min(1.25, mapW <= 20 ? Math.max(fitZoom, 0.92) : Math.max(fitZoom, 0.82)));
   const fx = focus ? focus.x : (mapW - 1) / 2;
   const fy = focus ? focus.y : (mapH - 1) / 2;
-  return { x: -(fx - fy) * (TILE_W / 2), y: -(fx + fy) * (TILE_H / 2), zoom };
+  const target = cameraTargetForTile(fx, fy);
+  return { x: target.x, y: target.y, zoom };
 }
 
 export function traceDiamond(ctx: CanvasRenderingContext2D, cx: number, cy: number, hw: number, hh: number): void {

@@ -99,6 +99,7 @@ export interface UnitInstance {
   blessed: boolean;
   cursed: boolean;
   poisoned?: boolean;
+  decayLost?: number;
   druidBuff?: number;
   entangledTurns?: number;
   shielded?: boolean;
