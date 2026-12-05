@@ -134,20 +134,10 @@ export function isPortalContested(state: BattleState, px: number, py: number, po
   return Boolean(occ && !areAllies(state, occ.owner, owner));
 }
 
-/** Finds free tiles on or adjacent to a portal where a newly summoned unit can spawn. */
+/** Authentic AoG: a portal can only summon when `(px, py)` itself is unoccupied (neither friendly nor enemy unit on it). */
 export function getPortalSpawnTiles(state: BattleState, px: number, py: number, defId: number): TileCoord[] {
-  if (isPortalContested(state, px, py)) return [];
+  if (px < 0 || py < 0 || px >= state.w || py >= state.h) return [];
+  if (getUnitAt(state, px, py)) return [];
   const def = getUnitDef(defId);
-  const candidates: TileCoord[] = [
-    { x: px, y: py },
-    { x: px + 1, y: py },
-    { x: px - 1, y: py },
-    { x: px, y: py + 1 },
-    { x: px, y: py - 1 },
-  ];
-  return candidates.filter((c) => {
-    if (c.x < 0 || c.y < 0 || c.x >= state.w || c.y >= state.h) return false;
-    if (getUnitAt(state, c.x, c.y)) return false;
-    return getMoveCost(def, state.terrain[c.y * state.w + c.x]) >= 0;
-  });
+  return getMoveCost(def, state.terrain[py * state.w + px]) >= 0 ? [{ x: px, y: py }] : [];
 }

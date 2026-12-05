@@ -335,6 +335,10 @@ describe('Authentic Armies of Gielinor Rules', () => {
     expect(getEffectiveFactionRank(state, 0, 0)).toBe(2);
     expect(getEffectiveFactionRank(state, 0, -1)).toBe(2);
     expect(canSummonUnitByRank(state, 0, 16)).toBe(true);
+    // Portal (2,2) is occupied by the freshly summoned Paladin — cannot summon until it moves off
+    expect(summonUnitAtPortal(state, 2, 2, 16)).toBe(state);
+    const summonedPaladin = state.units.find((u) => u.x === 2 && u.y === 2)!;
+    state = moveUnit(state, summonedPaladin.uid, 2, 3);
     state = summonUnitAtPortal(state, 2, 2, 16);
     expect(getEffectiveFactionRank(state, 0, 0)).toBe(3);
 

@@ -96,7 +96,7 @@ export function PortalSummonModal({ state, portal, onSummon, onClose }: PortalSu
         ? `Requires Rank ${def.level} with any God (current max Rank ${curRank})`
         : `Requires ${godName} Rank ${def.level} — summon a Lv ${curRank} ${godName} unit to rank up`
       : !hasTile
-        ? 'No free adjacent tile to spawn'
+        ? 'Portal tile is occupied — move unit off first'
         : !canAfford
           ? `Requires ${def.cost} Mana`
           : `Summon ${def.name} (${def.cost} Mana)${ranksUp ? ` · Ranks up ${godName} to Lv ${curRank + 1}!` : ''}`;

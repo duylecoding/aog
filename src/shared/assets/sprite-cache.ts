@@ -3,9 +3,38 @@ import { SPRITE_CATALOG } from './sprite-manifest';
 interface CachedImage {
   img: HTMLImageElement;
   status: 'loading' | 'loaded' | 'error';
+  footFrac?: number;
 }
 
 const imageCache = new Map<string, CachedImage>();
+let probeCanvas: HTMLCanvasElement | null = null;
+
+function measureFootFrac(img: HTMLImageElement): number {
+  const w = img.naturalWidth;
+  const h = img.naturalHeight;
+  if (w <= 0 || h <= 0 || typeof document === 'undefined') return 0.9;
+  try {
+    if (!probeCanvas) probeCanvas = document.createElement('canvas');
+    probeCanvas.width = w;
+    probeCanvas.height = h;
+    const ctx = probeCanvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return 0.9;
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0);
+    const data = ctx.getImageData(0, 0, w, h).data;
+    for (let y = h - 1; y >= 0; y--) {
+      const rowStart = y * w * 4;
+      for (let x = 0; x < w; x++) {
+        if (data[rowStart + x * 4 + 3] > 20) {
+          return (y + 1) / h;
+        }
+      }
+    }
+  } catch {
+    return 0.9;
+  }
+  return 0.9;
+}
 
 const SPECIAL_PORTRAIT_MAP: Record<number, number> = {
   75: 34, // Deployed Dwarf Cannon -> Dwarf Cannon
@@ -44,6 +73,9 @@ export function getSpriteImage(url: string): HTMLImageElement | null {
 
   img.onload = () => {
     entry.status = img.naturalWidth > 0 ? 'loaded' : 'error';
+    if (entry.status === 'loaded' && url.includes('/units/u_')) {
+      entry.footFrac = measureFootFrac(img);
+    }
   };
   img.onerror = () => {
     entry.status = 'error';
@@ -71,4 +103,14 @@ export function getUnitFigureImage(defId: number, back = false): HTMLImageElemen
     if (backImg) return backImg;
   }
   return getSpriteImage(getUnitFigureUrl(defId, false));
+}
+
+/** Returns the exact normalized Y coordinate (0..1) of the sprite's lowest opaque pixel so feet plant cleanly on the tile shadow. */
+export function getUnitFigureFootFrac(defId: number, back = false): number {
+  if (back) {
+    const backEntry = imageCache.get(getUnitFigureUrl(defId, true));
+    if (backEntry?.status === 'loaded' && backEntry.footFrac !== undefined) return backEntry.footFrac;
+  }
+  const frontEntry = imageCache.get(getUnitFigureUrl(defId, false));
+  return frontEntry?.footFrac ?? 0.9;
 }

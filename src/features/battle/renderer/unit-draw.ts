@@ -1,7 +1,7 @@
 import { UNIT_ID } from '@/domain/constants';
 import type { UnitFacing, UnitInstance } from '@/domain/types';
 import { getUnitDef, ROLES, UNIT_FLAGS } from '@/domain/units';
-import { getUnitFigureImage } from '@/shared/assets/sprite-cache';
+import { getUnitFigureFootFrac, getUnitFigureImage } from '@/shared/assets/sprite-cache';
 import { getEffectiveStrength } from '../engine';
 import { getFactionColor } from './terrain-palette';
 
@@ -154,12 +154,13 @@ export function drawUnit(
   const pivotX = cx + lungeX;
   const pivotY = footY + lungeY - hoverLift - strideLift;
   if (figure) {
+    const footFrac = getUnitFigureFootFrac(def.id, isBack);
     ctx.save();
     if (isSpent && 'filter' in ctx) ctx.filter = 'saturate(0.32) brightness(0.68)';
     ctx.translate(pivotX, pivotY);
     if (tiltRad !== 0) ctx.rotate(tiltRad);
     ctx.transform(scaleX * (flipX ? -1 : 1), 0, skewX, scaleY, 0, 0);
-    ctx.drawImage(figure, -figSize * 0.5, -figSize * 0.9, figSize, figSize);
+    ctx.drawImage(figure, -figSize * 0.5, -figSize * footFrac + hh * 0.1, figSize, figSize);
     ctx.restore();
   } else {
     ctx.fillStyle = teamCol;

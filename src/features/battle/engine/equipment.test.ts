@@ -223,6 +223,8 @@ describe('Authentic Equipment / Trinkets Engine & Save Persistence', () => {
       owners: Object.assign(new Array<number>(196).fill(-1), { [3 * 14 + 3]: 0 }),
       units: [unit(1, UNIT_ID.PALADIN, 0, 3, 3, 10, { acted: true }), unit(2, UNIT_ID.GOBLIN, 1, 9, 9, 5)],
     };
-    expect(selectTile(spentOnPortal, 3, 3).selectedPortal).toEqual({ x: 3, y: 3 });
+    // Authentic AoG: a portal occupied by any unit (even a spent ally) cannot be opened/used to summon
+    expect(selectTile(spentOnPortal, 3, 3).selectedPortal).toBeNull();
+    expect(selectTile(spentOnPortal, 3, 3).selectedUid).toBe(1);
   });
 });

@@ -126,12 +126,16 @@ export function scoreCandidateTile(ctx: TileScoreContext, x: number, y: number):
   else if (smoked && def.minRange <= 1 && enemies.some((e) => getUnitDef(e.defId).maxRange >= 2)) score += 12;
 
   const isCapturer = canUnitCapture(def);
+  const isPortal = tileType === TERRAIN.PORTAL || tileType === TERRAIN.TEMP_PORTAL;
   const isRivalOrNeutral = state.owners[idx] < 0 || !areAllies(state, state.owners[idx], playerIdx);
-  if (isCapturer && CAPTURABLE_TERRAINS.has(tileType) && isRivalOrNeutral) {
-    const isPortal = tileType === TERRAIN.PORTAL || tileType === TERRAIN.TEMP_PORTAL;
+  if (isPortal && !isRivalOrNeutral && !state.fixedArmy) {
+    // Never park on your own/allied portal and block summoning
+    score -= 48;
+  } else if (isCapturer && CAPTURABLE_TERRAINS.has(tileType) && isRivalOrNeutral) {
     score += isPortal ? w.portalCaptureBonus : tileType === TERRAIN.TOWER || tileType === TERRAIN.TEMPLE ? w.villageCaptureBonus + 14 : w.villageCaptureBonus;
-  } else if (!isCapturer && (tileType === TERRAIN.PORTAL || tileType === TERRAIN.TEMP_PORTAL) && state.owners[idx] >= 0 && !areAllies(state, state.owners[idx], playerIdx)) {
-    score += 14;
+  } else if (!isCapturer && isPortal && state.owners[idx] >= 0 && !areAllies(state, state.owners[idx], playerIdx)) {
+    // Standing on an enemy portal deals 5 damage/turn
+    score -= unit.hp <= GAME_RULES.UNOWNED_PORTAL_DAMAGE ? 44 : 18;
   }
 
   if (isVipBoss && hasLivingGuards) {

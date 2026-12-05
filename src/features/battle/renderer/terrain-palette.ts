@@ -29,7 +29,7 @@ const FACTION_FLAGS = ['#4ca2ff', '#e04f4f', '#52c46c', '#e6b84c', '#b774f2'];
 const GOD_FLAG_PALETTES: Partial<Record<number, string[]>> = {
   [GOD_ID.ZAMORAK]: ['#e54d4d', '#4ca2ff', '#52c46c', '#e6b84c', '#b774f2'],
   [GOD_ID.GUTHIX]: ['#4cc970', '#e04f4f', '#4ca2ff', '#e6b84c', '#b774f2'],
-  [GOD_ID.BANDOS]: ['#e5a034', '#e04f4f', '#52c46c', '#4ca2ff', '#b774f2'],
+  [GOD_ID.BANDOS]: ['#e5a034', '#9ba3ae', '#52c46c', '#4ca2ff', '#b774f2'],
 };
 const ALLIED_NPC_COLOR = '#4fd4e8';
 
