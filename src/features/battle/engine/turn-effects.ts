@@ -3,7 +3,7 @@ import { CAPTURABLE_TERRAINS, getMoveCost, getStructureMaxHp, getTerrainIncome, 
 import type { BattleState, FloatingText, UnitInstance } from '@/domain/types';
 import { canUnitCapture, getUnitDef } from '@/domain/units';
 import { addBattleEvent, getPlayerManaIncome } from './capture';
-import { getEffectiveStrength } from './combat';
+import { applyBuffedDamage, getEffectiveStrength } from './combat';
 import { areAllies, manhattan } from './grid';
 import { evaluateOutcome, facingFromDelta } from './state';
 
@@ -251,6 +251,35 @@ export function applyAuthenticTurnStart(state: BattleState, nextPlayer: number):
     return { ...u, capturedThisTurn: true };
   });
 
+  // Authentic AoG: standing on an active enemy-owned Portal deals 5 damage per turn (neutral unclaimed portals do not burn).
+  let portalKilled = false;
+  units = units.map((u) => {
+    if (u.hp <= 0 || u.owner !== nextPlayer) return u;
+    const tileIdx = u.y * state.w + u.x;
+    const tile = state.terrain[tileIdx];
+    if (tile !== TERRAIN.PORTAL && tile !== TERRAIN.TEMP_PORTAL) return u;
+    const own = owners[tileIdx];
+    if (own < 0 || areAllies(state, own, nextPlayer)) return u;
+
+    const after = applyBuffedDamage(u.hp, u.druidBuff, GAME_RULES.UNOWNED_PORTAL_DAMAGE);
+    const uName = u.name || getUnitDef(u.defId).name;
+    if (after.hp <= 0) {
+      portalKilled = true;
+      if (!bones.some((b) => b.x === u.x && b.y === u.y)) bones.push({ x: u.x, y: u.y });
+      delete captureHp[tileIdx];
+      events.push({
+        log: `${uName} was destroyed by enemy Portal energy (-${GAME_RULES.UNOWNED_PORTAL_DAMAGE} HP)!`,
+        float: { x: u.x, y: u.y, text: `-${GAME_RULES.UNOWNED_PORTAL_DAMAGE} KO`, kind: 'damage' },
+      });
+      return { ...u, hp: 0, druidBuff: 0 };
+    }
+    events.push({
+      log: `${uName} took ${GAME_RULES.UNOWNED_PORTAL_DAMAGE} damage from standing on an enemy Portal.`,
+      float: { x: u.x, y: u.y, text: `-${GAME_RULES.UNOWNED_PORTAL_DAMAGE} PORTAL`, kind: 'damage' },
+    });
+    return { ...u, hp: after.hp, druidBuff: after.druidBuff };
+  });
+
   let next: BattleState = {
     ...state, activePlayer: nextPlayer, turn: nextTurn, gold, owners, bones, captureHp, nextUid,
     units: [...units, ...newlySpawned],
@@ -259,5 +288,5 @@ export function applyAuthenticTurnStart(state: BattleState, nextPlayer: number):
     selectedUid: null, selectedPortal: null, selectedEquipmentId: null, undoSnapshot: null, lastAction: null, activeWalk: null,
   };
   for (const ev of events) next = addBattleEvent(next, ev.log, ev.float);
-  return poisonKilled || capturedAny ? evaluateOutcome(next) : next;
+  return poisonKilled || capturedAny || portalKilled ? evaluateOutcome(next) : next;
 }

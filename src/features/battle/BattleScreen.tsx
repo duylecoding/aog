@@ -14,7 +14,7 @@ import { EquipmentDrawer } from './components/EquipmentDrawer';
 import { PortalSummonModal } from './components/PortalSummonModal';
 import { UnitCard } from './components/UnitCard';
 import {
-  areAllies, castGodPower, executeSpecialAction, getAttackableTargets,
+  areAllies, executeSpecialAction, getAttackableTargets,
   getAvailableSpecialActions, getEquipmentTargets, getPlayerManaIncome, getUnitAt, isHumanPlayer, previewCombat,
   summonUnitAtPortal, undoLastMove, useEquipment,
 } from './engine';
@@ -196,7 +196,6 @@ export function BattleScreen({
         pendingAbilityLabel={pendingAbility?.label} selectedEquipTargetsCount={selectedEquipTargets.length}
         enemyTurnActive={playback.enemyTurnActive} turnToast={turnToast} tutorialMode={tutorialMode} tutStep={tutStep}
         onToggleEquipment={() => { soundEngine.play('click'); setEquipmentOpen((o) => !o); }}
-        onCastGodPower={() => { soundEngine.play('power'); setPendingAbility(null); setEquipmentOpen(false); applyNext(castGodPower(state)); }}
         onCancelEquipment={() => onUpdateState({ ...state, selectedEquipmentId: null })}
         onCancelAbility={handleCancelAbility} onSkipEnemyPlayback={playback.skipEnemyPlayback} onTutStep={setTutStep}
         onEndTurn={() => { soundEngine.play('turn'); setPendingAbility(null); setEquipmentOpen(false); playback.startEnemyPlayback({ ...state, selectedUid: null, selectedPortal: null, selectedEquipmentId: null }, enemyWeights); }}

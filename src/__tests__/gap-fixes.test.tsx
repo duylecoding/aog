@@ -7,7 +7,7 @@ import { TERRAIN } from '@/domain/terrain';
 import type { BattleState, CampaignData } from '@/domain/types';
 import { endPlayerTurn, executeAiTurnActions } from '@/features/battle/ai';
 import { BattleScreen } from '@/features/battle/BattleScreen';
-import { createBattleState, getMoveAndAttackTargets, getPortalSpawnTiles, previewCombat, selectTile, summonUnitAtPortal, useEquipment } from '@/features/battle/engine';
+import { createBattleState, getMoveAndAttackTargets, getPortalSpawnTiles, previewCombat, selectTile, startTurnForPlayer, summonUnitAtPortal, useEquipment } from '@/features/battle/engine';
 import { createInitialCamera, pickTileOrUnitAtScreen, tileToScreen } from '@/features/battle/renderer/iso';
 import { OptionsModal } from '@/features/options/OptionsModal';
 import { DEFAULT_OPTIONS } from '@/shared/storage/profile';
@@ -265,9 +265,41 @@ describe('Gap Fixes: Clone Spells, AI Specials, Options, Hotseat & Battle UX', (
     fireEvent.keyDown(window, { key: 'Tab' });
     expect(latest.selectedUid).toBe(2);
 
-    // God Power button is active at 100%
-    fireEvent.click(screen.getByRole('button', { name: /Warcry of Bandos/i }));
-    expect(latest.godPower).toBe(0);
-    expect(latest.units.find((u) => u.uid === 1)?.blessed).toBe(true);
+    // Non-authentic God Power button (e.g. Warcry of Bandos) is not shown in battle HUD
+    expect(screen.queryByRole('button', { name: /Warcry of Bandos/i })).toBeNull();
+  });
+
+  it('standing on an enemy-owned Portal deals 5 damage per turn at turn start, while neutral and owned Portals do not', () => {
+    const terrain = new Array<number>(100).fill(TERRAIN.OPEN);
+    terrain[2 * 10 + 2] = TERRAIN.PORTAL; // enemy portal (Paladin)
+    terrain[3 * 10 + 3] = TERRAIN.PORTAL; // enemy portal (5-HP Goblin)
+    terrain[4 * 10 + 4] = TERRAIN.PORTAL; // neutral unclaimed portal (Barbarian)
+    terrain[6 * 10 + 6] = TERRAIN.PORTAL; // player-owned portal
+    const owners = new Array<number>(100).fill(-1);
+    owners[2 * 10 + 2] = 1;
+    owners[3 * 10 + 3] = 1;
+    owners[6 * 10 + 6] = 0;
+
+    const state = makeSandbox({
+      terrain,
+      owners,
+      units: [
+        { uid: 1, defId: UNIT_ID.PALADIN, owner: 0, x: 2, y: 2, hp: 10, maxHp: 10, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        { uid: 2, defId: UNIT_ID.GOBLIN, owner: 0, x: 3, y: 3, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        { uid: 5, defId: UNIT_ID.BARBARIAN, owner: 0, x: 4, y: 4, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        { uid: 3, defId: UNIT_ID.PALADIN, owner: 0, x: 6, y: 6, hp: 8, maxHp: 10, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        { uid: 4, defId: UNIT_ID.GOBLIN, owner: 1, x: 9, y: 9, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+      ],
+    });
+
+    const next = startTurnForPlayer(state, 0);
+    // Paladin on enemy Portal takes 5 dmg (10 -> 5)
+    expect(next.units.find((u) => u.uid === 1)?.hp).toBe(5);
+    // 5-HP Goblin on enemy Portal takes 5 dmg and dies (5 -> 0)
+    expect(next.units.find((u) => u.uid === 2)?.hp).toBe(0);
+    // Barbarian capturing a neutral Portal takes 0 portal damage (5 -> 5)
+    expect(next.units.find((u) => u.uid === 5)?.hp).toBe(5);
+    // Paladin on owned Portal takes no portal damage and regens +2 HP (8 -> 10)
+    expect(next.units.find((u) => u.uid === 3)?.hp).toBe(10);
   });
 });

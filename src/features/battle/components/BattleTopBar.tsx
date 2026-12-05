@@ -1,4 +1,3 @@
-import { getGodInfo } from '@/domain/gods';
 import { DEFAULT_COAT_OF_ARMS, type CoatOfArmsConfig } from '@/domain/heraldry';
 import { getTrinket } from '@/domain/trinkets';
 import { TUTORIAL_STEPS } from '@/domain/tutorial';
@@ -26,7 +25,6 @@ interface BattleTopBarProps {
   tutorialMode?: boolean;
   tutStep?: number;
   onToggleEquipment?: () => void;
-  onCastGodPower?: () => void;
   onCancelEquipment?: () => void;
   onCancelAbility?: () => void;
   onSkipEnemyPlayback?: () => void;
@@ -46,7 +44,7 @@ interface BattleTopBarProps {
 export function BattleTopBar({
   state, manaIncome, readyCount, isOpponentTurn, isEquipmentOpen = false, muted, coatOfArms, commanderName,
   pendingAbilityLabel, selectedEquipTargetsCount = 0, enemyTurnActive, turnToast,
-  tutorialMode, tutStep = 0, onToggleEquipment, onCastGodPower, onCancelEquipment, onCancelAbility, onSkipEnemyPlayback, onTutStep,
+  tutorialMode, tutStep = 0, onToggleEquipment, onCancelEquipment, onCancelAbility, onSkipEnemyPlayback, onTutStep,
   onEndTurn, onUndoMove, onAiTurn, onCycleReadyUnit, onZoom, onResetCamera,
   onToggleMute, onOpenOptions, onRestart, onExit,
 }: BattleTopBarProps) {
@@ -85,22 +83,6 @@ export function BattleTopBar({
           <button type="button" className={styles.toolBtn} disabled={!state.undoSnapshot || state.status !== 'playing' || isOpponentTurn} onClick={onUndoMove}>
             Undo Move
           </button>
-          {onCastGodPower && (() => {
-            const god = getGodInfo(state.godId);
-            const gpReady = state.godPower >= 100 && state.status === 'playing' && !isOpponentTurn;
-            return (
-              <button
-                type="button"
-                disabled={!gpReady}
-                title={`${god.powerName} (${state.godPower}/100 Favour): ${god.powerDesc}`}
-                className={`${barStyles.equipToggleBtn} ${gpReady ? barStyles.equipToggleActive : ''}`}
-                onClick={onCastGodPower}
-              >
-                <span aria-hidden="true">⚡</span>
-                <span>{gpReady ? god.powerName : `${state.godPower}%`}</span>
-              </button>
-            );
-          })()}
           {equipmentIds.length > 0 && onToggleEquipment && (
             <button
               type="button"
