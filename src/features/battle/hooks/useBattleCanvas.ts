@@ -199,8 +199,11 @@ export function useBattleCanvas({
     if (e.button === 2) {
       if (pendingAbilityRef.current) {
         onCancelAbilityRef.current?.();
-      } else if (!isOpponentTurn && isHumanPlayer(stateRef.current, stateRef.current.activePlayer) && stateRef.current.selectedEquipmentId != null) {
-        onUpdateState({ ...stateRef.current, selectedEquipmentId: null });
+      } else if (!isOpponentTurn && isHumanPlayer(stateRef.current, stateRef.current.activePlayer)) {
+        const cur = stateRef.current;
+        if (cur.selectedEquipmentId != null || cur.selectedUid !== null || cur.selectedPortal !== null) {
+          onUpdateState({ ...cur, selectedEquipmentId: null, selectedUid: null, selectedPortal: null });
+        }
       }
       return;
     }

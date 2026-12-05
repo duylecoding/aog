@@ -183,7 +183,10 @@ export function BattleScreen({
         onPointerUp={canvasCtrl.handlePointerUp}
         onContextMenu={(e) => {
           if (pendingAbility) { e.preventDefault(); setPendingAbility(null); }
-          else if (state.selectedEquipmentId != null) { e.preventDefault(); onUpdateState({ ...state, selectedEquipmentId: null }); }
+          else if (state.selectedEquipmentId != null || state.selectedUid !== null || state.selectedPortal !== null) {
+            e.preventDefault();
+            onUpdateState({ ...state, selectedEquipmentId: null, selectedUid: null, selectedPortal: null });
+          }
         }}
         onWheel={canvasCtrl.handleWheel}
       />

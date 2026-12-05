@@ -152,27 +152,32 @@ describe('Gap Fixes: Clone Spells, AI Specials, Options, Hotseat & Battle UX', (
     expect(selectTile(selEnemy, 4, 4).selectedUid).toBeNull();
   });
 
-  it('clicking another friendly unit sprite (or own sprite head) selects/deselects it instead of moving behind it', () => {
+  it('reachable blue tile behind another unit is clickable to move, while clicking the other unit tile selects it', () => {
     const state = makeSandbox({
       selectedUid: 1,
       units: [
         { uid: 1, defId: UNIT_ID.PALADIN, owner: 0, x: 4, y: 4, hp: 10, maxHp: 10, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
-        { uid: 2, defId: UNIT_ID.MONK, owner: 0, x: 6, y: 4, hp: 10, maxHp: 10, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        { uid: 2, defId: UNIT_ID.MONK, owner: 0, x: 5, y: 4, hp: 10, maxHp: 10, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
         { uid: 3, defId: UNIT_ID.GOBLIN, owner: 1, x: 9, y: 9, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
       ],
     });
     const cam = createInitialCamera(state.w, state.h, 1000, 700, { x: 5, y: 4 });
-    // Click near the Monk's upper torso/head (overlapping the empty reachable tile behind it)
-    const monkPt = tileToScreen(6, 4, cam, 1000, 700);
-    const pickedAlly = pickTileOrUnitAtScreen(state, monkPt.sx, monkPt.sy - 26 * cam.zoom, cam, 1000, 700);
-    expect(pickedAlly).toEqual({ tx: 6, ty: 4 });
+    // Empty reachable tile (6,3) directly behind the Monk at (5,4) -> not blocked by Monk's sprite
+    const behindPt = tileToScreen(6, 3, cam, 1000, 700);
+    const pickedBehind = pickTileOrUnitAtScreen(state, behindPt.sx, behindPt.sy, cam, 1000, 700);
+    expect(pickedBehind).toEqual({ tx: 6, ty: 3 });
+
+    // Clicking the Monk's own tile (5,4) selects the Monk without moving the Paladin
+    const monkPt = tileToScreen(5, 4, cam, 1000, 700);
+    const pickedAlly = pickTileOrUnitAtScreen(state, monkPt.sx, monkPt.sy, cam, 1000, 700);
+    expect(pickedAlly).toEqual({ tx: 5, ty: 4 });
     const afterAllyClick = selectTile(state, pickedAlly.tx, pickedAlly.ty);
     expect(afterAllyClick.selectedUid).toBe(2);
     expect(afterAllyClick.units.find((u) => u.uid === 1)?.moved).toBe(false);
 
-    // Click near the selected Paladin's own head -> should pick (4,4) and deselect, NOT move behind its head
+    // Clicking the selected Paladin's own tile (4,4) deselects it without moving
     const palPt = tileToScreen(4, 4, cam, 1000, 700);
-    const pickedSelf = pickTileOrUnitAtScreen(state, palPt.sx, palPt.sy - 26 * cam.zoom, cam, 1000, 700);
+    const pickedSelf = pickTileOrUnitAtScreen(state, palPt.sx, palPt.sy, cam, 1000, 700);
     expect(pickedSelf).toEqual({ tx: 4, ty: 4 });
     const afterSelfClick = selectTile(state, pickedSelf.tx, pickedSelf.ty);
     expect(afterSelfClick.selectedUid).toBeNull();

@@ -89,14 +89,14 @@ export function pickTileOrUnitAtScreen(
     }
     const targetAtGround = alive.find((u) => u.x === ground.tx && u.y === ground.ty && targetIds.has(u.uid));
     if (targetAtGround) return ground;
+
+    // Reachable empty blue tiles always win over non-target unit sprites sticking up from tiles in front
+    const grid = computeWalkingGrid(state, selected);
+    if (grid.costs.has(coordKey(ground.tx, ground.ty))) return ground;
   }
 
   for (const unit of alive) {
     if (hitTestUnit(unit, sx, sy, cam, viewportW, viewportH)) return { tx: unit.x, ty: unit.y };
-  }
-  if (selected) {
-    const grid = computeWalkingGrid(state, selected);
-    if (grid.costs.has(coordKey(ground.tx, ground.ty))) return ground;
   }
   return ground;
 }
