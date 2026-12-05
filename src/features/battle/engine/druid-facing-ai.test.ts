@@ -8,7 +8,7 @@ import {
   attackUnit, captureStructure, createBattleState, executeSpecialAction,
   facingFromDelta, getAttackableTargets, getAvailableSpecialActions,
   getEffectiveStrength, isTileSmoked, moveUnit, startTurnForPlayer,
-  summonUnitAtPortal, useSupportAbility,
+  summonUnitAtPortal,
 } from './index';
 
 const BANDOS = bandosRaw as unknown as CampaignData;
@@ -67,8 +67,7 @@ describe('4-Dir Facing, Druid +5 PWR Aura, Bandos Specials & Multi-Faction AI', 
     expect(state.units.find((u) => u.uid === 1)?.facing).toBe('se');
     expect(state.units.find((u) => u.uid === 3)?.facing).toBe('nw');
 
-    state = { ...state, units: state.units.map((u) => (u.uid === 1 ? { ...u, hp: 5 } : u)) };
-    state = useSupportAbility(state, 2, 1);
+    state = moveUnit(state, 2, 5, 4);
     expect(state.units.find((u) => u.uid === 2)?.facing).toBe('se');
 
     state = summonUnitAtPortal(state, 5, 5, UNIT_ID.GOBLIN);

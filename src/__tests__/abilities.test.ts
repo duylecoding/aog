@@ -12,7 +12,6 @@ import {
   startTurnForPlayer,
   summonUnitAtPortal,
   undoLastMove,
-  useSupportAbility,
 } from '@/features/battle/engine';
 import { previewCombat } from '@/features/battle/engine';
 import { computeVisibility } from '@/features/battle/engine';
@@ -130,12 +129,16 @@ describe('AoG Tactical Parity: Teams, Abilities, Passives, Fog & Undo', () => {
     expect(grid.costs.has(coordKey(3, 2))).toBe(false);
     expect(grid.costs.has(coordKey(4, 2))).toBe(true);
 
-    // Monk can heal & bless injured allied P2
+    // Authentic AoG: Monk is passive-only (heals adjacent allies at turn start, no active cast on click)
     const sup = getSupportTargets(state, p0Monk);
-    expect(sup.mode).toBe('heal');
-    expect(sup.targets.some((t) => t.uid === p2Ally.uid)).toBe(true);
-    state = useSupportAbility(state, p0Monk.uid, p2Ally.uid);
-    expect(state.units.find((u) => u.uid === p2Ally.uid)?.blessed).toBe(true);
+    expect(sup.mode).toBeNull();
+    expect(sup.targets).toHaveLength(0);
+    const adjState = {
+      ...state,
+      units: state.units.map((u) => (u.uid === p0Monk.uid ? { ...u, x: 3, y: 3 } : u.uid === p2Ally.uid ? { ...u, hp: 6 } : u)),
+    };
+    const afterStart = startTurnForPlayer(adjState, 0);
+    expect(afterStart.units.find((u) => u.uid === p2Ally.uid)!.hp).toBe(9);
 
     // Shared Fog of War vision around P2 unit at (3,2) and P2 tile at (9,9)
     const vis = computeVisibility(state, 0);

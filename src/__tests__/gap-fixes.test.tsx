@@ -8,6 +8,7 @@ import type { BattleState, CampaignData } from '@/domain/types';
 import { endPlayerTurn, executeAiTurnActions } from '@/features/battle/ai';
 import { BattleScreen } from '@/features/battle/BattleScreen';
 import { createBattleState, getMoveAndAttackTargets, getPortalSpawnTiles, previewCombat, selectTile, summonUnitAtPortal, useEquipment } from '@/features/battle/engine';
+import { createInitialCamera, pickTileOrUnitAtScreen, tileToScreen } from '@/features/battle/renderer/iso';
 import { OptionsModal } from '@/features/options/OptionsModal';
 import { DEFAULT_OPTIONS } from '@/shared/storage/profile';
 
@@ -149,6 +150,33 @@ describe('Gap Fixes: Clone Spells, AI Specials, Options, Hotseat & Battle UX', (
     const selEnemy = selectTile(contested, 4, 4);
     expect(selEnemy.selectedUid).toBe(2);
     expect(selectTile(selEnemy, 4, 4).selectedUid).toBeNull();
+  });
+
+  it('clicking another friendly unit sprite (or own sprite head) selects/deselects it instead of moving behind it', () => {
+    const state = makeSandbox({
+      selectedUid: 1,
+      units: [
+        { uid: 1, defId: UNIT_ID.PALADIN, owner: 0, x: 4, y: 4, hp: 10, maxHp: 10, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        { uid: 2, defId: UNIT_ID.MONK, owner: 0, x: 6, y: 4, hp: 10, maxHp: 10, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        { uid: 3, defId: UNIT_ID.GOBLIN, owner: 1, x: 9, y: 9, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+      ],
+    });
+    const cam = createInitialCamera(state.w, state.h, 1000, 700, { x: 5, y: 4 });
+    // Click near the Monk's upper torso/head (overlapping the empty reachable tile behind it)
+    const monkPt = tileToScreen(6, 4, cam, 1000, 700);
+    const pickedAlly = pickTileOrUnitAtScreen(state, monkPt.sx, monkPt.sy - 26 * cam.zoom, cam, 1000, 700);
+    expect(pickedAlly).toEqual({ tx: 6, ty: 4 });
+    const afterAllyClick = selectTile(state, pickedAlly.tx, pickedAlly.ty);
+    expect(afterAllyClick.selectedUid).toBe(2);
+    expect(afterAllyClick.units.find((u) => u.uid === 1)?.moved).toBe(false);
+
+    // Click near the selected Paladin's own head -> should pick (4,4) and deselect, NOT move behind its head
+    const palPt = tileToScreen(4, 4, cam, 1000, 700);
+    const pickedSelf = pickTileOrUnitAtScreen(state, palPt.sx, palPt.sy - 26 * cam.zoom, cam, 1000, 700);
+    expect(pickedSelf).toEqual({ tx: 4, ty: 4 });
+    const afterSelfClick = selectTile(state, pickedSelf.tx, pickedSelf.ty);
+    expect(afterSelfClick.selectedUid).toBeNull();
+    expect(afterSelfClick.units.find((u) => u.uid === 1)?.moved).toBe(false);
   });
 
   it('Deus Ex parity: Paladin deals 5 to Goblin High Priest, Mountains block Archers from hitting Icyene at start, and Guard Archers move to hunt', () => {

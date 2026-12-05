@@ -209,7 +209,7 @@ export function drawUnit(
   ctx.fillStyle = ratio > 0.55 ? '#52d669' : ratio > 0.28 ? '#e8b93c' : '#e84848';
   ctx.fillRect(barX, barY, barW * ratio, barH);
 
-  if (unit.owner === 0 && !unit.acted) {
+  if (unit.owner === 0 && !unit.acted && entangledTurns === 0) {
     ctx.fillStyle = '#ffe56b';
     ctx.beginPath();
     ctx.arc(barX - 4.5, barY + barH * 0.5, Math.max(2.3, barH * 0.62), 0, Math.PI * 2);

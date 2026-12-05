@@ -219,7 +219,7 @@ describe('Core Engine, Combat, Objectives & Abilities Parity Fixes', () => {
     expect(willSummonRankUp(skipped, 0, 23)).toBe(true);
     expect(applySummonRankUp(skipped.factionRanks, 0, 23, skipped.playerRoster).rankedUpTo).toBe(4);
 
-    // Support acts before Melee in AI turn priority (Monk heals+blesses injured Paladin before Paladin attacks)
+    // Support/passive Monk acts cleanly before Melee attacks without fake active spells
     const supOrder: number[] = [];
     const aiState = makeSandbox({
       units: [
@@ -229,10 +229,9 @@ describe('Core Engine, Combat, Objectives & Abilities Parity Fixes', () => {
       ],
     });
     executeAiTurnActions(aiState, 0, TACTICAL_WEIGHTS, (step) => {
-      if (step.lastAction?.type === 'ability') supOrder.push(1);
       if (step.lastAction?.type === 'attack') supOrder.push(2);
     });
-    expect(supOrder).toEqual([1, 2]);
+    expect(supOrder).toEqual([2]);
     expect(endPlayerTurn(s, TACTICAL_WEIGHTS).turn).toBe(3);
   });
 });

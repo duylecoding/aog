@@ -91,15 +91,10 @@ export const ABILITY_ID = {
   DIVINE_GRACE: 22,
 } as const;
 
-export const HEAL_SUPPORT_ABILITIES = new Set<number>([
-  ABILITY_ID.HEAL_AND_BURY,
-  ABILITY_ID.BATTLE_HYMN,
-  ABILITY_ID.DIVINE_GRACE,
-]);
+/** Authentic AoG support units (Monk, Priest, Druid, Necromancer, Elf Songstress, Goblin High Priest) trigger their abilities passively at turn start or via aura. */
+export const HEAL_SUPPORT_ABILITIES = new Set<number>();
 
-export const CURSE_SUPPORT_ABILITIES = new Set<number>([
-  ABILITY_ID.CONFUSE_AURA,
-]);
+export const CURSE_SUPPORT_ABILITIES = new Set<number>();
 
 /** Bitmask capability flags stored on `UnitDef.flags` */
 export const UNIT_CAPABILITY = {

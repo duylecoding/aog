@@ -1,6 +1,6 @@
 import type { BattleState, UnitInstance } from '@/domain/types';
 import { getUnitDef, UNIT_FLAGS } from '@/domain/units';
-import { computeWalkingGrid, coordKey, getAttackableTargets, getEquipmentTargets, getSupportTargets } from '../engine';
+import { computeWalkingGrid, coordKey, getAttackableTargets, getEquipmentTargets, getSupportTargets, isHumanPlayer } from '../engine';
 
 export interface Camera {
   /** World-space screen offset in pixels (pre-zoom) */
@@ -73,8 +73,8 @@ export function pickTileOrUnitAtScreen(
   }
 
   const alive = state.units.filter((u) => u.hp > 0).sort((a, b) => (b.y - b.x) - (a.y - a.x));
-  const selected = state.selectedEquipmentId == null && !priorityTargets?.size && state.activePlayer === 0 && state.selectedUid !== null
-    ? state.units.find((u) => u.uid === state.selectedUid && u.owner === 0 && u.hp > 0)
+  const selected = state.selectedEquipmentId == null && !priorityTargets?.size && isHumanPlayer(state, state.activePlayer) && state.selectedUid !== null
+    ? state.units.find((u) => u.uid === state.selectedUid && u.owner === state.activePlayer && u.hp > 0)
     : undefined;
 
   if (selected) {
@@ -89,13 +89,14 @@ export function pickTileOrUnitAtScreen(
     }
     const targetAtGround = alive.find((u) => u.x === ground.tx && u.y === ground.ty && targetIds.has(u.uid));
     if (targetAtGround) return ground;
-
-    const grid = computeWalkingGrid(state, selected);
-    if (grid.costs.has(coordKey(ground.tx, ground.ty))) return ground;
   }
 
   for (const unit of alive) {
     if (hitTestUnit(unit, sx, sy, cam, viewportW, viewportH)) return { tx: unit.x, ty: unit.y };
+  }
+  if (selected) {
+    const grid = computeWalkingGrid(state, selected);
+    if (grid.costs.has(coordKey(ground.tx, ground.ty))) return ground;
   }
   return ground;
 }
