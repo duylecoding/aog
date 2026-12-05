@@ -233,3 +233,26 @@ export const SPRITE_CATALOG = {
     frameUrl: (frame: number) => `./assets/sprites/g0_f26_${frame}.png`,
   },
 } as const satisfies Record<string, SpriteAssetEntry>;
+
+/**
+ * Exact trinketId -> g0_f146 orb frame mapping extracted from Jagex client.jar (uc.d[id][2]).
+ */
+const TRINKET_ICON_FRAMES: readonly number[] = [
+  72, 73, 74, 75, 76, 77, 78, 97, 98, 99, 100, 101, 49, 113, 114, 115, 116, 117,
+  118, 119, 120, 121, 122, 109, 110, 107, 108, 112, 52, 123, 124, 125, 126, 127,
+  79, 80, 88, 90, 91, 92, 93, 94, 95, 111, 106, 96, 134, 81, 84, 82, 85, 83, 86,
+  87, 54, 55, 56, 57, 58, 59, 60, 63, 66, 64, 67, 65, 68, 69, 71, 51, 0, 1, 2, 3,
+  4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 22, 23, 24, 25, 18, 19, 20, 21, 26,
+  27, 28, 30, 31, 32, 39, 40, 41, 8, 17, 29, 33, 42, 53, 89, 50, 102, 103, 104,
+  105, 128, 129, 130, 131, 132, 133, 61, 62, 70, 34, 43, 48, 44, 45, 46, 47, 35,
+  36, 37, 38,
+];
+
+/** Returns the authentic 40x40 Jagex spell/potion/trinket orb icon URL for a trinket ID. */
+export function getTrinketIconUrl(trinketId: number): string {
+  const mapped = TRINKET_ICON_FRAMES[trinketId];
+  const frame = mapped !== undefined
+    ? mapped
+    : Math.max(0, Math.min(SPRITE_CATALOG.abilityOrbs.frames - 1, trinketId));
+  return SPRITE_CATALOG.abilityOrbs.frameUrl(frame);
+}

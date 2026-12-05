@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getTrinket, type TrinketCategory, type TrinketDef, type TrinketTargetMode } from '@/domain/trinkets';
 import type { BattleState } from '@/domain/types';
+import { getTrinketIconUrl } from '@/shared/assets/sprite-manifest';
 import styles from './EquipmentDrawer.module.css';
 
 interface EquipmentDrawerProps {
@@ -165,7 +166,7 @@ export function EquipmentDrawer({
                 >
                   <div className={styles.cardHeader}>
                     <span className={styles.cardTitleWrap}>
-                      <span className={styles.cardIcon} aria-hidden="true">{CATEGORY_ICON[def.category]}</span>
+                      <img src={getTrinketIconUrl(id)} alt="" aria-hidden="true" className={styles.cardIconImg} width={28} height={28} />
                       <span className={`${styles.cardName} ${used ? styles.nameUsed : ''}`}>{def.name}</span>
                     </span>
                     {used ? (

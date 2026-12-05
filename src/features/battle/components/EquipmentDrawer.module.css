@@ -141,3 +141,4 @@
 .targetPill { font-size: 0.68rem; font-weight: 700; color: var(--text-gold); }
 .categoryTag { font-size: 0.66rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .emptyState { padding: 1rem; text-align: center; color: var(--text-secondary); font-size: 0.84rem; }
+.cardIconImg { width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; image-rendering: pixelated; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7)); }

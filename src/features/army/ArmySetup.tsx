@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { getGodInfo } from '@/domain/gods';
 import { TRINKETS } from '@/domain/trinkets';
 import { getUnitDef, ROLE_NAMES, UNITS } from '@/domain/units';
+import { getTrinketIconUrl } from '@/shared/assets/sprite-manifest';
 import type { CustomArmyConfig } from '@/shared/storage/profile';
 import type { GodId, UnitRole } from '@/domain/types';
 import styles from './ArmySetup.module.css';
@@ -19,7 +20,6 @@ const ALL_UNITS = Object.values(UNITS);
 const ALL_TRINKETS = Object.values(TRINKETS)
   .filter((t) => t.id >= 0)
   .sort((a, b) => a.category.localeCompare(b.category) || a.turnUnlocked - b.turnUnlocked || a.name.localeCompare(b.name));
-const CAT_ICON = { spell: '✨', potion: '🧪', item: '🛡' } as const;
 const GOD_ORB_CLASS: Record<number, string> = {
   0: styles.god0, 1: styles.god1, 2: styles.god2, 3: styles.god3, 4: styles.god4, 5: styles.god5,
 };
@@ -208,7 +208,18 @@ export function ArmySetup({ army, onSave, onBack }: ArmySetupProps) {
                 className={`${styles.trinketBtn} ${trinketIds.includes(t.id) ? styles.trinketActive : ''}`}
                 onClick={() => handleToggleTrinket(t.id)}
               >
-                <strong>{CAT_ICON[t.category]} {t.name} · T{t.turnUnlocked}+</strong>
+                <div className={styles.trinketHead}>
+                  <img
+                    className={styles.trinketIcon}
+                    src={getTrinketIconUrl(t.id)}
+                    alt=""
+                    width={24}
+                    height={24}
+                    loading="lazy"
+                    aria-hidden="true"
+                  />
+                  <strong>{t.name} · T{t.turnUnlocked}+</strong>
+                </div>
                 <span>{t.desc}</span>
               </button>
             ))}
