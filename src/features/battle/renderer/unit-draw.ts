@@ -57,10 +57,10 @@ export function drawUnit(
   ctx: CanvasRenderingContext2D, unit: UnitInstance, godId: number,
   cx: number, cy: number, hw: number, hh: number,
   isSelected: boolean, isAttackable: boolean, isSupportTarget: boolean,
-  timeSec: number, isAlly?: boolean, playerColor?: string, pose?: UnitAnimPose,
+  timeSec: number, isAlly?: boolean, playerColor?: string, pose?: UnitAnimPose, factionName?: string,
 ): void {
   const def = getUnitDef(unit.defId);
-  const teamCol = getFactionColor(unit.owner, godId, playerColor, isAlly);
+  const teamCol = getFactionColor(unit.owner, godId, playerColor, isAlly, factionName);
   const isBoss = (unit.flags & UNIT_FLAGS.OBJECTIVE) !== 0;
   const isEnemy = unit.owner > 0 && !isAlly;
   const isFlying = def.role === ROLES.FLYING;
@@ -113,11 +113,17 @@ export function drawUnit(
 
   const shadowScale = isFlying ? 0.82 - (hoverLift / Math.max(1, hh)) * 0.15 : 1;
   ctx.beginPath();
-  ctx.ellipse(cx + lungeX * 0.5, footY + lungeY * 0.5, baseR * 1.12 * shadowScale, baseR * 0.5 * shadowScale, 0, 0, Math.PI * 2);
-  ctx.fillStyle = isFlying ? 'rgba(0,0,0,0.3)' : 'rgba(0,0,0,0.52)';
+  ctx.ellipse(cx + lungeX * 0.5, footY + lungeY * 0.5, baseR * 1.16 * shadowScale, baseR * 0.52 * shadowScale, 0, 0, Math.PI * 2);
+  ctx.fillStyle = isFlying ? 'rgba(0,0,0,0.3)' : 'rgba(0,0,0,0.56)';
   ctx.fill();
-  ctx.lineWidth = isSelected ? 2.8 : isBoss ? 2.5 : isSpent ? 1.5 : 2.1;
-  ctx.strokeStyle = isSelected ? '#ffe56b' : isAttackable ? '#ff4444' : isSupportTarget ? '#57d4ff' : isSpent ? '#6d7380' : isBoss ? '#ffd34e' : teamCol;
+  // Subtle faction-colored medallion tint so ownership reads clearly even in mirror matches
+  ctx.save();
+  ctx.globalAlpha *= isSpent ? 0.18 : 0.32;
+  ctx.fillStyle = teamCol;
+  ctx.fill();
+  ctx.restore();
+  ctx.lineWidth = isSelected ? 3 : isBoss ? 2.8 : isSpent ? 2 : 2.6;
+  ctx.strokeStyle = isSelected ? '#ffe56b' : isAttackable ? '#ff4444' : isSupportTarget ? '#57d4ff' : isBoss ? '#ffd34e' : teamCol;
   ctx.stroke();
 
   if (isSelected || isAttackable || isSupportTarget) {
@@ -170,7 +176,36 @@ export function drawUnit(
     ctx.fillText(getRoleSymbol(def.role, def.id), pivotX, pivotY - 2);
   }
 
+  ctx.restore();
+}
+
+/**
+ * Draws the unit's always-on-top HUD overlay (HP bar, faction pip, Strength number, badges, crown, crosshair)
+ * in Pass 4 so tall terrain props like Watchtowers and Walls never obscure unit HP or ownership.
+ */
+export function drawUnitHud(
+  ctx: CanvasRenderingContext2D, unit: UnitInstance, godId: number,
+  cx: number, cy: number, hw: number, hh: number,
+  isAttackable: boolean, timeSec: number, isAlly?: boolean, playerColor?: string, pose?: UnitAnimPose, factionName?: string,
+): void {
+  const def = getUnitDef(unit.defId);
+  const teamCol = getFactionColor(unit.owner, godId, playerColor, isAlly, factionName);
+  const isBoss = (unit.flags & UNIT_FLAGS.OBJECTIVE) !== 0;
+  const isFlying = def.role === ROLES.FLYING;
+  const sizeScale = def.size >= 2 ? 2.9 : def.size === 1 || isBoss ? 2.5 : 2.15;
+  const figSize = hw * sizeScale;
+  const baseR = hw * (def.size >= 2 ? 0.56 : def.size === 1 || isBoss ? 0.48 : 0.4);
+  const footY = cy + hh * 0.18;
+  const phase = unit.uid * 1.37;
+  const hoverLift = isFlying ? hh * 0.34 + Math.sin(timeSec * 3.8 + phase) * hh * 0.12 : 0;
+  const walkFrac = pose?.walkFrac ?? -1;
+  const strideLift = !isFlying && walkFrac >= 0 ? Math.abs(Math.sin(walkFrac * Math.PI * 2)) * hh * 0.14 : 0;
+  const pivotY = footY + (pose?.lungeY ?? 0) - hoverLift - strideLift;
   const topMarkerY = pivotY - figSize * 0.84;
+  const druidBuff = unit.druidBuff ?? 0;
+  const entangledTurns = unit.entangledTurns ?? 0;
+
+  ctx.save();
   if (isAttackable) {
     ctx.save();
     ctx.globalAlpha = 0.8 + 0.2 * Math.sin(timeSec * 8);
@@ -200,20 +235,29 @@ export function drawUnit(
   }
 
   const barW = Math.max(24, hw * 0.88);
-  const barH = Math.max(3.5, Math.round(hw * 0.12));
+  const barH = Math.max(4, Math.round(hw * 0.13));
   const barX = cx - barW / 2;
   const barY = footY + baseR * 0.46;
   const ratio = Math.max(0, Math.min(1, unit.hp / Math.max(1, unit.maxHp)));
 
-  ctx.fillStyle = 'rgba(0,0,0,0.85)';
-  ctx.fillRect(barX - 1, barY - 1, barW + 2, barH + 2);
+  // Faction-colored ownership pip on left of HP bar (clearly distinguishes your units even in mirror matches)
+  const pipW = Math.max(4, Math.round(barH * 1.05));
+  ctx.fillStyle = 'rgba(0,0,0,0.92)';
+  ctx.fillRect(barX - pipW - 2, barY - 1.5, barW + pipW + 3.5, barH + 3);
+  ctx.fillStyle = teamCol;
+  ctx.fillRect(barX - pipW - 0.5, barY, pipW, barH);
   ctx.fillStyle = ratio > 0.55 ? '#52d669' : ratio > 0.28 ? '#e8b93c' : '#e84848';
-  ctx.fillRect(barX, barY, barW * ratio, barH);
+  ctx.fillRect(barX + 1, barY, Math.max(0, (barW - 1) * ratio), barH);
+  if (unit.owner === 0) {
+    ctx.strokeStyle = teamCol;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(barX - pipW - 1.5, barY - 1, barW + pipW + 2.5, barH + 2);
+  }
 
   if (unit.owner === 0 && !unit.acted && entangledTurns === 0) {
     ctx.fillStyle = '#ffe56b';
     ctx.beginPath();
-    ctx.arc(barX - 4.5, barY + barH * 0.5, Math.max(2.3, barH * 0.62), 0, Math.PI * 2);
+    ctx.arc(barX - pipW - 5.5, barY + barH * 0.5, Math.max(2.3, barH * 0.58), 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -224,12 +268,12 @@ export function drawUnit(
   const strLabel = `${getEffectiveStrength(unit)}`;
   const fontSize = Math.max(9, Math.round(hw * 0.32));
   const strColor = druidBuff > 0 ? '#6eff96' : unit.hp > unit.maxHp ? '#78f59d' : '#ffffff';
-  drawOutlinedText(ctx, strLabel, cx, barY + barH + 1, fontSize, strColor, 'center', 'top');
+  drawOutlinedText(ctx, strLabel, cx, barY + barH + 1.5, fontSize, strColor, 'center', 'top');
 
   if (druidBuff > 0) {
     ctx.font = `800 ${fontSize}px system-ui, sans-serif`;
     const strW = ctx.measureText(strLabel).width;
-    drawOutlinedText(ctx, `+${druidBuff}`, cx + strW * 0.5 + 2, barY + barH + 1, Math.max(8, Math.round(fontSize * 0.78)), '#6eff96', 'left', 'top', 2.2);
+    drawOutlinedText(ctx, `+${druidBuff}`, cx + strW * 0.5 + 2, barY + barH + 1.5, Math.max(8, Math.round(fontSize * 0.78)), '#6eff96', 'left', 'top', 2.2);
   }
   ctx.restore();
 }

@@ -302,4 +302,30 @@ describe('Gap Fixes: Clone Spells, AI Specials, Options, Hotseat & Battle UX', (
     // Paladin on owned Portal takes no portal damage and regens +2 HP (8 -> 10)
     expect(next.units.find((u) => u.uid === 3)?.hp).toBe(10);
   });
+
+  it('VIP boss actively attacks an enemy standing on its own Portal instead of sitting idle', () => {
+    const terrain = new Array<number>(100).fill(TERRAIN.OPEN);
+    terrain[4 * 10 + 4] = TERRAIN.PORTAL;
+    const owners = new Array<number>(100).fill(-1);
+    owners[4 * 10 + 4] = 1; // Enemy portal
+
+    const state = makeSandbox({
+      activePlayer: 1,
+      terrain,
+      owners,
+      units: [
+        // Player Hobgoblin standing on enemy portal at (4,4)
+        { uid: 1, defId: UNIT_ID.HOBGOBLIN, owner: 0, x: 4, y: 4, hp: 15, maxHp: 15, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        // Enemy VIP Boss 3 tiles away at (7,4) with a living guard at (9,9)
+        { uid: 2, defId: UNIT_ID.HOBGOBLIN, owner: 1, x: 7, y: 4, hp: 18, maxHp: 18, moved: false, acted: false, trinket: -1, flags: 1, blessed: false, cursed: false, name: 'General Bentnoze' },
+        { uid: 3, defId: UNIT_ID.GOBLIN, owner: 1, x: 9, y: 9, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+      ],
+    });
+
+    const afterAi = executeAiTurnActions(state, 1);
+    const invader = afterAi.units.find((u) => u.uid === 1)!;
+    const boss = afterAi.units.find((u) => u.uid === 2)!;
+    expect(boss.acted).toBe(true);
+    expect(invader.hp).toBeLessThan(15);
+  });
 });

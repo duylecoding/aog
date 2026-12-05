@@ -64,6 +64,15 @@ export function scoreAttack(
   const counterPen = isVipBoss ? w.counterPenalty * 1.25 : w.counterPenalty;
   const matchupBonus = p.matchupTier === 'strong' ? 12 : p.matchupTier === 'weak' ? -8 : 0;
 
+  const targetIdx = target.y * state.w + target.x;
+  const targetTile = state.terrain[targetIdx];
+  const targetOnAlliedStruct = state.owners[targetIdx] >= 0 && areAllies(state, state.owners[targetIdx], unit.owner);
+  const defendPortalBonus = targetOnAlliedStruct && (targetTile === TERRAIN.PORTAL || targetTile === TERRAIN.TEMP_PORTAL)
+    ? 48
+    : targetOnAlliedStruct && CAPTURABLE_TERRAINS.has(targetTile)
+      ? 24
+      : 0;
+
   return (
     p.damageToDefender * w.damageWeight +
     (p.defenderDies ? w.killBonus : 0) -
@@ -72,7 +81,8 @@ export function scoreAttack(
     ((target.flags & UNIT_FLAGS.OBJECTIVE) !== 0 ? w.objectiveBonus : 0) +
     injuredRatio * w.focusFireBonus +
     (!p.canCounter && def.maxRange > 1 && dist > 1 ? w.rangedKiteBonus : 0) +
-    matchupBonus
+    matchupBonus +
+    defendPortalBonus
   );
 }
 
@@ -143,12 +153,23 @@ export function scoreCandidateTile(ctx: TileScoreContext, x: number, y: number):
     const bestHere = pickBestTarget(state, { ...unit, x, y }, w, true, true);
     if (bestHere) {
       const p = previewCombat(state, { ...unit, x, y }, bestHere.target);
-      const defendingPost = stepDist <= 1;
-      const safeCleanKill = stepDist <= 2 && !p.attackerDies && p.defenderDies && threat < unit.hp * 0.45;
-      if (defendingPost || safeCleanKill) {
-        score += bestHere.score + (defendingPost ? 32 : 14) - threat * Math.max(0.5, w.threatPenalty) * (defendingPost ? 0.6 : 2.0);
+      const tIdx = bestHere.target.y * state.w + bestHere.target.x;
+      const tTile = state.terrain[tIdx];
+      const clearingOwnPortal = (tTile === TERRAIN.PORTAL || tTile === TERRAIN.TEMP_PORTAL) && state.owners[tIdx] >= 0 && areAllies(state, state.owners[tIdx], playerIdx);
+      const defendingPost = stepDist <= 2;
+      const safeCleanKill = !p.attackerDies && p.defenderDies && threat < unit.hp * 0.55;
+      if (!p.attackerDies && (clearingOwnPortal || defendingPost || safeCleanKill)) {
+        score += bestHere.score + (clearingOwnPortal ? 56 : defendingPost ? 32 : 14) - threat * Math.max(0.4, w.threatPenalty) * (clearingOwnPortal ? 0.3 : defendingPost ? 0.6 : 1.6);
         return score;
       }
+    }
+    const portalInvader = enemies.find((e) => {
+      const ei = e.y * state.w + e.x;
+      return (state.terrain[ei] === TERRAIN.PORTAL || state.terrain[ei] === TERRAIN.TEMP_PORTAL) && state.owners[ei] >= 0 && areAllies(state, state.owners[ei], playerIdx);
+    });
+    if (portalInvader) {
+      score -= manhattan(x, y, portalInvader.x, portalInvader.y) * 14 + threat * 0.4;
+      return score;
     }
     const safeBuffer = Math.max(def.maxRange + 1, 4);
     const guardAvgDist = allies.reduce((s, a) => s + manhattan(x, y, a.x, a.y), 0) / Math.max(1, allies.length);

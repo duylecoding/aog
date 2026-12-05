@@ -6,7 +6,7 @@ import { TILE_H, TILE_W, tileToScreen, traceDiamond, type Camera } from './iso';
 import { computeTacticalOverlay, drawRangeAimGuides, drawTileOverlays } from './overlays';
 import { drawBones, drawBorderSlab, drawTileGround } from './terrain-ground';
 import { drawCaptureProgressBar, drawTileProp } from './terrain-props';
-import { drawUnit } from './unit-draw';
+import { drawUnit, drawUnitHud } from './unit-draw';
 
 export interface RenderOptions {
   hoveredTile: { x: number; y: number } | null;
@@ -193,7 +193,7 @@ export function renderBattleCanvas(
       if (sx < -hw * 2 || sx > width + hw * 2 || sy < -hh * 4 || sy > height + hh * 4) continue;
       const idx = y * state.w + x;
       const tileOwner = state.owners[idx];
-      drawTileProp(ctx, state, x, y, state.terrain[idx], tileOwner, state.theme, state.godId, sx, sy, hw, hh, opts.timeSec, opts.playerColor, tileOwner > 0 && areAllies(state, 0, tileOwner));
+      drawTileProp(ctx, state, x, y, state.terrain[idx], tileOwner, state.theme, state.godId, sx, sy, hw, hh, opts.timeSec, opts.playerColor, tileOwner > 0 && areAllies(state, 0, tileOwner), tileOwner >= 0 ? state.factionNames?.[tileOwner] : undefined);
     }
 
     const bucket = unitBuckets.get(d);
@@ -201,12 +201,20 @@ export function renderBattleCanvas(
       bucket.sort((a, b) => (a.drawY - a.drawX) - (b.drawY - b.drawX));
       for (const { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing } of bucket) {
         const { sx, sy } = tileToScreen(drawX, drawY, cam, width, height);
-        drawUnit(ctx, unit, state.godId, sx, sy, hw, hh, unit.uid === state.selectedUid, ov.attackableIds.has(unit.uid), ov.supportIds.has(unit.uid), opts.timeSec, isAlly, opts.playerColor, { walkFrac, lungeX, lungeY, facing: walkFacing });
+        drawUnit(ctx, unit, state.godId, sx, sy, hw, hh, unit.uid === state.selectedUid, ov.attackableIds.has(unit.uid), ov.supportIds.has(unit.uid), opts.timeSec, isAlly, opts.playerColor, { walkFrac, lungeX, lungeY, facing: walkFacing }, state.factionNames?.[unit.owner]);
       }
     }
   }
 
-  // Pass 4: Objective structure beacons, capture progress bars, combat FX, range sightlines & popups
+  // Pass 4: Always-on-top unit HP/Strength HUD (never obscured by Watchtowers/Walls), objective beacons, capture bars & FX
+  for (let d = minDiag; d <= maxDiag; d++) {
+    const bucket = unitBuckets.get(d);
+    if (!bucket) continue;
+    for (const { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing } of bucket) {
+      const { sx, sy } = tileToScreen(drawX, drawY, cam, width, height);
+      drawUnitHud(ctx, unit, state.godId, sx, sy, hw, hh, ov.attackableIds.has(unit.uid), opts.timeSec, isAlly, opts.playerColor, { walkFrac, lungeX, lungeY, facing: walkFacing }, state.factionNames?.[unit.owner]);
+    }
+  }
   for (const idx of getObjectiveStructureTiles(state)) {
     if (visibility && visibility[idx] === 0) continue;
     const { sx, sy } = tileToScreen(idx % state.w, Math.floor(idx / state.w), cam, width, height);

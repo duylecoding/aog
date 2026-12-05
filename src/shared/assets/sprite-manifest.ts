@@ -28,6 +28,7 @@ export const CAMPAIGN_OVERWORLD_MAPS: Record<string, string> = {
   zamorak: './assets/sprites/g71_f1_0.png',
   saradomin: './assets/sprites/g71_f11_0.png',
   guthix: './assets/sprites/g71_f14_0.png',
+  bandos: './assets/bandos_overworld.jpg',
 };
 
 export const CAMPAIGN_REGION_MAPS = {

@@ -130,8 +130,8 @@ export function BattleTopBar({
           {Array.from({ length: state.numPlayers }, (_, i) => {
             const isAlly = i > 0 && areAllies(state, i, 0);
             const living = state.units.filter((u) => u.owner === i && u.hp > 0).length;
-            const dotColor = getFactionFlagColor(i, state.godId, isAlly, customPrimary);
             const name = state.factionNames[i] || `Faction ${i + 1}`;
+            const dotColor = getFactionFlagColor(i, state.godId, isAlly, customPrimary, name);
             return (
               <div
                 key={i}

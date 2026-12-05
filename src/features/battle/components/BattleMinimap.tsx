@@ -54,7 +54,7 @@ export function BattleMinimap({ state, onFocusTile }: BattleMinimapProps) {
         const own = state.owners[i];
         if (own >= 0 && (!vis || vis[i] === 1 || areAllies(state, own, state.activePlayer))) {
           const isAlly = own !== state.activePlayer && areAllies(state, own, state.activePlayer);
-          ctx.fillStyle = getFactionFlagColor(own, state.godId, isAlly);
+          ctx.fillStyle = getFactionFlagColor(own, state.godId, isAlly, undefined, state.factionNames?.[own]);
           ctx.fillRect(x * scale + 1, y * scale + 1, Math.max(2, scale - 2), Math.max(2, scale - 2));
         }
 
@@ -70,7 +70,7 @@ export function BattleMinimap({ state, onFocusTile }: BattleMinimapProps) {
       const idx = u.y * state.w + u.x;
       if (vis && !areAllies(state, u.owner, state.activePlayer) && vis[idx] === 0) continue;
       const isAlly = u.owner !== state.activePlayer && areAllies(state, u.owner, state.activePlayer);
-      ctx.fillStyle = getFactionFlagColor(u.owner, state.godId, isAlly);
+      ctx.fillStyle = getFactionFlagColor(u.owner, state.godId, isAlly, undefined, state.factionNames?.[u.owner]);
       ctx.fillRect(u.x * scale, u.y * scale, scale, scale);
       ctx.strokeStyle = u.uid === state.selectedUid ? '#ffe56b' : '#0f1218';
       ctx.lineWidth = u.uid === state.selectedUid ? 2 : 1;

@@ -29,7 +29,7 @@ export function drawTileProp(
   ctx: CanvasRenderingContext2D, grid: MapGridRef, tx: number, ty: number,
   terrainType: number, owner: number, theme: number, godId: number,
   cx: number, cy: number, hw: number, hh: number, timeSec: number,
-  playerColorOverride?: string, isAlly?: boolean,
+  playerColorOverride?: string, isAlly?: boolean, factionName?: string,
 ): void {
   const propFid = BIOME_PROP_FID[theme] ?? 91;
   const px = cx - hw;
@@ -73,7 +73,7 @@ export function drawTileProp(
     const baseImg = getSpriteImage('./assets/sprites/g0_f93_17.png');
     if (baseImg) ctx.drawImage(baseImg, px, py, pw, ph);
     if (!isTemp && owner < 0) return; // Unclaimed portals are empty stone rings with no color
-    const color = owner >= 0 ? getFactionColor(owner, godId, playerColorOverride, isAlly) : '#4fe8d8';
+    const color = owner >= 0 ? getFactionColor(owner, godId, playerColorOverride, isAlly, factionName) : '#4fe8d8';
     const pulse = 0.85 + Math.sin(timeSec * 4) * 0.15;
     ctx.save();
     ctx.fillStyle = color;
@@ -100,7 +100,7 @@ export function drawTileProp(
     const img = getSpriteImage(`./assets/sprites/g0_f93_${frame}.png`);
     if (img) ctx.drawImage(img, px, py, pw, ph);
     if (owner >= 0) {
-      drawFlagPennant(ctx, cx + hw * 0.26, cy - hh * 1.45, hw, hh, getFactionColor(owner, godId, playerColorOverride, isAlly));
+      drawFlagPennant(ctx, cx + hw * 0.26, cy - hh * 1.45, hw, hh, getFactionColor(owner, godId, playerColorOverride, isAlly, factionName));
     }
   }
 }

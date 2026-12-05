@@ -44,17 +44,35 @@ export function tileAt(grid: MapGridRef, x: number, y: number): number {
   return grid.terrain[y * grid.w + x];
 }
 
+const MIRROR_NEUTRAL_COLOR = '#9ba3ae';
+
+function inferGodColorFromName(factionName?: string): string | null {
+  if (!factionName) return null;
+  if (/saradomin|armadyl|white knight|citadel/i.test(factionName)) return '#4ca2ff';
+  if (/zamorak|barrows|zemouregal|tzhaar|dragonkin/i.test(factionName)) return '#e04f4f';
+  if (/guthix|black guard|gnome|ape atoll|waterbirth|druid/i.test(factionName)) return '#52c46c';
+  if (/seren|isafdar|elf|elven/i.test(factionName)) return '#5fd4de';
+  if (/menaphos|kalphite|kharidian/i.test(factionName)) return '#e6b84c';
+  if (/bandos|goblin|ogre|ork|hobgoblin/i.test(factionName)) return '#e5a034';
+  return null;
+}
+
 export function getFactionFlagColor(
-  owner: number, godId: number, isAlly?: boolean, playerColorOverride?: string,
+  owner: number, godId: number, isAlly?: boolean, playerColorOverride?: string, factionName?: string,
 ): string {
-  if (owner === 0 && playerColorOverride) return playerColorOverride;
-  if (owner > 0 && isAlly) return ALLIED_NPC_COLOR;
   const palette = GOD_FLAG_PALETTES[godId] ?? FACTION_FLAGS;
+  const playerCol = playerColorOverride ?? palette[0];
+  if (owner === 0) return playerCol;
+  if (owner > 0 && isAlly) return ALLIED_NPC_COLOR;
+  const inferred = inferGodColorFromName(factionName);
+  if (inferred) {
+    return inferred.toLowerCase() === playerCol.toLowerCase() ? MIRROR_NEUTRAL_COLOR : inferred;
+  }
   return palette[((owner % palette.length) + palette.length) % palette.length];
 }
 
 export function getFactionColor(
-  owner: number, godId: number, playerColorOverride?: string, isAlly?: boolean,
+  owner: number, godId: number, playerColorOverride?: string, isAlly?: boolean, factionName?: string,
 ): string {
-  return getFactionFlagColor(owner, godId, isAlly, playerColorOverride);
+  return getFactionFlagColor(owner, godId, isAlly, playerColorOverride, factionName);
 }
