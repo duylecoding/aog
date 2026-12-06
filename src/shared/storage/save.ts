@@ -28,17 +28,17 @@ export function getCampaignProgress(
     };
   }
   let unlockedTrinketIds: number[];
-  if (Array.isArray(existing.unlockedTrinketIds)) {
-    unlockedTrinketIds = existing.unlockedTrinketIds;
-  } else {
-    const set = new Set<number>();
-    if (missions && existing.completedMissionIds.length > 0) {
-      const completed = new Set(existing.completedMissionIds);
-      for (const m of missions) {
-        if (completed.has(m.id) && m.trinket >= 0) set.add(m.trinket);
-      }
+  if (missions) {
+    // Always derive unlocked equipment strictly from beaten missions so stale localStorage
+    // entries (e.g. old starter trinkets) can never grant unearned equipment.
+    const completed = new Set(existing.completedMissionIds);
+    const earned = new Set<number>();
+    for (const m of missions) {
+      if (completed.has(m.id) && m.trinket >= 0) earned.add(m.trinket);
     }
-    unlockedTrinketIds = [...set];
+    unlockedTrinketIds = [...earned];
+  } else {
+    unlockedTrinketIds = Array.isArray(existing.unlockedTrinketIds) ? existing.unlockedTrinketIds : [];
   }
   return { ...existing, unlockedTrinketIds };
 }

@@ -16,6 +16,36 @@ function getRoleSymbol(role: number, defId: number): string {
   return '⚔';
 }
 
+/**
+ * Quadruped / 4-legged unit adjustments:
+ * - Scale down slightly because horizontal 3D quadrupeds fill the full 256px sprite width and
+ *   otherwise tower over humanoids.
+ * - Drop `footDrop` fraction into the shadow ellipse so the center of all 4 paws sits squarely
+ *   on the ground (instead of only the single lowest front paw touching while the rear paws float).
+ */
+const QUADRUPED_TUNE: Record<number, { scale: number; footDrop: number }> = {
+  13: { scale: 0.78, footDrop: 0.10 }, // Unicorn
+  14: { scale: 0.88, footDrop: 0.08 }, // Centaur Bowman
+  15: { scale: 0.82, footDrop: 0.10 }, // Lion
+  26: { scale: 0.76, footDrop: 0.11 }, // Hellhound
+  30: { scale: 0.86, footDrop: 0.07 }, // Mounted Terrorbird
+  31: { scale: 0.74, footDrop: 0.11 }, // Wolf
+  37: { scale: 0.84, footDrop: 0.10 }, // Battle Tortoise
+  42: { scale: 0.78, footDrop: 0.10 }, // Black Bear
+  45: { scale: 0.68, footDrop: 0.09 }, // Grenwall
+  46: { scale: 0.78, footDrop: 0.11 }, // Dire Wolf
+  63: { scale: 0.86, footDrop: 0.08 }, // Kalphite Queen
+  64: { scale: 0.74, footDrop: 0.11 }, // Jackal
+  70: { scale: 0.80, footDrop: 0.10 }, // Crocodile
+  72: { scale: 0.84, footDrop: 0.09 }, // Sphinx
+};
+
+export function getUnitSpriteSizeScale(defId: number, defSize: number, isBoss: boolean): number {
+  const base = defSize >= 2 ? 2.9 : defSize === 1 || isBoss ? 2.5 : 2.15;
+  const tune = QUADRUPED_TUNE[defId];
+  return tune ? base * tune.scale : base;
+}
+
 export interface UnitAnimPose {
   walkFrac?: number;
   lungeX?: number;
@@ -68,8 +98,9 @@ export function drawUnit(
   const facing: UnitFacing = pose?.facing ?? unit.facing ?? (isEnemy ? 'sw' : 'se');
   const isBack = facing === 'nw' || facing === 'ne';
   const flipX = facing === 'sw' || facing === 'ne';
-  const sizeScale = def.size >= 2 ? 2.9 : def.size === 1 || isBoss ? 2.5 : 2.15;
+  const sizeScale = getUnitSpriteSizeScale(def.id, def.size, isBoss);
   const figSize = hw * sizeScale;
+  const footDrop = QUADRUPED_TUNE[def.id]?.footDrop ?? 0;
   const baseR = hw * (def.size >= 2 ? 0.56 : def.size === 1 || isBoss ? 0.48 : 0.4);
 
   const walkFrac = pose?.walkFrac ?? -1;
@@ -149,7 +180,7 @@ export function drawUnit(
     ctx.translate(pivotX, pivotY);
     if (tiltRad !== 0) ctx.rotate(tiltRad);
     ctx.transform(scaleX * (flipX ? -1 : 1), 0, skewX, scaleY, 0, 0);
-    ctx.drawImage(figure, -figSize * 0.5, -figSize * footFrac + hh * 0.1, figSize, figSize);
+    ctx.drawImage(figure, -figSize * 0.5, -figSize * (footFrac - footDrop) + hh * 0.1, figSize, figSize);
     ctx.restore();
   } else {
     ctx.fillStyle = teamCol;
@@ -175,7 +206,7 @@ export function drawUnitHud(
   const teamCol = getFactionColor(unit.owner, godId, playerColor, isAlly, factionName);
   const isBoss = (unit.flags & UNIT_FLAGS.OBJECTIVE) !== 0;
   const isFlying = def.role === ROLES.FLYING;
-  const sizeScale = def.size >= 2 ? 2.9 : def.size === 1 || isBoss ? 2.5 : 2.15;
+  const sizeScale = getUnitSpriteSizeScale(def.id, def.size, isBoss);
   const figSize = hw * sizeScale;
   const baseR = hw * (def.size >= 2 ? 0.56 : def.size === 1 || isBoss ? 0.48 : 0.4);
   const footY = cy + hh * 0.18;

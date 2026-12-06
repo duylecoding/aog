@@ -349,10 +349,10 @@ export function buildAct2Missions() {
           { x: 15, y: 26, c: UNIT.GOBLIN_PRIEST, o: 0 },
           { x: 14, y: 26, c: UNIT.CANNON, o: 0 },
           // Barrows Brothers + Necromancer bone-engine (15 enemies!)
-          { x: 14, y: 10, c: UNIT.DHAROK, o: 1, nm: 'Dharok the Wretched', str: 44, objective: true },
+          { x: 14, y: 10, c: UNIT.DHAROK, o: 1, nm: 'Dharok the Wretched', str: 44, objective: true, guard: true },
           { x: 9,  y: 13, c: UNIT.KARIL, o: 1, nm: 'Karil the Tainted', str: 32, objective: true, guard: true },
           { x: 20, y: 13, c: UNIT.AHRIM, o: 1, nm: 'Ahrim the Blighted', str: 32, objective: true, guard: true },
-          { x: 15, y: 7,  c: UNIT.VERAC, o: 1, nm: 'Verac the Defiled', str: 34, objective: true },
+          { x: 15, y: 7,  c: UNIT.VERAC, o: 1, nm: 'Verac the Defiled', str: 34, objective: true, guard: true },
           { x: 13, y: 8,  c: UNIT.NECROMANCER, o: 1 },
           { x: 8,  y: 7,  c: UNIT.NECROMANCER, o: 1 },
           { x: 21, y: 7,  c: UNIT.NECROMANCER, o: 1 },

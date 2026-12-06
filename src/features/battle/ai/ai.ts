@@ -8,6 +8,7 @@ import {
   getSupportTargets, isHumanPlayer, isUnitOccupyingCapturable, manhattan, moveUnit, previewCombat, startTurnForPlayer,
   summonUnitAtPortal, useSupportAbility, willSummonRankUp,
 } from '../engine';
+import { buildEnemyStrikeEnvelopes, findThreatenedStructures, predictNextTurnDamage } from './predictor';
 import { buildGoalDistanceField, pickBestTarget, scoreCandidateTile } from './scoring';
 import { tryAiEquipment, tryAiSpecialAbility } from './specials';
 import { TRAINED_WEIGHTS, type AiWeights } from './weights';
@@ -82,16 +83,28 @@ export function executeAiTurnActions(
 
   const capGoals: { x: number; y: number }[] = [];
   const portalGoals: { x: number; y: number }[] = [];
+  const anchorTiles: { x: number; y: number }[] = [];
   for (let i = 0; i < state.terrain.length; i++) {
     const t = state.terrain[i];
+    const pt = { x: i % state.w, y: Math.floor(i / state.w) };
     if (CAPTURABLE_TERRAINS.has(t) && (state.owners[i] < 0 || !areAllies(state, state.owners[i], playerIdx))) {
-      const pt = { x: i % state.w, y: Math.floor(i / state.w) };
       capGoals.push(pt);
       if (t === TERRAIN.PORTAL || t === TERRAIN.TEMP_PORTAL) portalGoals.push(pt);
+    } else if (state.owners[i] >= 0 && areAllies(state, state.owners[i], playerIdx) && (t === TERRAIN.TEMPLE || t === TERRAIN.TOWER || t === TERRAIN.PORTAL)) {
+      anchorTiles.push(pt);
     }
   }
   const captureField = capGoals.length > 0 ? buildGoalDistanceField(state, getUnitDef(UNIT_ID.BARBARIAN), capGoals) : null;
   const fieldCache = new Map<string, Int16Array>();
+  let enemyEnvelopes = buildEnemyStrikeEnvelopes(state, playerIdx);
+  let threatenedStructures = findThreatenedStructures(state, playerIdx, enemyEnvelopes);
+  const syncEnvelopes = (cur: BattleState) => {
+    const aliveIds = new Set(cur.units.filter((u) => u.hp > 0).map((u) => u.uid));
+    if (enemyEnvelopes.some((e) => !aliveIds.has(e.enemy.uid))) {
+      enemyEnvelopes = enemyEnvelopes.filter((e) => aliveIds.has(e.enemy.uid));
+      threatenedStructures = findThreatenedStructures(cur, playerIdx, enemyEnvelopes);
+    }
+  };
 
   const getGroundField = (def: UnitDef, goals: { x: number; y: number }[]): Int16Array | null => {
     if (w.terrainDefenseBonus <= 0 || def.role === ROLES.FLYING || goals.length === 0) return null;
@@ -124,9 +137,19 @@ export function executeAiTurnActions(
     const hasLivingGuards = allies.some((a) => (a.flags & UNIT_FLAGS.OBJECTIVE) === 0);
 
     const immediate = pickBestTarget(state, unit, w, isVipBoss, hasLivingGuards);
-    const immediateKills = Boolean(immediate && previewCombat(state, unit, immediate.target).defenderDies && (!isVipBoss || !previewCombat(state, unit, immediate.target).attackerDies));
-    if (immediate && (isGuard || immediateKills)) {
+    const immediatePreview = immediate ? previewCombat(state, unit, immediate.target) : null;
+    const immediateSafeForBoss = !isVipBoss || !immediatePreview || (
+      !immediatePreview.attackerDies &&
+      !predictNextTurnDamage(
+        state, unit, unit.x, unit.y, enemyEnvelopes,
+        Math.max(0, unit.hp - immediatePreview.damageToAttacker),
+        immediatePreview.defenderDies ? immediate!.target.uid : -1,
+      ).lethalNextTurn
+    );
+    const immediateKills = Boolean(immediatePreview?.defenderDies && immediateSafeForBoss);
+    if (immediate && ((isGuard && immediateSafeForBoss) || immediateKills)) {
       state = attackUnit(state, uid, immediate.target.uid);
+      syncEnvelopes(state);
       onStep?.(state);
       continue;
     }
@@ -161,7 +184,11 @@ export function executeAiTurnActions(
     const goals = focusList.length > 0 ? focusList.map((e) => ({ x: e.x, y: e.y })) : portalGoals;
     const groundField = getGroundField(def, goals);
     const grid = computeWalkingGrid(state, unit);
-    const scoreCtx = { state, unit, def, playerIdx, w, isVipBoss, hasLivingGuards, allies, enemies: liveEnemies, focusList, groundField, captureField };
+    const scoreCtx = {
+      state, unit, def, playerIdx, w, isVipBoss, hasLivingGuards,
+      allies, enemies: liveEnemies, focusList, groundField, captureField,
+      enemyEnvelopes, threatenedStructures, anchorTiles,
+    };
 
     let bestTile: { x: number; y: number } | null = null;
     let bestScore = scoreCandidateTile(scoreCtx, unit.x, unit.y);
@@ -189,8 +216,17 @@ export function executeAiTurnActions(
         state = useSupportAbility(state, uid, bestSup.uid);
         onStep?.(state);
       } else if (afterTarget) {
-        state = attackUnit(state, uid, afterTarget.target.uid);
-        onStep?.(state);
+        const afterPreview = previewCombat(state, unit, afterTarget.target);
+        const bossLethal = isVipBoss && hasLivingGuards && predictNextTurnDamage(
+          state, unit, unit.x, unit.y, enemyEnvelopes,
+          Math.max(0, unit.hp - afterPreview.damageToAttacker),
+          afterPreview.defenderDies ? afterTarget.target.uid : -1,
+        ).lethalNextTurn;
+        if (!bossLethal) {
+          state = attackUnit(state, uid, afterTarget.target.uid);
+          syncEnvelopes(state);
+          onStep?.(state);
+        }
       } else {
         const postSpecial = tryAiSpecialAbility(state, unit, def, false, false, onStep);
         if (postSpecial !== state) state = postSpecial;

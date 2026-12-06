@@ -3,6 +3,7 @@ import { CAPTURABLE_TERRAINS, getMoveCost, getTerrainDefenseBonusPct, TERRAIN } 
 import type { BattleState, UnitDef, UnitInstance } from '@/domain/types';
 import { canUnitCapture, getUnitDef, ROLES, UNIT_FLAGS } from '@/domain/units';
 import { areAllies, getAttackableTargets, getEffectiveRange, getEffectiveStrength, isTileSmoked, manhattan, previewCombat } from '../engine';
+import { predictNextTurnDamage, type EnemyStrikeEnvelope } from './predictor';
 import type { AiWeights } from './weights';
 
 const DIRS: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -118,14 +119,22 @@ export interface TileScoreContext {
   focusList: UnitInstance[];
   groundField: Int16Array | null;
   captureField: Int16Array | null;
+  enemyEnvelopes?: EnemyStrikeEnvelope[];
+  threatenedStructures?: Set<number>;
+  anchorTiles?: { x: number; y: number }[];
 }
 
 export function scoreCandidateTile(ctx: TileScoreContext, x: number, y: number): number {
-  const { state, unit, def, playerIdx, w, isVipBoss, hasLivingGuards, allies, enemies, focusList, groundField, captureField } = ctx;
+  const {
+    state, unit, def, playerIdx, w, isVipBoss, hasLivingGuards,
+    allies, enemies, focusList, groundField, captureField,
+    enemyEnvelopes, threatenedStructures, anchorTiles,
+  } = ctx;
   const idx = y * state.w + x;
   const tileType = state.terrain[idx];
   const terrainDef = getTerrainDefenseBonusPct(tileType);
-  const threat = estimateTileThreat(state, x, y, playerIdx);
+  const pred = enemyEnvelopes ? predictNextTurnDamage(state, unit, x, y, enemyEnvelopes) : null;
+  const threat = pred ? pred.totalDamage : estimateTileThreat(state, x, y, playerIdx);
   const nearestEnemyDist = enemies.length > 0 ? Math.min(...enemies.map((e) => manhattan(x, y, e.x, e.y))) : 99;
 
   let score = terrainDef * w.terrainDefenseBonus * (isVipBoss ? 2.6 : def.role === ROLES.SUPPORT ? 1.6 : 1);
@@ -148,6 +157,11 @@ export function scoreCandidateTile(ctx: TileScoreContext, x: number, y: number):
     score -= unit.hp <= GAME_RULES.UNOWNED_PORTAL_DAMAGE ? 44 : 18;
   }
 
+  // Intercept/block structures that an enemy capturer is predicted to seize next turn
+  if (threatenedStructures?.has(idx) && !(isPortal && !isRivalOrNeutral && !state.fixedArmy)) {
+    score += isCapturer && isRivalOrNeutral ? 34 : 20;
+  }
+
   if (isVipBoss && hasLivingGuards) {
     const stepDist = manhattan(unit.x, unit.y, x, y);
     const bestHere = pickBestTarget(state, { ...unit, x, y }, w, true, true);
@@ -156,10 +170,14 @@ export function scoreCandidateTile(ctx: TileScoreContext, x: number, y: number):
       const tIdx = bestHere.target.y * state.w + bestHere.target.x;
       const tTile = state.terrain[tIdx];
       const clearingOwnPortal = (tTile === TERRAIN.PORTAL || tTile === TERRAIN.TEMP_PORTAL) && state.owners[tIdx] >= 0 && areAllies(state, state.owners[tIdx], playerIdx);
-      const defendingPost = stepDist <= 2;
-      const safeCleanKill = !p.attackerDies && p.defenderDies && threat < unit.hp * 0.55;
-      if (!p.attackerDies && (clearingOwnPortal || defendingPost || safeCleanKill)) {
-        score += bestHere.score + (clearingOwnPortal ? 56 : defendingPost ? 32 : 14) - threat * Math.max(0.4, w.threatPenalty) * (clearingOwnPortal ? 0.3 : defendingPost ? 0.6 : 1.6);
+      const postHp = unit.hp - p.damageToAttacker;
+      const postPred = enemyEnvelopes
+        ? predictNextTurnDamage(state, unit, x, y, enemyEnvelopes, postHp, p.defenderDies ? bestHere.target.uid : -1)
+        : pred;
+      const lethalAfterStrike = postPred ? postPred.lethalNextTurn : threat >= postHp;
+      const safeCleanStrike = !p.attackerDies && !lethalAfterStrike && (postPred ? postPred.totalDamage < postHp * 0.6 : threat < postHp * 0.55);
+      if (!p.attackerDies && (clearingOwnPortal || (stepDist <= 2 && !lethalAfterStrike) || (p.defenderDies && safeCleanStrike))) {
+        score += bestHere.score + (clearingOwnPortal ? 56 : 24) - (postPred?.totalDamage ?? threat) * 2.4;
         return score;
       }
     }
@@ -167,15 +185,22 @@ export function scoreCandidateTile(ctx: TileScoreContext, x: number, y: number):
       const ei = e.y * state.w + e.x;
       return (state.terrain[ei] === TERRAIN.PORTAL || state.terrain[ei] === TERRAIN.TEMP_PORTAL) && state.owners[ei] >= 0 && areAllies(state, state.owners[ei], playerIdx);
     });
-    if (portalInvader) {
-      score -= manhattan(x, y, portalInvader.x, portalInvader.y) * 14 + threat * 0.4;
+    if (portalInvader && !(pred?.lethalNextTurn)) {
+      score -= manhattan(x, y, portalInvader.x, portalInvader.y) * 14 + threat * 0.6;
       return score;
     }
+    // Anchor VIP Boss to its fortress stronghold (Temple/Watchtowers/Portals) instead of chasing scouts out into traps
+    if (anchorTiles && anchorTiles.length > 0) {
+      const anchorDist = Math.min(...anchorTiles.map((a) => manhattan(x, y, a.x, a.y)));
+      score -= anchorDist * 10;
+    }
+    if (pred?.lethalNextTurn) {
+      score -= 260;
+    } else {
+      score -= threat * Math.max(1.2, w.threatPenalty) * 3.2;
+    }
     const safeBuffer = Math.max(def.maxRange + 1, 4);
-    const guardAvgDist = allies.reduce((s, a) => s + manhattan(x, y, a.x, a.y), 0) / Math.max(1, allies.length);
-    score -= guardAvgDist * 2.2;
-    if (nearestEnemyDist < safeBuffer) score -= (safeBuffer - nearestEnemyDist) * 26;
-    score -= threat * Math.max(1.0, w.threatPenalty) * 3.4;
+    if (nearestEnemyDist < safeBuffer) score -= (safeBuffer - nearestEnemyDist) * 18;
     return score;
   }
 
@@ -191,13 +216,25 @@ export function scoreCandidateTile(ctx: TileScoreContext, x: number, y: number):
       const nearAlly = Math.min(...allies.map((a) => manhattan(x, y, a.x, a.y)));
       score += adjAllies * (def.abilityId === ABILITY_ID.NATURES_MIGHT ? 24 : 20) - nearAlly * 4;
     }
-    score -= Math.min(16, threat * Math.max(0.5, w.threatPenalty) * 1.1);
+    score -= pred?.lethalNextTurn ? 45 : Math.min(20, threat * Math.max(0.5, w.threatPenalty) * 1.1);
     return score;
   }
 
   const bestHere = pickBestTarget(state, { ...unit, x, y }, w, isVipBoss, hasLivingGuards);
+  let targetWorth = 0;
+  let postAttackPred = pred;
   if (bestHere) {
     score += bestHere.score;
+    const p = previewCombat(state, { ...unit, x, y }, bestHere.target);
+    const tDef = getUnitDef(bestHere.target.defId);
+    targetWorth = p.defenderDies ? tDef.cost + ((bestHere.target.flags & UNIT_FLAGS.OBJECTIVE) !== 0 ? 500 : 0) : 0;
+    if (enemyEnvelopes) {
+      postAttackPred = predictNextTurnDamage(
+        state, unit, x, y, enemyEnvelopes,
+        Math.max(0, unit.hp - p.damageToAttacker),
+        p.defenderDies ? bestHere.target.uid : -1,
+      );
+    }
   } else if (isCapturer && captureField && captureField[idx] >= 0) {
     score -= captureField[idx] * Math.max(6, w.advanceWeight * 1.4);
   } else if (focusList.length > 0) {
@@ -210,10 +247,16 @@ export function scoreCandidateTile(ctx: TileScoreContext, x: number, y: number):
 
   if (def.minRange >= 2 && nearestEnemyDist <= 1) score -= 34;
 
-  // Keep threat awareness bounded so frontline melee/ranged units advance and fight instead of fleeing backwards
-  const isHealthyFrontline = def.maxRange <= 1 && unit.hp > unit.maxHp * 0.35;
-  const threatMult = isVipBoss ? 0.4 : isHealthyFrontline ? 0.22 : def.maxRange >= 2 ? 0.65 : 0.45;
-  const maxThreatDrop = isHealthyFrontline ? 8 : def.maxRange >= 2 ? 14 : 12;
-  if (w.threatPenalty > 0) score -= Math.min(maxThreatDrop, threat * w.threatPenalty * threatMult);
+  // Value-aware next-turn survival: avoid feeding expensive units into predicted lethal counter-traps
+  // (like Aviansies/Dragons diving into Hobgoblin Anti-Air) unless trading up for a bigger kill.
+  if (postAttackPred?.lethalNextTurn && targetWorth < def.cost) {
+    const valuePenalty = isVipBoss ? 220 : Math.min(44, 10 + Math.round(def.cost / 22));
+    score -= valuePenalty;
+  } else if (w.threatPenalty > 0) {
+    const isHealthyFrontline = def.maxRange <= 1 && unit.hp > unit.maxHp * 0.35;
+    const threatMult = isVipBoss ? 0.5 : isHealthyFrontline ? 0.22 : def.maxRange >= 2 ? 0.65 : 0.45;
+    const maxThreatDrop = isHealthyFrontline ? 8 : def.maxRange >= 2 ? 16 : 12;
+    score -= Math.min(maxThreatDrop, (postAttackPred?.totalDamage ?? threat) * w.threatPenalty * threatMult);
+  }
   return score;
 }

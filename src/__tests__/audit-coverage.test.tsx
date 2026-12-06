@@ -121,6 +121,14 @@ describe('Code Audit Regression & Coverage Suite', () => {
     expect(prog.completedMissionIds).toContain(mission.id);
     expect(prog.medals[mission.id]).toBe('gold');
 
+    // Stale/unearned trinkets injected in localStorage must NOT leak into campaign progress
+    const pollutedStore = {
+      ...store,
+      [camp.id]: { ...store[camp.id], unlockedTrinketIds: [114, 52, mission.trinket] },
+    };
+    const cleaned = getCampaignProgress(pollutedStore, camp.id, camp.godId, camp.missions);
+    expect(cleaned.unlockedTrinketIds).toEqual(mission.trinket >= 0 ? [mission.trinket] : []);
+
     const custom = { ...loadProfile(), commanderName: 'Graardor' };
     saveProfile(custom);
     expect(loadProfile().commanderName).toBe('Graardor');

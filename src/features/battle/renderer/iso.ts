@@ -1,6 +1,7 @@
 import type { BattleState, UnitInstance } from '@/domain/types';
 import { getUnitDef, UNIT_FLAGS } from '@/domain/units';
 import { computeWalkingGrid, coordKey, getAttackableTargets, getEquipmentTargets, getSupportTargets, isHumanPlayer } from '../engine';
+import { getUnitSpriteSizeScale } from './unit-draw';
 
 export interface Camera {
   /** World-space screen offset in pixels (pre-zoom) */
@@ -51,7 +52,7 @@ function hitTestUnit(
   const hh = (TILE_H / 2) * cam.zoom;
   const def = getUnitDef(unit.defId);
   const isBoss = (unit.flags & UNIT_FLAGS.OBJECTIVE) !== 0;
-  const sizeScale = def.size >= 2 ? 2.9 : def.size === 1 || isBoss ? 2.5 : 2.15;
+  const sizeScale = getUnitSpriteSizeScale(def.id, def.size, isBoss);
   const figSize = hw * sizeScale;
   const { sx: ux, sy: uy } = tileToScreen(unit.x, unit.y, cam, viewportW, viewportH);
   const footY = uy + hh * 0.14;
