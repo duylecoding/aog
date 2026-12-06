@@ -1,12 +1,60 @@
 import { getStructureMaxHp } from '@/domain/terrain';
 import type { BattleState, UnitFacing, UnitInstance } from '@/domain/types';
-import { areAllies, computeVisibility, getObjectiveStructureTiles, isUnitOccupyingCapturable } from '../engine';
+import { areAllies, computeVisibility, getObjectiveStructureTiles, isHumanPlayer, isUnitOccupyingCapturable } from '../engine';
 import { drawActionFx, drawFloatingTexts } from './effects';
 import { TILE_H, TILE_W, tileToScreen, traceDiamond, type Camera } from './iso';
-import { computeTacticalOverlay, drawRangeAimGuides, drawTileOverlays } from './overlays';
+import { computeTacticalOverlay, drawRangeAimGuides, drawTileOverlays, type TacticalOverlayState } from './overlays';
 import { drawBones, drawBorderSlab, drawTileGround } from './terrain-ground';
 import { drawCaptureProgressBar, drawTileProp } from './terrain-props';
 import { drawUnit, drawUnitHud } from './unit-draw';
+
+const visibilityCache = new WeakMap<BattleState, Map<number, Uint8Array>>();
+let lastOverlayCache: {
+  state: BattleState;
+  hx: number;
+  hy: number;
+  abilityTargets: { x: number; y: number }[] | undefined;
+  visibility: Uint8Array | null;
+  result: TacticalOverlayState;
+} | null = null;
+
+function getCachedVisibility(state: BattleState, team: number): Uint8Array | null {
+  if (!state.fogEnabled) return null;
+  let byTeam = visibilityCache.get(state);
+  if (!byTeam) {
+    byTeam = new Map();
+    visibilityCache.set(state, byTeam);
+  }
+  let vis = byTeam.get(team);
+  if (!vis) {
+    vis = computeVisibility(state, team);
+    byTeam.set(team, vis);
+  }
+  return vis;
+}
+
+function getCachedOverlay(
+  state: BattleState,
+  hoveredTile: { x: number; y: number } | null,
+  abilityTargets: { x: number; y: number }[] | undefined,
+  visibility: Uint8Array | null,
+): TacticalOverlayState {
+  const hx = hoveredTile ? hoveredTile.x : -999;
+  const hy = hoveredTile ? hoveredTile.y : -999;
+  if (
+    lastOverlayCache &&
+    lastOverlayCache.state === state &&
+    lastOverlayCache.hx === hx &&
+    lastOverlayCache.hy === hy &&
+    lastOverlayCache.abilityTargets === abilityTargets &&
+    lastOverlayCache.visibility === visibility
+  ) {
+    return lastOverlayCache.result;
+  }
+  const result = computeTacticalOverlay(state, hoveredTile, abilityTargets, visibility);
+  lastOverlayCache = { state, hx, hy, abilityTargets, visibility, result };
+  return result;
+}
 
 export interface RenderOptions {
   hoveredTile: { x: number; y: number } | null;
@@ -73,8 +121,10 @@ export function renderBattleCanvas(
 
   const hw = (TILE_W / 2) * cam.zoom;
   const hh = (TILE_H / 2) * cam.zoom;
-  const visibility = state.fogEnabled ? computeVisibility(state) : null;
-  const ov = computeTacticalOverlay(state, opts.hoveredTile, opts.abilityTargets, visibility);
+  const viewerPlayer = isHumanPlayer(state, state.activePlayer) ? state.activePlayer : 0;
+  const viewerTeam = state.teams?.[viewerPlayer] ?? viewerPlayer;
+  const visibility = getCachedVisibility(state, viewerTeam);
+  const ov = getCachedOverlay(state, opts.hoveredTile, opts.abilityTargets, visibility);
 
   // Pass 1: Back border slabs (top-left y=-1, top-right x=w), isometric ground tiles, front border slabs (bottom-left x=-1, bottom-right y=h)
   const backBorder: { x: number; y: number; idx: number }[] = [];
@@ -130,8 +180,8 @@ export function renderBattleCanvas(
 
   for (const unit of state.units) {
     if (unit.hp <= 0) continue;
-    const isAlly = unit.owner !== 0 && areAllies(state, 0, unit.owner);
-    if (visibility && unit.owner !== 0 && !isAlly && visibility[unit.y * state.w + unit.x] === 0) continue;
+    const isAlly = unit.owner !== viewerPlayer && areAllies(state, viewerPlayer, unit.owner);
+    if (visibility && unit.owner !== viewerPlayer && !isAlly && visibility[unit.y * state.w + unit.x] === 0) continue;
 
     let drawX = unit.x;
     let drawY = unit.y;
@@ -201,7 +251,7 @@ export function renderBattleCanvas(
       bucket.sort((a, b) => (a.drawY - a.drawX) - (b.drawY - b.drawX));
       for (const { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing } of bucket) {
         const { sx, sy } = tileToScreen(drawX, drawY, cam, width, height);
-        drawUnit(ctx, unit, state.godId, sx, sy, hw, hh, unit.uid === state.selectedUid, ov.attackableIds.has(unit.uid), ov.supportIds.has(unit.uid), opts.timeSec, isAlly, opts.playerColor, { walkFrac, lungeX, lungeY, facing: walkFacing }, state.factionNames?.[unit.owner]);
+        drawUnit(ctx, unit, state.godId, sx, sy, hw, hh, unit.uid === state.selectedUid, ov.attackableIds.has(unit.uid), ov.supportIds.has(unit.uid), opts.timeSec, isAlly, opts.playerColor, { walkFrac, lungeX, lungeY, facing: walkFacing }, state.factionNames?.[unit.owner], viewerPlayer);
       }
     }
   }
@@ -212,7 +262,7 @@ export function renderBattleCanvas(
     if (!bucket) continue;
     for (const { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing } of bucket) {
       const { sx, sy } = tileToScreen(drawX, drawY, cam, width, height);
-      drawUnitHud(ctx, unit, state.godId, sx, sy, hw, hh, ov.attackableIds.has(unit.uid), opts.timeSec, isAlly, opts.playerColor, { walkFrac, lungeX, lungeY, facing: walkFacing }, state.factionNames?.[unit.owner]);
+      drawUnitHud(ctx, unit, state.godId, sx, sy, hw, hh, ov.attackableIds.has(unit.uid), opts.timeSec, isAlly, opts.playerColor, { walkFrac, lungeX, lungeY, facing: walkFacing }, state.factionNames?.[unit.owner], viewerPlayer);
     }
   }
   for (const idx of getObjectiveStructureTiles(state)) {

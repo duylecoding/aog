@@ -14,7 +14,6 @@ interface BattleTopBarProps {
   manaIncome: number;
   readyCount: number;
   isOpponentTurn: boolean;
-  isEquipmentOpen?: boolean;
   muted: boolean;
   coatOfArms?: CoatOfArmsConfig;
   commanderName?: string;
@@ -24,7 +23,6 @@ interface BattleTopBarProps {
   turnToast?: { id: number; turn: number; manaGain: number } | null;
   tutorialMode?: boolean;
   tutStep?: number;
-  onToggleEquipment?: () => void;
   onCancelEquipment?: () => void;
   onCancelAbility?: () => void;
   onSkipEnemyPlayback?: () => void;
@@ -42,23 +40,15 @@ interface BattleTopBarProps {
 }
 
 export function BattleTopBar({
-  state, manaIncome, readyCount, isOpponentTurn, isEquipmentOpen = false, muted, coatOfArms, commanderName,
+  state, manaIncome, readyCount, isOpponentTurn, muted, coatOfArms, commanderName,
   pendingAbilityLabel, selectedEquipTargetsCount = 0, enemyTurnActive, turnToast,
-  tutorialMode, tutStep = 0, onToggleEquipment, onCancelEquipment, onCancelAbility, onSkipEnemyPlayback, onTutStep,
+  tutorialMode, tutStep = 0, onCancelEquipment, onCancelAbility, onSkipEnemyPlayback, onTutStep,
   onEndTurn, onUndoMove, onAiTurn, onCycleReadyUnit, onZoom, onResetCamera,
   onToggleMute, onOpenOptions, onRestart, onExit,
 }: BattleTopBarProps) {
-  const equipmentIds = state.availableEquipment ?? [];
-  const usedIds = state.usedEquipment ?? [];
-  const readyEquipCount = equipmentIds.reduce((count, id) => {
-    const def = getTrinket(id);
-    if (!def || usedIds.includes(id) || state.turn < def.turnUnlocked) return count;
-    return count + 1;
-  }, 0);
   const isAlliedTurn = isOpponentTurn && state.activePlayer !== 0 && areAllies(state, state.activePlayer, 0);
   const activeFactionName = state.factionNames[state.activePlayer] || `Faction ${state.activePlayer + 1}`;
   const selectedEquipDef = state.selectedEquipmentId != null ? getTrinket(state.selectedEquipmentId) : null;
-  const equipHighlight = isEquipmentOpen || state.selectedEquipmentId != null;
   const customPrimary =
     coatOfArms?.primaryColor && coatOfArms.primaryColor !== DEFAULT_COAT_OF_ARMS.primaryColor
       ? coatOfArms.primaryColor
@@ -83,20 +73,6 @@ export function BattleTopBar({
           <button type="button" className={styles.toolBtn} disabled={!state.undoSnapshot || state.status !== 'playing' || isOpponentTurn} onClick={onUndoMove}>
             Undo Move
           </button>
-          {equipmentIds.length > 0 && onToggleEquipment && (
-            <button
-              type="button"
-              data-equipment-toggle="true"
-              aria-expanded={isEquipmentOpen}
-              disabled={state.status !== 'playing' || isOpponentTurn}
-              className={`${barStyles.equipToggleBtn} ${equipHighlight ? barStyles.equipToggleActive : ''}`}
-              onClick={onToggleEquipment}
-            >
-              <span aria-hidden="true">🎒</span>
-              <span>Equipment</span>
-              {readyEquipCount > 0 && <span className={barStyles.equipBadge}>{readyEquipCount}</span>}
-            </button>
-          )}
         </div>
         <div className={`${styles.topGroup} ${barStyles.rightGroup}`}>
           <div className={styles.commanderBanner}>

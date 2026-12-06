@@ -1,3 +1,4 @@
+import { playMedievalSfx } from './medieval-sfx';
 import { MedievalMusicPlayer, type MusicMode } from './music';
 
 export type SfxName =
@@ -24,24 +25,14 @@ function getAudioContextCtor(): AudioCtxCtor | null {
   return w.AudioContext ?? w.webkitAudioContext ?? null;
 }
 
-const SFX_VARIANTS: Record<SfxName, string[]> = {
-  click: ['click'],
-  select: ['select'],
-  move: ['move', 'move2'],
-  attack: ['attack', 'attack2', 'attack3'],
-  ranged: ['ranged', 'ranged2'],
-  magic: ['magic', 'magic2'],
-  heal: ['heal'],
-  curse: ['curse'],
-  summon: ['summon'],
-  capture: ['capture'],
-  power: ['power'],
-  victory: ['victory'],
-  defeat: ['defeat'],
-  turn: ['turn'],
+// Authentic Jagex Vorbis musical fanfares from Archive 0x08 (clean high-quality Ogg recordings)
+const VORBIS_CLIP_MAP: Partial<Record<SfxName, string>> = {
+  capture: 'capture',
+  heal: 'heal',
+  power: 'power',
 };
 
-const ALL_CLIP_KEYS = [...new Set(Object.values(SFX_VARIANTS).flat())];
+const ALL_CLIP_KEYS = [...new Set(Object.values(VORBIS_CLIP_MAP).filter((v): v is string => Boolean(v)))];
 
 class FantasySoundEngine {
   private ctx: AudioContext | null = null;
@@ -134,22 +125,23 @@ class FantasySoundEngine {
 
   play(sfx: SfxName): void {
     if (this.sfxVol <= 0) return;
-    if (!this.ensureContext()) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
 
-    const variants = SFX_VARIANTS[sfx];
-    const key = variants[Math.floor(Math.random() * variants.length)];
-    const gain = sfx === 'click' || sfx === 'select' ? 0.65 : sfx === 'move' ? 0.72 : 0.92;
-    const jitter = sfx === 'victory' || sfx === 'capture' || sfx === 'defeat' ? 0 : 0.04;
-    const ready = this.buffers.get(key) ?? this.buffers.get(variants[0]);
-    if (ready) {
-      this.playBuffer(ready, gain, jitter);
+    const clipKey = VORBIS_CLIP_MAP[sfx];
+    if (clipKey) {
+      const ready = this.buffers.get(clipKey);
+      if (ready) {
+        this.playBuffer(ready, 0.92, 0);
+        return;
+      }
+      void this.loadClip(clipKey).then((buf) => {
+        if (buf && this.sfxVol > 0) this.playBuffer(buf, 0.92, 0);
+      });
       return;
     }
 
-    // Load the real Jagex WAV and play it immediately once decoded
-    void this.loadClip(key).then((buf) => {
-      if (buf && this.sfxVol > 0) this.playBuffer(buf, gain, jitter);
-    });
+    playMedievalSfx(ctx, this.sfxGain, sfx);
   }
 
   setMusicMode(mode: MusicMode): void {

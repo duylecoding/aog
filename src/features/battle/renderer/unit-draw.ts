@@ -57,14 +57,14 @@ export function drawUnit(
   ctx: CanvasRenderingContext2D, unit: UnitInstance, godId: number,
   cx: number, cy: number, hw: number, hh: number,
   isSelected: boolean, isAttackable: boolean, isSupportTarget: boolean,
-  timeSec: number, isAlly?: boolean, playerColor?: string, pose?: UnitAnimPose, factionName?: string,
+  timeSec: number, isAlly?: boolean, playerColor?: string, pose?: UnitAnimPose, factionName?: string, viewerPlayer = 0,
 ): void {
   const def = getUnitDef(unit.defId);
   const teamCol = getFactionColor(unit.owner, godId, playerColor, isAlly, factionName);
   const isBoss = (unit.flags & UNIT_FLAGS.OBJECTIVE) !== 0;
-  const isEnemy = unit.owner > 0 && !isAlly;
+  const isEnemy = unit.owner !== viewerPlayer && !isAlly;
   const isFlying = def.role === ROLES.FLYING;
-  const isSpent = unit.acted && unit.owner === 0;
+  const isSpent = unit.acted && unit.owner === viewerPlayer;
   const facing: UnitFacing = pose?.facing ?? unit.facing ?? (isEnemy ? 'sw' : 'se');
   const isBack = facing === 'nw' || facing === 'ne';
   const flipX = facing === 'sw' || facing === 'ne';
@@ -79,34 +79,15 @@ export function drawUnit(
   const phase = unit.uid * 1.37;
 
   const footY = cy + hh * 0.18;
-  const hoverLift = isFlying ? hh * 0.34 + Math.sin(timeSec * 3.8 + phase) * hh * 0.12 : 0;
-  const strideLift = !isFlying && isWalking ? Math.abs(Math.sin(walkFrac * Math.PI * 2)) * hh * 0.14 : 0;
+  const hoverLift = isFlying ? hh * 0.34 + Math.sin(timeSec * 3.2 + phase) * hh * 0.1 : 0;
+  const strideLift = !isFlying && isWalking ? Math.abs(Math.sin(walkFrac * Math.PI * 2)) * hh * 0.16 : 0;
+  const selectLift = !isFlying && !isWalking && isSelected ? hh * 0.12 + Math.sin(timeSec * 4.5) * hh * 0.04 : 0;
 
-  let scaleX = 1;
-  let scaleY = 1;
-  let skewX = 0;
-  let tiltRad = 0;
-
-  if (isWalking) {
-    tiltRad = Math.sin(walkFrac * Math.PI * 2) * 0.085;
-    scaleY = 1 + Math.sin(walkFrac * Math.PI * 4) * 0.035;
-    scaleX = 1 - Math.sin(walkFrac * Math.PI * 4) * 0.02;
-  } else if (isFlying) {
-    const flap = Math.sin(timeSec * 5.4 + phase);
-    scaleY = 1 + flap * 0.04;
-    scaleX = 1 - flap * 0.025;
-  } else if (isSpent) {
-    const rest = Math.sin(timeSec * 1.4 + phase);
-    scaleY = 0.965 + rest * 0.012;
-    scaleX = 1.015 - rest * 0.006;
-  } else {
-    const speed = isSelected ? 4.4 : 2.9;
-    const amp = isSelected ? 0.042 : 0.028;
-    const breath = Math.sin(timeSec * speed + phase);
-    scaleY = 1 + breath * amp;
-    scaleX = 1 - breath * (amp * 0.5);
-    skewX = Math.sin(timeSec * (speed * 0.5) + phase) * (isSelected ? 0.032 : 0.02);
-  }
+  // Crisp, undistorted sprites (no rubbery squash-stretch or jelly skew)
+  const scaleX = 1;
+  const scaleY = 1;
+  const skewX = 0;
+  const tiltRad = isWalking ? Math.sin(walkFrac * Math.PI * 2) * 0.045 : 0;
 
   ctx.save();
   if (isSpent) ctx.globalAlpha = 0.56;
@@ -158,7 +139,7 @@ export function drawUnit(
 
   const figure = getUnitFigureImage(def.id, isBack);
   const pivotX = cx + lungeX;
-  const pivotY = footY + lungeY - hoverLift - strideLift;
+  const pivotY = footY + lungeY - hoverLift - strideLift - selectLift;
   if (figure) {
     const footFrac = getUnitFigureFootFrac(def.id, isBack);
     ctx.save();
@@ -186,7 +167,7 @@ export function drawUnit(
 export function drawUnitHud(
   ctx: CanvasRenderingContext2D, unit: UnitInstance, godId: number,
   cx: number, cy: number, hw: number, hh: number,
-  isAttackable: boolean, timeSec: number, isAlly?: boolean, playerColor?: string, pose?: UnitAnimPose, factionName?: string,
+  isAttackable: boolean, timeSec: number, isAlly?: boolean, playerColor?: string, pose?: UnitAnimPose, factionName?: string, viewerPlayer = 0,
 ): void {
   const def = getUnitDef(unit.defId);
   const teamCol = getFactionColor(unit.owner, godId, playerColor, isAlly, factionName);
@@ -248,13 +229,13 @@ export function drawUnitHud(
   ctx.fillRect(barX - pipW - 0.5, barY, pipW, barH);
   ctx.fillStyle = ratio > 0.55 ? '#52d669' : ratio > 0.28 ? '#e8b93c' : '#e84848';
   ctx.fillRect(barX + 1, barY, Math.max(0, (barW - 1) * ratio), barH);
-  if (unit.owner === 0) {
+  if (unit.owner === viewerPlayer) {
     ctx.strokeStyle = teamCol;
     ctx.lineWidth = 1;
     ctx.strokeRect(barX - pipW - 1.5, barY - 1, barW + pipW + 2.5, barH + 2);
   }
 
-  if (unit.owner === 0 && !unit.acted && entangledTurns === 0) {
+  if (unit.owner === viewerPlayer && !unit.acted && entangledTurns === 0) {
     ctx.fillStyle = '#ffe56b';
     ctx.beginPath();
     ctx.arc(barX - pipW - 5.5, barY + barH * 0.5, Math.max(2.3, barH * 0.58), 0, Math.PI * 2);

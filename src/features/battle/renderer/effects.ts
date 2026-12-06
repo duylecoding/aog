@@ -84,7 +84,7 @@ export function drawFloatingTexts(
   for (const f of state.floating) {
     if (visibility && visibility[f.y * state.w + f.x] === 0) continue;
     const age = (nowMs - f.createdAt) / 1000;
-    if (age > 1.4) continue;
+    if (age < 0 || age > 1.4) continue;
     const { sx, sy } = tileToScreen(f.x, f.y, cam, width, height);
     ctx.save();
     ctx.globalAlpha = Math.max(0, 1 - age / 1.4);

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import type { BattleState } from '@/domain/types';
 import type { GameOptions } from '@/shared/storage/profile';
-import { collectEnemyTurnPlayback, type AiWeights } from '../ai';
+import { collectEnemyTurnPlayback, executeAiTurnActions, type AiWeights } from '../ai';
 import { cameraTargetForTile, tileToScreen, type Camera } from '../renderer';
 
 interface UseEnemyPlaybackArgs {
@@ -34,10 +34,9 @@ export function useEnemyPlayback({
 
   useEffect(() => stopPlayback, [stopPlayback, campaignId, missionId, resetVersion]);
 
-  const startEnemyPlayback = useCallback((baseState: BattleState, weights: AiWeights) => {
+  const runPlaybackSteps = useCallback((steps: BattleState[]) => {
     stopPlayback();
     const mySession = sessionRef.current;
-    const steps = collectEnemyTurnPlayback(baseState, weights);
     if (steps.length === 0) return;
     if (steps.length === 1) { applyNext(steps[0]); return; }
     playbackRef.current.queue = steps;
@@ -77,11 +76,29 @@ export function useEnemyPlayback({
     advance();
   }, [applyNext, stopPlayback, viewport.w, viewport.h, stateRef, optionsRef, camRef]);
 
+  const startEnemyPlayback = useCallback((baseState: BattleState, weights: AiWeights) => {
+    runPlaybackSteps(collectEnemyTurnPlayback(baseState, weights));
+  }, [runPlaybackSteps]);
+
+  const startAiTurnPlayback = useCallback((
+    baseState: BattleState, playerIdx: number, playerWeights: AiWeights, enemyWeights: AiWeights,
+  ) => {
+    const steps: BattleState[] = [];
+    const afterPlayer = executeAiTurnActions(baseState, playerIdx, playerWeights, (s) => steps.push(s));
+    const cleaned = { ...afterPlayer, selectedUid: null, selectedPortal: null, selectedEquipmentId: null };
+    if (cleaned.status === 'playing') {
+      steps.push(...collectEnemyTurnPlayback(cleaned, enemyWeights));
+    } else if (steps.length === 0) {
+      steps.push(cleaned);
+    }
+    runPlaybackSteps(steps);
+  }, [runPlaybackSteps]);
+
   const skipEnemyPlayback = useCallback(() => {
     const finalStep = playbackRef.current.queue[playbackRef.current.queue.length - 1];
     stopPlayback();
     if (finalStep) applyNext(finalStep);
   }, [applyNext, stopPlayback]);
 
-  return { enemyTurnActive, startEnemyPlayback, skipEnemyPlayback, stopPlayback };
+  return { enemyTurnActive, startEnemyPlayback, startAiTurnPlayback, skipEnemyPlayback, stopPlayback };
 }

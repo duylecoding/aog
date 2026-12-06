@@ -4,7 +4,7 @@ import { canUnitHitFlying, getUnitDef, ROLES } from '@/domain/units';
 import {
   areAllies, computeUnitThreatZone, computeWalkingGrid, coordKey,
   findBestMoveTileForAttack, getBreachWallTargets, getEffectiveRange, getEquipmentTargets,
-  getMoveAndAttackTargets, getSupportTargets, isTileSmoked, manhattan, reconstructPath,
+  getMoveAndAttackTargets, getSupportTargets, isHumanPlayer, isTileSmoked, manhattan, reconstructPath,
   type ReachableMap, type TileCoord,
 } from '../engine';
 import { tileToScreen, traceDiamond, type Camera } from './iso';
@@ -45,8 +45,9 @@ export function computeTacticalOverlay(
   const selected = !suppressUnitOverlays && state.selectedUid !== null
     ? state.units.find((u) => u.uid === state.selectedUid && u.hp > 0)
     : undefined;
-  const isPlayerTurn = Boolean(selected && selected.owner === 0 && state.activePlayer === 0);
-  const isEnemyInspect = Boolean(selected && !areAllies(state, selected.owner, 0));
+  const viewerPlayer = isHumanPlayer(state, state.activePlayer) ? state.activePlayer : 0;
+  const isPlayerTurn = Boolean(selected && isHumanPlayer(state, state.activePlayer) && selected.owner === state.activePlayer);
+  const isEnemyInspect = Boolean(selected && !areAllies(state, selected.owner, viewerPlayer));
   const enemyThreat = isEnemyInspect && selected ? computeUnitThreatZone(state, selected) : null;
   const walkingGrid = isPlayerTurn && selected ? computeWalkingGrid(state, selected) : null;
   const attackableTargets = isPlayerTurn && selected && !selected.acted ? getMoveAndAttackTargets(state, selected, visibility) : [];
@@ -80,7 +81,7 @@ export function computeTacticalOverlay(
       const atkDef = getUnitDef(selected.defId);
       const originSmoked = isTileSmoked(state, ox, oy);
       for (const u of state.units) {
-        if (u.hp <= 0 || areAllies(state, u.owner, 0)) continue;
+        if (u.hp <= 0 || areAllies(state, u.owner, viewerPlayer)) continue;
         if (visibility && visibility[u.y * state.w + u.x] === 0) continue;
         if (getUnitDef(u.defId).role === ROLES.FLYING && !canUnitHitFlying(atkDef)) continue;
         const d = manhattan(ox, oy, u.x, u.y);

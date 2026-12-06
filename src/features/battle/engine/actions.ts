@@ -163,7 +163,15 @@ export function selectTile(state: BattleState, x: number, y: number): BattleStat
         if (moveTile.x !== selected.x || moveTile.y !== selected.y) {
           const moved = moveUnit(state, selected.uid, moveTile.x, moveTile.y);
           const attacked = attackUnit(moved, selected.uid, clickedUnit.uid);
-          return moved.activeWalk ? { ...attacked, activeWalk: moved.activeWalk } : attacked;
+          if (!moved.activeWalk || moved.activeWalk.path.length < 2) return attacked;
+          const walkDelayMs = (moved.activeWalk.path.length - 1) * 115;
+          const prevFloatIds = new Set(moved.floating.map((f) => f.id));
+          return {
+            ...attacked,
+            activeWalk: moved.activeWalk,
+            lastAction: attacked.lastAction ? { ...attacked.lastAction, ts: moved.activeWalk.startedAt + walkDelayMs } : null,
+            floating: attacked.floating.map((f) => (prevFloatIds.has(f.id) ? f : { ...f, createdAt: moved.activeWalk!.startedAt + walkDelayMs })),
+          };
         }
         return attackUnit(state, selected.uid, clickedUnit.uid);
       }

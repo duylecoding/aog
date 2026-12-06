@@ -191,7 +191,7 @@ export function scoreCandidateTile(ctx: TileScoreContext, x: number, y: number):
       const nearAlly = Math.min(...allies.map((a) => manhattan(x, y, a.x, a.y)));
       score += adjAllies * (def.abilityId === ABILITY_ID.NATURES_MIGHT ? 24 : 20) - nearAlly * 4;
     }
-    score -= threat * Math.max(0.8, w.threatPenalty) * 2.2;
+    score -= Math.min(16, threat * Math.max(0.5, w.threatPenalty) * 1.1);
     return score;
   }
 
@@ -210,7 +210,10 @@ export function scoreCandidateTile(ctx: TileScoreContext, x: number, y: number):
 
   if (def.minRange >= 2 && nearestEnemyDist <= 1) score -= 34;
 
-  const threatMult = isVipBoss ? 0.5 : def.maxRange >= 2 ? 1.5 : 1.0;
-  if (w.threatPenalty > 0) score -= threat * w.threatPenalty * threatMult;
+  // Keep threat awareness bounded so frontline melee/ranged units advance and fight instead of fleeing backwards
+  const isHealthyFrontline = def.maxRange <= 1 && unit.hp > unit.maxHp * 0.35;
+  const threatMult = isVipBoss ? 0.4 : isHealthyFrontline ? 0.22 : def.maxRange >= 2 ? 0.65 : 0.45;
+  const maxThreatDrop = isHealthyFrontline ? 8 : def.maxRange >= 2 ? 14 : 12;
+  if (w.threatPenalty > 0) score -= Math.min(maxThreatDrop, threat * w.threatPenalty * threatMult);
   return score;
 }

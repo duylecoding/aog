@@ -5,7 +5,7 @@ import { getTrinket } from '@/domain/trinkets';
 import type { BattleState } from '@/domain/types';
 import { soundEngine } from '@/shared/audio/sound';
 import type { GameOptions } from '@/shared/storage/profile';
-import { executeAiTurnActions, NAIVE_WEIGHTS, TACTICAL_WEIGHTS, TRAINED_WEIGHTS } from './ai';
+import { NAIVE_WEIGHTS, TACTICAL_WEIGHTS, TRAINED_WEIGHTS } from './ai';
 import { BattleClashOverlay } from './components/BattleClashOverlay';
 import { BattleMinimap } from './components/BattleMinimap';
 import { BattleOutcomeModal } from './components/BattleOutcomeModal';
@@ -22,6 +22,7 @@ import { playTransitionSfx, useBattleCanvas, type PendingAbilityState } from './
 import { useEnemyPlayback } from './hooks/useEnemyPlayback';
 import { cameraTargetForTile, tileToScreen } from './renderer';
 import styles from './BattleScreen.module.css';
+import barStyles from './components/BattleTopBar.module.css';
 
 export interface BattleScreenProps {
   state: BattleState;
@@ -191,16 +192,15 @@ export function BattleScreen({
         onWheel={canvasCtrl.handleWheel}
       />
       <BattleTopBar
-        state={state} manaIncome={manaIncome} readyCount={readyCount} isOpponentTurn={isOpponentTurn} isEquipmentOpen={equipmentOpen}
+        state={state} manaIncome={manaIncome} readyCount={readyCount} isOpponentTurn={isOpponentTurn}
         muted={muted} coatOfArms={coatOfArms} commanderName={commanderName}
         pendingAbilityLabel={pendingAbility?.label} selectedEquipTargetsCount={selectedEquipTargets.length}
         enemyTurnActive={playback.enemyTurnActive} turnToast={turnToast} tutorialMode={tutorialMode} tutStep={tutStep}
-        onToggleEquipment={() => { soundEngine.play('click'); setEquipmentOpen((o) => !o); }}
         onCancelEquipment={() => onUpdateState({ ...state, selectedEquipmentId: null })}
         onCancelAbility={handleCancelAbility} onSkipEnemyPlayback={playback.skipEnemyPlayback} onTutStep={setTutStep}
         onEndTurn={() => { soundEngine.play('turn'); setPendingAbility(null); setEquipmentOpen(false); playback.startEnemyPlayback({ ...state, selectedUid: null, selectedPortal: null, selectedEquipmentId: null }, enemyWeights); }}
         onUndoMove={() => { setPendingAbility(null); soundEngine.play('click'); onUpdateState(undoLastMove(state)); }}
-        onAiTurn={() => { setPendingAbility(null); setEquipmentOpen(false); const afterP = executeAiTurnActions(state, activePlayer); applyNext(afterP); playback.startEnemyPlayback({ ...afterP, selectedUid: null, selectedPortal: null, selectedEquipmentId: null }, enemyWeights); }}
+        onAiTurn={() => { soundEngine.play('turn'); setPendingAbility(null); setEquipmentOpen(false); playback.startAiTurnPlayback({ ...state, selectedUid: null, selectedPortal: null, selectedEquipmentId: null }, activePlayer, TRAINED_WEIGHTS, enemyWeights); }}
         onCycleReadyUnit={handleCycleReadyUnit}
         onZoom={canvasCtrl.zoomBy}
         onResetCamera={canvasCtrl.resetCamera}
@@ -249,6 +249,28 @@ export function BattleScreen({
           const defPct = getTerrainDefenseBonusPct(tt);
           const inc = getTerrainIncome(tt);
           return <div className={styles.pill}>{TERRAIN_NAMES[tt] ?? 'Plains'}{defPct > 0 ? ` · 🛡 +${defPct}% Def` : ''}{inc > 0 ? ` · +${inc}★/turn` : ''}{tt === TERRAIN.TOWER ? ' · +1 Rng' : ''}</div>;
+        })()}
+        {(state.availableEquipment?.length ?? 0) > 0 && (() => {
+          const usedIds = state.usedEquipment ?? [];
+          const readyEquipCount = (state.availableEquipment ?? []).reduce((count, id) => {
+            const def = getTrinket(id);
+            return def && !usedIds.includes(id) && state.turn >= def.turnUnlocked ? count + 1 : count;
+          }, 0);
+          const equipHighlight = equipmentOpen || state.selectedEquipmentId != null;
+          return (
+            <button
+              type="button"
+              data-equipment-toggle="true"
+              aria-expanded={equipmentOpen}
+              disabled={state.status !== 'playing' || isOpponentTurn}
+              className={`${barStyles.equipToggleBtn} ${equipHighlight ? barStyles.equipToggleActive : ''}`}
+              onClick={() => { soundEngine.play('click'); setEquipmentOpen((o) => !o); }}
+            >
+              <span aria-hidden="true">🎒</span>
+              <span>Equipment</span>
+              {readyEquipCount > 0 && <span className={barStyles.equipBadge}>{readyEquipCount}</span>}
+            </button>
+          );
         })()}
       </div>
 
