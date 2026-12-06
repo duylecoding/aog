@@ -126,6 +126,49 @@
   font-weight: 700;
 }
 
+.enemyTreasury {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.36rem 0.65rem;
+  background: rgba(24, 16, 20, 0.9);
+  border: 1px solid rgba(224, 96, 96, 0.42);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-panel);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+.enemyName {
+  color: var(--text-secondary);
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.enemyGold {
+  color: #f3d27a;
+  font-weight: 800;
+}
+
+.enemyIncome {
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.enemyRank {
+  padding: 0.04rem 0.32rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
 .targetingBanner {
   display: flex;
   align-items: center;

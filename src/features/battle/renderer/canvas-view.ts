@@ -1,6 +1,6 @@
 import { getStructureMaxHp } from '@/domain/terrain';
 import type { BattleState, UnitFacing, UnitInstance } from '@/domain/types';
-import { areAllies, computeVisibility, getObjectiveStructureTiles, isHumanPlayer, isUnitOccupyingCapturable } from '../engine';
+import { areAllies, computeVisibility, facingFromDelta, getObjectiveStructureTiles, isHumanPlayer, isUnitOccupyingCapturable } from '../engine';
 import { drawActionFx, drawFloatingTexts } from './effects';
 import { TILE_H, TILE_W, tileToScreen, traceDiamond, type Camera } from './iso';
 import { computeTacticalOverlay, drawRangeAimGuides, drawTileOverlays, type TacticalOverlayState } from './overlays';
@@ -199,9 +199,7 @@ export function renderBattleCanvas(
         drawX = from.x + (to.x - from.x) * frac;
         drawY = from.y + (to.y - from.y) * frac;
         walkFrac = frac;
-        const dx = to.x - from.x;
-        const dy = to.y - from.y;
-        walkFacing = Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 'se' : 'nw') : (dy >= 0 ? 'sw' : 'ne');
+        walkFacing = facingFromDelta(from.x, from.y, to.x, to.y, unit.facing ?? 'se');
       }
     }
 

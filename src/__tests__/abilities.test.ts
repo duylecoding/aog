@@ -179,13 +179,13 @@ describe('AoG Tactical Parity: Teams, Abilities, Passives, Fog & Undo', () => {
     expect(state.units.length).toBe(unitCount + 1);
 
     // Fog-of-war mission (flags & 1) enables fogEnabled/fogOfWar; Fixed army mission (flags & 2) disables portal summoning
-    const waterbirth = camp.missions.find((m) => m.name === 'Waterbirth Raid')!;
-    const wbState = createBattleState(camp, waterbirth);
+    const slugMire = camp.missions.find((m) => m.name === "The Slug-Lord's Mire")!;
+    const wbState = createBattleState(camp, slugMire);
     expect(wbState.fogEnabled).toBe(true);
     expect(wbState.fogOfWar).toBe(true);
     expect(wbState.fixedArmy).toBe(false);
 
-    const eyrie = camp.missions.find((m) => m.name === "Kree'arra's Eyrie")!;
+    const eyrie = { ...camp.missions.find((m) => m.name === "Kree'arra's Eyrie")!, flags: 2 };
     const fixedState = createBattleState(camp, eyrie);
     expect(fixedState.fixedArmy).toBe(true);
     const pIdx = fixedState.terrain.findIndex((t, i) => t === TERRAIN.PORTAL && fixedState.owners[i] === 0);

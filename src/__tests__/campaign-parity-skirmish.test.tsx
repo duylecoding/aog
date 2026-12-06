@@ -60,8 +60,8 @@ describe('Campaign Parity & Multi-Faction Skirmish', () => {
     expect(getBattleFormatBadge(seatOfWar)).toBe('4-Way');
     expect(getEquipmentRewardName(seatOfWar.trinket)).toBe('Earthquake');
 
-    const apeAtoll = bandos.missions.find((m) => m.name === 'Ape Atoll Siege')!;
-    expect(getBattleFormatBadge(apeAtoll)).toBe('2v1 Allied');
+    const jungleFort = bandos.missions.find((m) => m.name === 'Jungle Fortress')!;
+    expect(getBattleFormatBadge(jungleFort)).toBe('2v1 Allied');
 
     const fillRect = vi.fn();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({

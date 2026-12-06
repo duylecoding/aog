@@ -39,7 +39,7 @@ describe('CampaignSelect UI', () => {
     expect(onSelect).toHaveBeenCalledWith('bandos');
   });
 
-  it('groups PortalSummonModal units by Faction with type filter pills and summons on click', () => {
+  it('renders PortalSummonModal as a circular radial ring with hover center hub, faction pills, and 1-click summon', () => {
     const camp = JSON.parse(fs.readFileSync(path.resolve('public/data/campaign-saradomin.json'), 'utf8')) as CampaignData;
     const base = createBattleState(camp, camp.missions[0], [0, 8, 16, 11, 10]);
     const terrain = new Array<number>(base.w * base.h).fill(TERRAIN.OPEN);
@@ -51,27 +51,27 @@ describe('CampaignSelect UI', () => {
     const onSummon = vi.fn();
     render(<PortalSummonModal state={state} portal={{ x: 2, y: 2 }} onSummon={onSummon} onClose={vi.fn()} />);
 
-    // Separated by Faction headers (Saradomin + Neutral)
-    expect(screen.getByRole('heading', { name: /Saradomin/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /Neutral/i })).toBeInTheDocument();
+    // Radial medallions are rendered for all unlocked units (Paladin, Barbarian, Saradomin Ranger)
+    const paladinBtn = screen.getByRole('button', { name: /Paladin/i });
+    const barbBtn = screen.getByRole('button', { name: /Barbarian/i });
+    const rangerBtn = screen.getByRole('button', { name: /Saradomin Ranger/i });
+    expect(paladinBtn).toBeEnabled();
+    expect(rangerBtn).toBeDisabled();
+    expect(screen.getByText('🔒 Rank 2')).toBeInTheDocument();
+
+    // Hovering Barbarian populates the center hub with its name & Captures badge
+    fireEvent.mouseEnter(barbBtn);
+    expect(screen.getByText('Barbarian')).toBeInTheDocument();
     expect(screen.getByText('Captures')).toBeInTheDocument();
 
-    // Filtering by Faction (Neutral) hides Saradomin Paladin and keeps Barbarian
+    // Filtering by Neutral hides Saradomin Paladin and keeps Barbarian
     fireEvent.click(screen.getByRole('button', { name: /Neutral/i }));
-    expect(screen.queryByText('Paladin')).not.toBeInTheDocument();
-    expect(screen.getByText('Barbarian')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Paladin/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Barbarian/i })).toBeInTheDocument();
 
-    // Switching back to All Factions + filtering by Ranged type keeps Saradomin Ranger (locked at Rank 1!)
-    fireEvent.click(screen.getByRole('button', { name: /All Factions/i }));
-    fireEvent.click(screen.getByRole('button', { name: /🏹 Ranged/i }));
-    expect(screen.queryByText('Paladin')).not.toBeInTheDocument();
-    expect(screen.getByText('Saradomin Ranger')).toBeInTheDocument();
-    expect(screen.getByText('🔒 Rank 2')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Saradomin Ranger/i })).toBeDisabled();
-
-    // Switching back to All Types lets you summon Lv 1 Paladin (which Ranks Up Saradomin -> Lv 2)
-    fireEvent.click(screen.getByRole('button', { name: /All Types/i }));
-    fireEvent.click(screen.getByText('Paladin'));
+    // Switching back to All lets you 1-click summon Paladin (8)
+    fireEvent.click(screen.getByRole('button', { name: /^All/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Paladin/i }));
     expect(onSummon).toHaveBeenCalledWith(8);
   });
 });

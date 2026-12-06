@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { soundEngine } from '@/shared/audio/sound';
 import { getGodInfo } from '@/domain/gods';
-import { canUnitCapture, getUnitDef, ROLE_NAMES, ROLES } from '@/domain/units';
+import { canUnitCapture, getUnitDef, ROLE_NAMES } from '@/domain/units';
 import { getPortalSpawnTiles } from '@/features/battle/engine';
 import { canSummonUnitByRank, getEffectiveFactionRank, willSummonRankUp } from '@/features/battle/engine';
 import { getUnitFigureUrl } from '@/shared/assets/sprite-cache';
@@ -17,30 +17,76 @@ interface PortalSummonModalProps {
 
 const FACTION_ORDER: GodId[] = [0, 1, 2, 4, 3, 5, -1];
 
-const TYPE_FILTERS: { id: string; label: string; icon: string; roles: number[] }[] = [
-  { id: 'all', label: 'All Types', icon: '', roles: [] },
-  { id: 'melee', label: 'Melee', icon: '⚔', roles: [ROLES.MELEE] },
-  { id: 'ranged', label: 'Ranged', icon: '🏹', roles: [ROLES.RANGED] },
-  { id: 'mage', label: 'Mage', icon: '✦', roles: [ROLES.MAGE] },
-  { id: 'skirmish', label: 'Skirmish & Capture', icon: '⚡', roles: [ROLES.SKIRMISH] },
-  { id: 'flying', label: 'Flying', icon: '▲', roles: [ROLES.FLYING] },
-  { id: 'support', label: 'Support', icon: '✚', roles: [ROLES.SUPPORT] },
-  { id: 'titan', label: 'Titans & Siege', icon: '★', roles: [ROLES.TITAN, ROLES.STATIC] },
-];
+interface RingSlot {
+  def: UnitDef;
+  leftPct: number;
+  topPct: number;
+  compact: boolean;
+}
+
+function layoutRadialSlots(units: UnitDef[]): RingSlot[] {
+  const n = units.length;
+  if (n === 0) return [];
+  if (n <= 12) {
+    const r = n <= 6 ? 37 : 40.5;
+    return units.map((def, i) => {
+      const angle = -Math.PI / 2 + (2 * Math.PI * i) / n;
+      return {
+        def,
+        leftPct: 50 + r * Math.cos(angle),
+        topPct: 50 + r * Math.sin(angle),
+        compact: n > 9,
+      };
+    });
+  }
+  // Dual concentric rings for large multi-faction rosters (>12 units) — still zero scrolling!
+  const innerCount = Math.min(8, Math.floor(n * 0.38));
+  const outerCount = n - innerCount;
+  const slots: RingSlot[] = [];
+  for (let i = 0; i < innerCount; i++) {
+    const angle = -Math.PI / 2 + (2 * Math.PI * i) / innerCount;
+    slots.push({
+      def: units[i],
+      leftPct: 50 + 29.5 * Math.cos(angle),
+      topPct: 50 + 29.5 * Math.sin(angle),
+      compact: true,
+    });
+  }
+  for (let i = 0; i < outerCount; i++) {
+    const angle = -Math.PI / 2 + (2 * Math.PI * i) / outerCount + Math.PI / outerCount;
+    slots.push({
+      def: units[innerCount + i],
+      leftPct: 50 + 43.5 * Math.cos(angle),
+      topPct: 50 + 43.5 * Math.sin(angle),
+      compact: true,
+    });
+  }
+  return slots;
+}
 
 export function PortalSummonModal({ state, portal, onSummon, onClose }: PortalSummonModalProps) {
   const [factionTab, setFactionTab] = useState<string>('all');
-  const [typeFilter, setTypeFilter] = useState<string>('all');
+  const [hoveredId, setHoveredId] = useState<number | null>(null);
   const activeP = state.activePlayer;
   const mana = state.gold[activeP] ?? 0;
   const activeRoster = activeP === 0 ? state.playerRoster : (state.enemyRosters[activeP] ?? state.playerRoster);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        soundEngine.play('click');
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   const rosterDefs = useMemo(
     () => activeRoster.map((id) => getUnitDef(id)),
     [activeRoster],
   );
 
-  // Order active campaign's own god first, followed by other gods, then Neutral
   const factionGroups = useMemo(() => {
     const order = [state.godId, ...FACTION_ORDER.filter((g) => g !== state.godId)];
     return order
@@ -55,164 +101,176 @@ export function PortalSummonModal({ state, portal, onSummon, onClose }: PortalSu
       .filter((g) => g.units.length > 0);
   }, [rosterDefs, state, activeP]);
 
-  const availableTypes = useMemo(() => {
-    const baseUnits = factionTab === 'all'
-      ? rosterDefs
-      : factionGroups.find((g) => g.id === factionTab)?.units ?? [];
-    return TYPE_FILTERS.filter((f) => f.id === 'all' || baseUnits.some((u) => f.roles.includes(u.role)));
-  }, [rosterDefs, factionGroups, factionTab]);
+  const visibleUnits = useMemo(() => {
+    if (factionTab === 'all') {
+      return factionGroups.flatMap((g) => g.units);
+    }
+    return factionGroups.find((g) => g.id === factionTab)?.units ?? [];
+  }, [factionGroups, factionTab]);
 
-  const activeTypeObj = TYPE_FILTERS.find((f) => f.id === typeFilter) ?? TYPE_FILTERS[0];
-
-  const visibleFactions = useMemo(() => {
-    const byFaction = factionTab === 'all' ? factionGroups : factionGroups.filter((g) => g.id === factionTab);
-    return byFaction
-      .map((grp) => ({
-        ...grp,
-        units: activeTypeObj.roles.length === 0
-          ? grp.units
-          : grp.units.filter((u) => activeTypeObj.roles.includes(u.role)),
-      }))
-      .filter((grp) => grp.units.length > 0);
-  }, [factionGroups, factionTab, activeTypeObj]);
+  const slots = useMemo(() => layoutRadialSlots(visibleUnits), [visibleUnits]);
 
   const anySpaceFree = useMemo(
     () => activeRoster.some((id) => getPortalSpawnTiles(state, portal.x, portal.y, id).length > 0),
     [state, portal.x, portal.y, activeRoster],
   );
 
-  const renderUnitCard = (def: UnitDef) => {
-    const canAfford = mana >= def.cost;
-    const rankUnlocked = canSummonUnitByRank(state, activeP, def.id);
-    const ranksUp = willSummonRankUp(state, activeP, def.id);
-    const curRank = getEffectiveFactionRank(state, activeP, def.god);
-    const hasTile = getPortalSpawnTiles(state, portal.x, portal.y, def.id).length > 0;
-    const canCapture = canUnitCapture(def);
-    const rngLabel = def.minRange === def.maxRange ? `${def.maxRange}` : `${def.minRange}–${def.maxRange}`;
-    const godName = getGodInfo(def.god).name;
+  const hoveredDef = hoveredId !== null ? visibleUnits.find((u) => u.id === hoveredId) ?? null : null;
+  const hoveredMeta = useMemo(() => {
+    if (!hoveredDef) return null;
+    const canAfford = mana >= hoveredDef.cost;
+    const rankUnlocked = canSummonUnitByRank(state, activeP, hoveredDef.id);
+    const ranksUp = willSummonRankUp(state, activeP, hoveredDef.id);
+    const curRank = getEffectiveFactionRank(state, activeP, hoveredDef.god);
+    const canCapture = canUnitCapture(hoveredDef);
+    const rngLabel = hoveredDef.minRange === hoveredDef.maxRange ? `${hoveredDef.maxRange}` : `${hoveredDef.minRange}–${hoveredDef.maxRange}`;
+    const godInfo = getGodInfo(hoveredDef.god);
+    return { canAfford, rankUnlocked, ranksUp, curRank, canCapture, rngLabel, godInfo };
+  }, [hoveredDef, mana, state, activeP]);
 
-    const disabledReason = !rankUnlocked
-      ? def.god < 0
-        ? `Requires Rank ${def.level} with any God (current max Rank ${curRank})`
-        : `Requires ${godName} Rank ${def.level} — summon a Lv ${curRank} ${godName} unit to rank up`
-      : !hasTile
-        ? 'Portal tile is occupied — move unit off first'
-        : !canAfford
-          ? `Requires ${def.cost} Mana`
-          : `Summon ${def.name} (${def.cost} Mana)${ranksUp ? ` · Ranks up ${godName} to Lv ${curRank + 1}!` : ''}`;
-
-    return (
-      <button
-        key={def.id}
-        type="button"
-        className={`${styles.card} ${!rankUnlocked ? styles.cardLocked : ''}`}
-        disabled={!rankUnlocked || !canAfford || !hasTile}
-        title={disabledReason}
-        onClick={() => onSummon(def.id)}
-      >
-        <div className={styles.figWrap}>
-          <img src={getUnitFigureUrl(def.id)} alt="" className={styles.figImg} />
-        </div>
-        <div className={styles.cardInfo}>
-          <div className={styles.cardTop}>
-            <span className={styles.unitName}>{def.name}</span>
-            <span className={`${styles.cost} ${!canAfford ? styles.costShort : ''}`}>★ {def.cost}</span>
-          </div>
-          <div className={styles.statRow}>
-            <span className={`${styles.chip} ${styles.lvChip}`}>Lv {def.level}</span>
-            <span className={styles.chip}>{ROLE_NAMES[def.role]}</span>
-            <span className={styles.chip}>Str {def.maxStr}</span>
-            <span className={styles.chip}>Mov {def.speed}</span>
-            <span className={styles.chip}>Rng {rngLabel}</span>
-            {canCapture && <span className={`${styles.chip} ${styles.capChip}`}>Captures</span>}
-            {!rankUnlocked && <span className={`${styles.chip} ${styles.lockChip}`}>🔒 Rank {def.level}</span>}
-            {rankUnlocked && ranksUp && <span className={`${styles.chip} ${styles.rankUpChip}`}>▲ Ranks Up</span>}
-          </div>
-          {def.abilityName && <div className={styles.abilityNote}>{def.abilityName}</div>}
-        </div>
-      </button>
-    );
-  };
+  const activeGodRank = getEffectiveFactionRank(state, activeP, state.godId);
 
   return (
-    <div className={styles.backdrop} onClick={onClose} role="dialog" aria-modal="true" aria-label="Summoning Portal">
-      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-        <header className={styles.header}>
-          <div className={styles.titleGroup}>
-            <div className={styles.portalOrb} aria-hidden="true" />
-            <div>
-              <h2 className={styles.title}>Summoning Portal</h2>
-              <div className={styles.subtitle}>Summon your highest unlocked Level to Rank Up that faction · Units act immediately</div>
-            </div>
-          </div>
-          <div className={styles.headerRight}>
-            <span className={styles.manaPill}>★ {mana} Mana</span>
-            <button type="button" className={styles.closeBtn} aria-label="Close portal" onClick={() => { soundEngine.play('click'); onClose(); }}>✕</button>
-          </div>
-        </header>
+    <div
+      className={styles.backdrop}
+      onClick={() => { soundEngine.play('click'); onClose(); }}
+      onContextMenu={(e) => { e.preventDefault(); soundEngine.play('click'); onClose(); }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Summoning Portal"
+    >
+      <div className={styles.shell} onClick={(e) => e.stopPropagation()}>
+        {factionGroups.length > 1 && (
+          <nav className={styles.factionBar} aria-label="Faction filter">
+            <button
+              type="button"
+              className={`${styles.factionPill} ${factionTab === 'all' ? styles.factionActive : ''}`}
+              onClick={() => { soundEngine.play('click'); setFactionTab('all'); setHoveredId(null); }}
+            >
+              All <span className={styles.pillCount}>{rosterDefs.length}</span>
+            </button>
+            {factionGroups.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                className={`${styles.factionPill} ${factionTab === g.id ? styles.factionActive : ''}`}
+                onClick={() => { soundEngine.play('click'); setFactionTab(g.id); setHoveredId(null); }}
+              >
+                <span className={styles.godDot} style={{ background: g.color, color: g.color }} />
+                <span>{g.name}</span>
+                <span className={styles.pillRank}>Lv {g.rank}</span>
+              </button>
+            ))}
+          </nav>
+        )}
 
-        <nav className={styles.tabs} aria-label="Faction filter">
+        <div className={styles.ringStage}>
+          <div className={styles.outerHalo} aria-hidden="true" />
+          <div className={styles.innerHalo} aria-hidden="true" />
+
           <button
             type="button"
-            className={`${styles.tabBtn} ${factionTab === 'all' ? styles.tabActive : ''}`}
-            onClick={() => { soundEngine.play('click'); setFactionTab('all'); }}
+            className={styles.closeOrb}
+            aria-label="Close portal"
+            onClick={() => { soundEngine.play('click'); onClose(); }}
           >
-            All Factions <span className={styles.tabCount}>{rosterDefs.length}</span>
+            ✕
           </button>
-          {factionGroups.map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              className={`${styles.tabBtn} ${factionTab === g.id ? styles.tabActive : ''}`}
-              onClick={() => { soundEngine.play('click'); setFactionTab(g.id); setTypeFilter('all'); }}
-            >
-              <span className={styles.godDot} style={{ background: g.color, color: g.color }} />
-              <span>{g.name}</span>
-              <span className={styles.tabRank}>Lv {g.rank}</span>
-              <span className={styles.tabCount}>{g.units.length}</span>
-            </button>
-          ))}
-        </nav>
 
-        <nav className={styles.typeBar} aria-label="Unit type filter">
-          {availableTypes.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              className={`${styles.typePill} ${typeFilter === f.id ? styles.typePillActive : ''}`}
-              onClick={() => { soundEngine.play('click'); setTypeFilter(f.id); }}
-            >
-              {f.icon ? `${f.icon} ` : ''}{f.label}
-            </button>
-          ))}
-        </nav>
+          {/* Radial Unit Medallions */}
+          {slots.map(({ def, leftPct, topPct, compact }) => {
+            const canAfford = mana >= def.cost;
+            const rankUnlocked = canSummonUnitByRank(state, activeP, def.id);
+            const ranksUp = willSummonRankUp(state, activeP, def.id);
+            const curRank = getEffectiveFactionRank(state, activeP, def.god);
+            const hasTile = getPortalSpawnTiles(state, portal.x, portal.y, def.id).length > 0;
+            const godInfo = getGodInfo(def.god);
+            const disabled = !rankUnlocked || !canAfford || !hasTile;
 
-        <div className={styles.body}>
-          {!anySpaceFree && (
-            <div className={styles.blockedWarn}>
-              All tiles around this Portal are occupied — move an adjacent unit away to summon here.
-            </div>
-          )}
-          {visibleFactions.map((grp) => (
-            <section key={grp.id}>
-              <h3 className={styles.sectionHeader} style={{ color: grp.color }}>
-                <span className={styles.godDot} style={{ background: grp.color, color: grp.color }} />
-                <span>{grp.name}</span>
-                <span className={styles.rankBadge}>Rank {grp.rank}/5</span>
-                <span className={styles.rankHint}>
-                  {grp.godId < 0
-                    ? `Matches highest God Rank (Lv ${grp.rank})`
-                    : grp.rank < 5
-                      ? `Summon Lv ${grp.rank} → Unlock Lv ${grp.rank + 1}`
-                      : 'Max Rank Unlocked'}
+            const tooltip = !rankUnlocked
+              ? `${def.name} — 🔒 Rank ${def.level}`
+              : !hasTile
+                ? `${def.name} — Portal occupied`
+                : !canAfford
+                  ? `${def.name} — Needs ${def.cost} Gold`
+                  : `${def.name} (${def.cost} Gold)${ranksUp ? ` · ▲ Ranks Up to Lv ${curRank + 1}` : ''}`;
+
+            return (
+              <button
+                key={def.id}
+                type="button"
+                className={`${styles.medallion} ${compact ? styles.medallionCompact : ''} ${!rankUnlocked ? styles.medallionLocked : ''} ${hoveredId === def.id ? styles.medallionHover : ''}`}
+                style={{
+                  left: `${leftPct}%`,
+                  top: `${topPct}%`,
+                  borderColor: !disabled ? godInfo.accentHex : undefined,
+                }}
+                disabled={disabled}
+                aria-label={tooltip}
+                title={tooltip}
+                onMouseEnter={() => setHoveredId(def.id)}
+                onFocus={() => setHoveredId(def.id)}
+                onMouseLeave={() => setHoveredId((prev) => (prev === def.id ? null : prev))}
+                onClick={() => onSummon(def.id)}
+              >
+                <img src={getUnitFigureUrl(def.id)} alt="" className={styles.medallionImg} />
+                <span className={`${styles.costTag} ${!canAfford ? styles.costShort : ''}`}>
+                  {def.cost}
                 </span>
-                <span className={styles.sectionLine} />
-              </h3>
-              <div className={styles.grid}>
-                {grp.units.map(renderUnitCard)}
+                {!rankUnlocked && (
+                  <span className={styles.lockTag}>🔒 Rank {def.level}</span>
+                )}
+                {rankUnlocked && ranksUp && (
+                  <span className={styles.rankUpTag} title={`Ranks up ${godInfo.name} to Lv ${curRank + 1}`}>▲</span>
+                )}
+              </button>
+            );
+          })}
+
+          {/* Center Arcane Hub — live unit stats on hover, treasury & rank at rest */}
+          <div className={styles.centerHub}>
+            {hoveredDef && hoveredMeta ? (
+              <div className={styles.hubDetail}>
+                <div className={styles.hubFaction} style={{ color: hoveredMeta.godInfo.accentHex }}>
+                  {hoveredMeta.godInfo.name} · Lv {hoveredDef.level}
+                </div>
+                <div className={styles.hubName}>{hoveredDef.name}</div>
+                <div className={`${styles.hubCost} ${!hoveredMeta.canAfford ? styles.costShort : ''}`}>
+                  ★ {hoveredDef.cost} Gold
+                </div>
+                <div className={styles.hubStats}>
+                  <span>{ROLE_NAMES[hoveredDef.role]}</span>
+                  <span>Str {hoveredDef.maxStr}</span>
+                  <span>Mov {hoveredDef.speed}</span>
+                  <span>Rng {hoveredMeta.rngLabel}</span>
+                </div>
+                <div className={styles.hubBadges}>
+                  {hoveredMeta.canCapture && <span className={styles.capChip}>Captures</span>}
+                  {!hoveredMeta.rankUnlocked && (
+                    <span className={styles.lockChip}>🔒 Rank {hoveredDef.level}</span>
+                  )}
+                  {hoveredMeta.rankUnlocked && hoveredMeta.ranksUp && (
+                    <span className={styles.rankUpChip}>▲ Ranks Up Lv {hoveredMeta.curRank + 1}</span>
+                  )}
+                </div>
+                {hoveredDef.abilityName && (
+                  <div className={styles.hubAbility}>{hoveredDef.abilityName}</div>
+                )}
               </div>
-            </section>
-          ))}
+            ) : (
+              <div className={styles.hubIdle}>
+                <div className={styles.portalOrb} aria-hidden="true" />
+                <div className={styles.hubTitle}>Summon</div>
+                <div className={styles.hubGold}>★ {mana} Gold</div>
+                <div className={styles.hubRank}>Rank {activeGodRank}/5</div>
+                {!anySpaceFree ? (
+                  <div className={styles.hubWarn}>Move unit off portal first</div>
+                ) : (
+                  <div className={styles.hubHint}>Hover to inspect · Click to summon</div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

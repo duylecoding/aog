@@ -4,7 +4,7 @@ import { TUTORIAL_STEPS } from '@/domain/tutorial';
 import type { BattleState } from '@/domain/types';
 import { CoatOfArmsCanvas } from '@/features/army/CoatOfArmsCanvas';
 import { soundEngine } from '@/shared/audio/sound';
-import { areAllies } from '../engine';
+import { areAllies, getEffectiveFactionRank, getPlayerManaIncome } from '../engine';
 import { getFactionFlagColor } from '../renderer';
 import styles from '../BattleScreen.module.css';
 import barStyles from './BattleTopBar.module.css';
@@ -30,7 +30,6 @@ interface BattleTopBarProps {
   onEndTurn: () => void;
   onUndoMove: () => void;
   onAiTurn: () => void;
-  onCycleReadyUnit?: () => void;
   onZoom: (factor: number) => void;
   onResetCamera: () => void;
   onToggleMute: () => void;
@@ -43,7 +42,7 @@ export function BattleTopBar({
   state, manaIncome, readyCount, isOpponentTurn, muted, coatOfArms, commanderName,
   pendingAbilityLabel, selectedEquipTargetsCount = 0, enemyTurnActive, turnToast,
   tutorialMode, tutStep = 0, onCancelEquipment, onCancelAbility, onSkipEnemyPlayback, onTutStep,
-  onEndTurn, onUndoMove, onAiTurn, onCycleReadyUnit, onZoom, onResetCamera,
+  onEndTurn, onUndoMove, onAiTurn, onZoom, onResetCamera,
   onToggleMute, onOpenOptions, onRestart, onExit,
 }: BattleTopBarProps) {
   const isAlliedTurn = isOpponentTurn && state.activePlayer !== 0 && areAllies(state, state.activePlayer, 0);
@@ -62,14 +61,36 @@ export function BattleTopBar({
           <button type="button" className={styles.endTurnBtn} disabled={state.status !== 'playing' || isOpponentTurn} onClick={onEndTurn}>
             {isOpponentTurn ? (isAlliedTurn ? 'ALLIED TURN...' : 'ENEMY TURN...') : `END TURN ${readyCount > 0 ? `(${readyCount} ready)` : ''}`}
           </button>
-          <span className={`${styles.pill} ${styles.goldPill}`} title="Base +25★ plus captured Villages (+50★), Portals (+75★), Watchtowers (+100★), and Temples (+100★)">
-            ★ {state.gold[state.activePlayer] ?? state.gold[0]} Mana (+{manaIncome}/turn)
-          </span>
-          {onCycleReadyUnit && readyCount > 0 && !isOpponentTurn && state.status === 'playing' && (
-            <button type="button" className={styles.toolBtn} title="Cycle to next ready unit (Tab)" onClick={onCycleReadyUnit}>
-              Next Unit
-            </button>
-          )}
+          <div
+            className={styles.treasuryCard}
+            aria-label={`Gold ${state.gold[isOpponentTurn ? 0 : state.activePlayer] ?? state.gold[0]}, plus ${manaIncome} per turn`}
+            title="Current Gold / Mana treasury — Base +25 plus captured Villages (+50), Portals (+75), Watchtowers (+100), and Temples (+100)"
+          >
+            <span className={styles.treasuryIcon} aria-hidden="true">★</span>
+            <span className={styles.treasuryAmount}>{state.gold[isOpponentTurn ? 0 : state.activePlayer] ?? state.gold[0]}</span>
+            <span className={styles.treasuryLabel}>Gold</span>
+            <span className={styles.treasuryIncome}>+{manaIncome}/turn</span>
+          </div>
+          {state.numPlayers === 2 && (() => {
+            const enemyGold = state.gold[1] ?? 0;
+            const enemyIncome = getPlayerManaIncome(state, 1);
+            const enemyRank = getEffectiveFactionRank(state, 1, -1);
+            const enemyName = state.factionNames[1] || 'Enemy';
+            const enemyColor = getFactionFlagColor(1, state.godId, false, customPrimary, enemyName);
+            return (
+              <div
+                className={barStyles.enemyTreasury}
+                aria-label={`${enemyName} Gold ${enemyGold}, plus ${enemyIncome} per turn, Rank ${enemyRank}`}
+                title={`${enemyName} obeys the same Gold & Rank-Up rules: ★ ${enemyGold} Gold (+${enemyIncome}/turn), Rank ${enemyRank}/5`}
+              >
+                <span className={barStyles.factionDot} style={{ backgroundColor: enemyColor }} />
+                <span className={barStyles.enemyName}>{enemyName}</span>
+                <span className={barStyles.enemyGold}>★ {enemyGold}</span>
+                <span className={barStyles.enemyIncome}>+{enemyIncome}/t</span>
+                <span className={barStyles.enemyRank}>Rk {enemyRank}</span>
+              </div>
+            );
+          })()}
           <button type="button" className={styles.toolBtn} disabled={!state.undoSnapshot || state.status !== 'playing' || isOpponentTurn} onClick={onUndoMove}>
             Undo Move
           </button>
@@ -108,15 +129,22 @@ export function BattleTopBar({
             const living = state.units.filter((u) => u.owner === i && u.hp > 0).length;
             const name = state.factionNames[i] || `Faction ${i + 1}`;
             const dotColor = getFactionFlagColor(i, state.godId, isAlly, customPrimary, name);
+            const fGold = state.gold[i] ?? 0;
+            const fIncome = getPlayerManaIncome(state, i);
+            const fRank = getEffectiveFactionRank(state, i, -1);
             return (
               <div
                 key={i}
                 className={`${barStyles.factionChip} ${state.activePlayer === i ? barStyles.factionActive : ''} ${living === 0 ? barStyles.factionEliminated : ''}`}
+                title={`${name}: ★ ${fGold} Gold (+${fIncome}/turn) · Rank ${fRank}/5 · ${living} units`}
               >
                 <span className={barStyles.factionDot} style={{ backgroundColor: dotColor }} />
                 <span>{name}</span>
                 {isAlly && <span className={barStyles.allyTag}>ALLY</span>}
-                <span className={barStyles.factionCount}>{living}</span>
+                <span className={barStyles.enemyGold}>★ {fGold}</span>
+                <span className={barStyles.enemyIncome}>+{fIncome}/t</span>
+                <span className={barStyles.enemyRank}>Rk {fRank}</span>
+                <span className={barStyles.factionCount}>{living}u</span>
               </div>
             );
           })}

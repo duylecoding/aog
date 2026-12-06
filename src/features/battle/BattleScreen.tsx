@@ -201,7 +201,6 @@ export function BattleScreen({
         onEndTurn={() => { soundEngine.play('turn'); setPendingAbility(null); setEquipmentOpen(false); playback.startEnemyPlayback({ ...state, selectedUid: null, selectedPortal: null, selectedEquipmentId: null }, enemyWeights); }}
         onUndoMove={() => { setPendingAbility(null); soundEngine.play('click'); onUpdateState(undoLastMove(state)); }}
         onAiTurn={() => { soundEngine.play('turn'); setPendingAbility(null); setEquipmentOpen(false); playback.startAiTurnPlayback({ ...state, selectedUid: null, selectedPortal: null, selectedEquipmentId: null }, activePlayer, TRAINED_WEIGHTS, enemyWeights); }}
-        onCycleReadyUnit={handleCycleReadyUnit}
         onZoom={canvasCtrl.zoomBy}
         onResetCamera={canvasCtrl.resetCamera}
         onToggleMute={() => { const next = !muted; setMuted(next); soundEngine.setVolumes(next ? 0 : options?.sfxVolume || 0.55, next ? 0 : options?.musicVolume || 0.35); if (!next) soundEngine.play('click'); }}

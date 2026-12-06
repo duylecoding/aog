@@ -591,16 +591,14 @@ export function renderModelToRgba(model, outSize = 96, yawDeg = 145, pitchDeg = 
     syArr[i] = targetFootY - (footY - ry[i]) * scale;
   }
 
-  // Normalized key light from upper-left-front
-  const lx = -0.45, ly = -0.72, lz = 0.52;
-
+  // Compute smooth per-vertex normals (authentic RS2 Gouraud shading!)
+  const vnx = new Float32Array(model.vCount);
+  const vny = new Float32Array(model.vCount);
+  const vnz = new Float32Array(model.vCount);
   for (let i = 0; i < model.fCount; i++) {
-    const alpha = model.fAlpha[i];
-    if (alpha >= 245) continue;
+    if (model.fAlpha[i] >= 245) continue;
     const ia = model.fa[i], ib = model.fb[i], ic = model.fc[i];
     if (ia < 0 || ib < 0 || ic < 0 || ia >= model.vCount || ib >= model.vCount || ic >= model.vCount) continue;
-
-    // Face normal in rotated space for directional shading
     const ux = rx[ib] - rx[ia], uy = ry[ib] - ry[ia], uz = rz[ib] - rz[ia];
     const vx = rx[ic] - rx[ia], vy = ry[ic] - ry[ia], vz = rz[ic] - rz[ia];
     const nx = uy * vz - uz * vy;
@@ -608,9 +606,48 @@ export function renderModelToRgba(model, outSize = 96, yawDeg = 145, pitchDeg = 
     const nz = ux * vy - uy * vx;
     const nLen = Math.hypot(nx, ny, nz);
     if (nLen < 1e-5) continue;
-    const dot = Math.abs((nx * lx + ny * ly + nz * lz) / nLen);
-    const shade = 0.62 + dot * 0.52;
-    const [r, g, b] = jagexHslToRgb(model.fCol[i], shade);
+    const inv = 1 / nLen;
+    vnx[ia] += nx * inv; vny[ia] += ny * inv; vnz[ia] += nz * inv;
+    vnx[ib] += nx * inv; vny[ib] += ny * inv; vnz[ib] += nz * inv;
+    vnx[ic] += nx * inv; vny[ic] += ny * inv; vnz[ic] += nz * inv;
+  }
+
+  // Normalized key light (upper-left-front) + soft sky fill light
+  const lx = -0.45, ly = -0.72, lz = 0.52;
+  const vShade = new Float32Array(model.vCount);
+  for (let i = 0; i < model.vCount; i++) {
+    const len = Math.hypot(vnx[i], vny[i], vnz[i]);
+    if (len < 1e-5) {
+      vShade[i] = 0.85;
+    } else {
+      const nx = vnx[i] / len, ny = vny[i] / len, nz = vnz[i] / len;
+      const key = Math.abs(nx * lx + ny * ly + nz * lz);
+      const sky = Math.max(0, -ny) * 0.14;
+      vShade[i] = 0.58 + key * 0.54 + sky;
+    }
+  }
+
+  for (let i = 0; i < model.fCount; i++) {
+    const alpha = model.fAlpha[i];
+    if (alpha >= 245) continue;
+    const ia = model.fa[i], ib = model.fb[i], ic = model.fc[i];
+    if (ia < 0 || ib < 0 || ic < 0 || ia >= model.vCount || ib >= model.vCount || ic >= model.vCount) continue;
+
+    // Face normal fallback blended with smooth vertex normals (prevents flat/sharp creases from washing out)
+    const ux = rx[ib] - rx[ia], uy = ry[ib] - ry[ia], uz = rz[ib] - rz[ia];
+    const vx = rx[ic] - rx[ia], vy = ry[ic] - ry[ia], vz = rz[ic] - rz[ia];
+    const nx = uy * vz - uz * vy;
+    const ny = uz * vx - ux * vz;
+    const nz = ux * vy - uy * vx;
+    const nLen = Math.hypot(nx, ny, nz);
+    if (nLen < 1e-5) continue;
+    const faceShade = 0.58 + Math.abs((nx * lx + ny * ly + nz * lz) / nLen) * 0.54;
+    const s0 = vShade[ia] * 0.72 + faceShade * 0.28;
+    const s1 = vShade[ib] * 0.72 + faceShade * 0.28;
+    const s2 = vShade[ic] * 0.72 + faceShade * 0.28;
+    const [r0, g0, b0] = jagexHslToRgb(model.fCol[i], s0);
+    const [r1, g1, b1] = jagexHslToRgb(model.fCol[i], s1);
+    const [r2, g2, b2] = jagexHslToRgb(model.fCol[i], s2);
     const op = (255 - alpha) / 255;
 
     const x0 = sx[ia], y0 = syArr[ia], z0 = rz[ia];
@@ -637,6 +674,9 @@ export function renderModelToRgba(model, outSize = 96, yawDeg = 145, pitchDeg = 
         const z = w0 * z0 + w1 * z1 + w2 * z2;
         const idx = py * ss + px;
         if (z <= zbuf[idx]) continue;
+        const r = Math.min(255, Math.max(0, Math.round(w0 * r0 + w1 * r1 + w2 * r2)));
+        const g = Math.min(255, Math.max(0, Math.round(w0 * g0 + w1 * g1 + w2 * g2)));
+        const b = Math.min(255, Math.max(0, Math.round(w0 * b0 + w1 * b1 + w2 * b2)));
         const p4 = idx * 4;
         if (op >= 0.99 || rgba[p4 + 3] === 0) {
           zbuf[idx] = z;
@@ -680,22 +720,32 @@ export function renderModelToRgba(model, outSize = 96, yawDeg = 145, pitchDeg = 
     }
   }
 
-  // Add subtle 1px dark rim outline so units pop cleanly on any terrain
+  // Smooth anti-aliased dark silhouette rim blended UNDER the sprite (zero jagged fringe)
   const outlined = Buffer.from(out);
+  const kernel = [
+    [-1, -1, 0.45], [0, -1, 0.85], [1, -1, 0.45],
+    [-1,  0, 0.85],                [1,  0, 0.85],
+    [-1,  1, 0.45], [0,  1, 0.85], [1,  1, 0.45],
+  ];
   for (let y = 1; y < outSize - 1; y++) {
     for (let x = 1; x < outSize - 1; x++) {
       const o4 = (y * outSize + x) * 4;
-      if (out[o4 + 3] > 28) continue;
-      let maxNb = 0;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const na = out[((y + dy) * outSize + (x + dx)) * 4 + 3];
-        if (na > maxNb) maxNb = na;
+      const fgA = out[o4 + 3] / 255;
+      if (fgA >= 0.99) continue;
+      let halo = 0;
+      for (const [dx, dy, wt] of kernel) {
+        const na = out[((y + dy) * outSize + (x + dx)) * 4 + 3] / 255;
+        if (na * wt > halo) halo = na * wt;
       }
-      if (maxNb > 90) {
-        outlined[o4] = 16;
-        outlined[o4 + 1] = 14;
-        outlined[o4 + 2] = 12;
-        outlined[o4 + 3] = Math.min(200, Math.round(maxNb * 0.78));
+      const rimA = Math.min(0.76, halo * 0.76);
+      if (rimA <= 0.02) continue;
+      // Composite fg over dark rim (14, 12, 10, rimA)
+      const outA = fgA + rimA * (1 - fgA);
+      if (outA > 0) {
+        outlined[o4] = Math.round((out[o4] * fgA + 14 * rimA * (1 - fgA)) / outA);
+        outlined[o4 + 1] = Math.round((out[o4 + 1] * fgA + 12 * rimA * (1 - fgA)) / outA);
+        outlined[o4 + 2] = Math.round((out[o4 + 2] * fgA + 10 * rimA * (1 - fgA)) / outA);
+        outlined[o4 + 3] = Math.round(outA * 255);
       }
     }
   }
@@ -768,13 +818,7 @@ export function extractUnitSprites(jarPath = DEFAULT_JAR, outDir = path.resolve(
 
   let rendered = 0;
   let posed = 0;
-  const sheetCols = 10;
-  const cell = 96;
-  const sheetRows = Math.ceil(unitModels.length / sheetCols);
-  const sheetRgba = Buffer.alloc(sheetCols * cell * sheetRows * cell * 4);
-  for (let i = 0; i < sheetRgba.length; i += 4) {
-    sheetRgba[i] = 34; sheetRgba[i + 1] = 42; sheetRgba[i + 2] = 30; sheetRgba[i + 3] = 255;
-  }
+  const cell = 256;
 
   for (let uid = 0; uid < unitModels.length; uid++) {
     const names = unitModels[uid];
@@ -800,27 +844,9 @@ export function extractUnitSprites(jarPath = DEFAULT_JAR, outDir = path.resolve(
     const backRgba = renderModelToRgba(model, cell, 325, 28);
     fs.writeFileSync(path.join(outDir, `u_${uid}_b.png`), encodePngRgba(cell, cell, backRgba));
     rendered++;
-
-    // Blit into contact sheet
-    const col = uid % sheetCols;
-    const row = Math.floor(uid / sheetCols);
-    for (let y = 0; y < cell; y++) {
-      for (let x = 0; x < cell; x++) {
-        const s4 = (y * cell + x) * 4;
-        const sa = rgba[s4 + 3] / 255;
-        if (sa <= 0) continue;
-        const d4 = ((row * cell + y) * (sheetCols * cell) + (col * cell + x)) * 4;
-        sheetRgba[d4] = Math.round(rgba[s4] * sa + sheetRgba[d4] * (1 - sa));
-        sheetRgba[d4 + 1] = Math.round(rgba[s4 + 1] * sa + sheetRgba[d4 + 1] * (1 - sa));
-        sheetRgba[d4 + 2] = Math.round(rgba[s4 + 2] * sa + sheetRgba[d4 + 2] * (1 - sa));
-      }
-    }
   }
 
-  const sheetPath = 'C:\\Users\\duyle\\.gemini\\antigravity\\brain\\467c7a7f-2261-48e2-9605-7af6c6ebe6fd\\scratch\\aog\\units_sheet.png';
-  fs.mkdirSync(path.dirname(sheetPath), { recursive: true });
-  fs.writeFileSync(sheetPath, encodePngRgba(sheetCols * cell, sheetRows * cell, sheetRgba));
-  return { rendered, posed, outDir, sheetPath };
+  return { rendered, posed, outDir };
 }
 
 if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {

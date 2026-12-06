@@ -49,19 +49,19 @@ describe('Walking Grid & Pathfinding', () => {
     const tribal = camp.missions.find((m) => m.name === 'Tribal Reckoning')!;
     const state = createBattleState(camp, tribal);
 
-    // Place Hobgoblin right beside river at (5, 11) — bridge is at (5, 10), river at (4, 10)
+    // Place Hobgoblin right beside river at (7, 14) — bridge is at (7, 13), river at (6, 13)
     const hob = state.units.find((u) => u.owner === 0 && u.defId === 57)!;
     const positioned = {
       ...state,
-      units: state.units.map((u) => (u.uid === hob.uid ? { ...u, x: 5, y: 11 } : u)),
+      units: state.units.map((u) => (u.uid === hob.uid ? { ...u, x: 7, y: 14 } : u)),
     };
     const updatedHob = positioned.units.find((u) => u.uid === hob.uid)!;
-    expect(positioned.terrain[10 * positioned.w + 5]).toBe(TERRAIN.BRIDGE);
-    expect(positioned.terrain[10 * positioned.w + 4]).toBe(TERRAIN.RIVER);
+    expect(positioned.terrain[13 * positioned.w + 7]).toBe(TERRAIN.BRIDGE);
+    expect(positioned.terrain[13 * positioned.w + 6]).toBe(TERRAIN.RIVER);
 
     const grid = computeWalkingGrid(positioned, updatedHob);
-    expect(grid.costs.has(coordKey(5, 10))).toBe(true);  // bridge walkable
-    expect(grid.costs.has(coordKey(4, 10))).toBe(false); // river blocked
+    expect(grid.costs.has(coordKey(7, 13))).toBe(true);  // bridge walkable
+    expect(grid.costs.has(coordKey(6, 13))).toBe(false); // river blocked
   });
 
   it('blocks ground units from walking through both friendly and enemy units, while Flying units soar over them', () => {

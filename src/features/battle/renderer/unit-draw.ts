@@ -143,6 +143,8 @@ export function drawUnit(
   if (figure) {
     const footFrac = getUnitFigureFootFrac(def.id, isBack);
     ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     if (isSpent && 'filter' in ctx) ctx.filter = 'saturate(0.32) brightness(0.68)';
     ctx.translate(pivotX, pivotY);
     if (tiltRad !== 0) ctx.rotate(tiltRad);

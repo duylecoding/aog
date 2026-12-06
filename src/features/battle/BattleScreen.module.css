@@ -54,6 +54,55 @@
 }
 .goldPill { color: var(--text-gold); border-color: var(--border-gold); }
 
+.treasuryCard {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.38rem 0.72rem;
+  background: linear-gradient(180deg, rgba(68, 50, 18, 0.96) 0%, rgba(30, 22, 10, 0.97) 100%);
+  border: 2px solid var(--border-gold-bright);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 14px rgba(235, 190, 74, 0.24), var(--shadow-panel);
+  white-space: nowrap;
+}
+
+.treasuryIcon {
+  color: #ffd85c;
+  font-size: 1.05rem;
+  line-height: 1;
+  text-shadow: 0 0 8px rgba(255, 212, 82, 0.55);
+}
+
+.treasuryAmount {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #ffe896;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.treasuryLabel {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-gold);
+}
+
+.treasuryIncome {
+  margin-left: 0.12rem;
+  padding: 0.14rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(62, 214, 122, 0.18);
+  border: 1px solid rgba(62, 214, 122, 0.5);
+  color: #6ef09c;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
 .commanderBanner {
   display: flex;
   align-items: center;

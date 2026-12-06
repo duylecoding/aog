@@ -14,8 +14,12 @@ export function facingFromDelta(
   const dx = toX - fromX;
   const dy = toY - fromY;
   if (dx === 0 && dy === 0) return fallback;
-  if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? 'se' : 'nw';
-  return dy >= 0 ? 'sw' : 'ne';
+  // Match iso.ts projection: isoX = (tx + ty) * hw, isoY = (ty - tx) * hh
+  // +x -> NE (up-right), -x -> SW (down-left), +y -> SE (down-right), -y -> NW (up-left)
+  const isoDx = dx + dy;
+  const isoDy = dy - dx;
+  if (isoDy >= 0) return isoDx >= 0 ? 'se' : 'sw';
+  return isoDx >= 0 ? 'ne' : 'nw';
 }
 
 export function createBattleState(

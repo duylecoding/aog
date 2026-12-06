@@ -247,8 +247,9 @@ describe('Gap Fixes: Clone Spells, AI Specials, Options, Hotseat & Battle UX', (
     );
 
     expect(screen.getByLabelText(/Battlefield minimap/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Next Unit/i })).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: /Next Unit/i }));
+    fireEvent.keyDown(window, { key: 'Tab' });
     expect(latest.selectedUid).toBe(1);
 
     rerender(

@@ -22,9 +22,9 @@ describe('Trained Local AI & BFS Pathfinding', () => {
     }
   });
 
-  it('trained AI beats Barrows Outskirts via BFS bridge/breach pathfinding while Naive Rush stalls', () => {
+  it('trained AI beats Tribal Reckoning via BFS bridge/breach pathfinding while Naive Rush stalls', () => {
     const camp = loadBandos();
-    const mission = camp.missions.find((m) => m.name === 'Barrows Outskirts')!;
+    const mission = camp.missions.find((m) => m.name === 'Tribal Reckoning')!;
 
     const unlocked = [...camp.startingUnits, 54, 55];
     let masterState = { ...createBattleState(camp, mission, unlocked), gold: [250, 250] };

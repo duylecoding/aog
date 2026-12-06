@@ -292,7 +292,7 @@ describe('Interactive BattleScreen Critical Journeys (Real UI + Canvas)', () => 
     const canvas = screen.getByLabelText('Armies of Gielinor tactical battlefield') as HTMLCanvasElement;
 
     // Initial HUD shows +25/turn base income; hovering empty Watchtower shows defense + income + range bonus
-    expect(screen.getByText(/★ 250 Mana \(\+25\/turn\)/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Gold 250, plus 25 per turn/i)).toBeInTheDocument();
     hoverTile(canvas, initial, 6, 4);
     expect(screen.getByText(/Watchtower · 🛡 \+35% Def · \+100★\/turn · \+1 Rng/i)).toBeInTheDocument();
 
@@ -321,7 +321,7 @@ describe('Interactive BattleScreen Critical Journeys (Real UI + Canvas)', () => 
     act(() => { vi.advanceTimersByTime(5000); });
     expect(latest.turn).toBe(3);
     expect(latest.owners[4 * base.w + 4]).toBe(0);
-    expect(screen.getByText(/\(\+75\/turn\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/\+75\/turn/i)).toBeInTheDocument();
   });
 
   it('clicking an enemy unit previews its next-turn move/attack threat zone and VIP Boss fights back on its turn', () => {

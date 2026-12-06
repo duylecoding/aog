@@ -43,10 +43,11 @@ function unit(uid: number, defId: number, owner: number, x: number, y: number, h
 
 describe('4-Dir Facing, Druid +5 PWR Aura, Bandos Specials & Multi-Faction AI', () => {
   it('computes 4-direction isometric facing on placement, movement path, attack, support, and summon', () => {
-    expect(facingFromDelta(5, 5, 8, 5)).toBe('se');
-    expect(facingFromDelta(5, 5, 2, 5)).toBe('nw');
-    expect(facingFromDelta(5, 5, 5, 8)).toBe('sw');
-    expect(facingFromDelta(5, 5, 5, 2)).toBe('ne');
+    // iso.ts projection: +x -> NE (up-right), -x -> SW (down-left), +y -> SE (down-right), -y -> NW (up-left)
+    expect(facingFromDelta(5, 5, 8, 5)).toBe('ne');
+    expect(facingFromDelta(5, 5, 2, 5)).toBe('sw');
+    expect(facingFromDelta(5, 5, 5, 8)).toBe('se');
+    expect(facingFromDelta(5, 5, 5, 2)).toBe('nw');
 
     let state = makeState();
     state.terrain[5 * 14 + 5] = TERRAIN.PORTAL;
@@ -61,14 +62,14 @@ describe('4-Dir Facing, Druid +5 PWR Aura, Bandos Specials & Multi-Faction AI', 
 
     state = moveUnit(state, 1, 6, 4);
     expect(state.activeWalk?.path).toEqual([{ x: 5, y: 5 }, { x: 5, y: 4 }, { x: 6, y: 4 }]);
-    expect(state.units.find((u) => u.uid === 1)?.facing).toBe('se');
+    expect(state.units.find((u) => u.uid === 1)?.facing).toBe('ne');
 
     state = attackUnit(state, 1, 3);
-    expect(state.units.find((u) => u.uid === 1)?.facing).toBe('se');
-    expect(state.units.find((u) => u.uid === 3)?.facing).toBe('nw');
+    expect(state.units.find((u) => u.uid === 1)?.facing).toBe('ne');
+    expect(state.units.find((u) => u.uid === 3)?.facing).toBe('sw');
 
     state = moveUnit(state, 2, 5, 4);
-    expect(state.units.find((u) => u.uid === 2)?.facing).toBe('se');
+    expect(state.units.find((u) => u.uid === 2)?.facing).toBe('ne');
 
     state = summonUnitAtPortal(state, 5, 5, UNIT_ID.GOBLIN);
     const summoned = state.units.find((u) => u.uid === 10);
@@ -79,9 +80,9 @@ describe('4-Dir Facing, Druid +5 PWR Aura, Bandos Specials & Multi-Faction AI', 
     expect(HEAL_SUPPORT_ABILITIES.has(ABILITY_ID.NATURES_MIGHT)).toBe(false);
     expect(HEAL_SUPPORT_ABILITIES.has(ABILITY_ID.SMOKE_CLOUD)).toBe(false);
 
-    const waterbirth = BANDOS.missions.find((m) => m.name === 'Waterbirth Raid')!;
-    const eyrie = BANDOS.missions.find((m) => m.name === "Kree'arra's Eyrie")!;
-    const wbState = createBattleState(BANDOS, waterbirth);
+    const slugMire = BANDOS.missions.find((m) => m.name === "The Slug-Lord's Mire")!;
+    const eyrie = { ...BANDOS.missions.find((m) => m.name === "Kree'arra's Eyrie")!, flags: 2 };
+    const wbState = createBattleState(BANDOS, slugMire);
     const eyrieState = createBattleState(BANDOS, eyrie);
     expect(wbState.fixedArmy).toBe(false);
     expect(wbState.fogEnabled).toBe(true);

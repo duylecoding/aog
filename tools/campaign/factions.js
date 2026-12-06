@@ -8,10 +8,10 @@ function faction(id, name, units, coatA = [0,0,0,0,0,0], coatB = [1,2,3,4,5,6], 
  * Enemy & allied RuneScape factions for "Wrath of Bandos".
  */
 export const BANDOS_FACTIONS = [
-  faction(0,  'Goblin Rebels',     [UNIT.GOBLIN, UNIT.HOBGOBLIN], [2,1,0,0,0,0], [4,2,1,0,0,0]),
+  faction(0,  'Goblin Rebels',     [UNIT.GOBLIN, UNIT.HOBGOBLIN, UNIT.OGRE], [2,1,0,0,0,0], [4,2,1,0,0,0]),
   faction(1,  'Saradomin Guard',   [UNIT.PALADIN, UNIT.MONK, UNIT.SARA_RANGER], [0,1,2,0,0,0], [1,5,2,0,0,0]),
-  faction(2,  'Barrows Vanguard',  [UNIT.SKELETON, UNIT.NECROMANCER, UNIT.WEREWOLF], [3,2,1,0,0,0], [6,3,1,0,0,0]),
-  faction(3,  'Saradomin Scouts',  [UNIT.PALADIN, UNIT.OWL, UNIT.SARA_RANGER, UNIT.WHITE_KNIGHT], [0,2,1,0,0,0], [1,4,2,0,0,0]),
+  faction(2,  'Armadyl Vanguard',  [UNIT.AVIANSIE, UNIT.OWL, UNIT.SARA_RANGER, UNIT.PALADIN], [0,4,3,0,0,0], [5,1,2,0,0,0]),
+  faction(3,  'Slug-Lord Brood',   [UNIT.SEA_SLUG, UNIT.WEREWOLF, UNIT.ZAM_RANGER, UNIT.SKELETON], [3,2,1,0,0,0], [6,3,1,0,0,0]),
   faction(4,  'Isafdar Elves',     [UNIT.FALCON, UNIT.BEAR, UNIT.ELF_PIKEMEN, UNIT.ELF_ARCHER], [1,3,2,0,0,0], [5,2,4,0,0,0]),
   faction(5,  'Black Guard',       [UNIT.DWARF, UNIT.CANNON, UNIT.VOID_KNIGHT], [4,2,0,0,0,0], [3,6,2,0,0,0]),
   faction(6,  'Waterbirth Brood',  [UNIT.SEA_SLUG, UNIT.DAGANNOTH, UNIT.MOGRE], [2,4,1,0,0,0], [2,5,3,0,0,0]),
@@ -24,7 +24,7 @@ export const BANDOS_FACTIONS = [
   faction(13, 'Gnome & Saradomin', [UNIT.PALADIN, UNIT.GLIDER_GNOME, UNIT.TORTOISE, UNIT.CENTAUR, UNIT.WHITE_KNIGHT], [0,3,2,0,0,0], [1,5,4,0,0,0]),
   faction(14, 'Dragonkin',         [UNIT.ZAM_MAGE, UNIT.ZAM_RANGER, UNIT.HELLHOUND, UNIT.VYREWATCH], [6,4,1,0,0,0], [1,3,6,0,0,0]),
   faction(15, 'Zemouregal Host',   [UNIT.SKELETON, UNIT.NECROMANCER, UNIT.BLACK_KNIGHT, UNIT.BLACK_DEMON, UNIT.VYREWATCH], [1,3,2,0,0,0], [6,1,4,0,0,0]),
-  faction(16, 'Armadyl Eyrie',     null, [0,4,3,0,0,0], [5,1,2,0,0,0]),
+  faction(16, 'Armadyl Eyrie',     [UNIT.AVIANSIE, UNIT.OWL, UNIT.SARA_RANGER, UNIT.CENTAUR, UNIT.ICYENE], [0,4,3,0,0,0], [5,1,2,0,0,0]),
   faction(17, 'Saradomin Citadel', [UNIT.WHITE_KNIGHT, UNIT.CENTAUR, UNIT.SARA_MAGE, UNIT.PRIEST, UNIT.LION], [0,1,4,0,0,0], [1,5,3,0,0,0]),
   faction(18, 'Zamorak God Wars',  [UNIT.BLACK_KNIGHT, UNIT.ZAM_MAGE, UNIT.BLACK_DEMON, UNIT.VYREWATCH, UNIT.PYRELORD, UNIT.HELLHOUND], [1,2,5,0,0,0], [1,6,4,0,0,0]),
   faction(19, 'Allied Coalition',  [UNIT.WHITE_KNIGHT, UNIT.ELF_ARCHER, UNIT.ELF_LORD, UNIT.SARA_MAGE, UNIT.ICYENE, UNIT.CENTAUR], [0,3,5,0,0,0], [5,1,4,0,0,0]),
