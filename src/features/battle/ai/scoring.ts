@@ -1,8 +1,8 @@
 import { ABILITY_ID, GAME_RULES, UNIT_ID } from '@/domain/constants';
 import { CAPTURABLE_TERRAINS, getMoveCost, getTerrainDefenseBonusPct, TERRAIN } from '@/domain/terrain';
 import type { BattleState, UnitDef, UnitInstance } from '@/domain/types';
-import { canUnitCapture, getUnitDef, ROLES, UNIT_FLAGS } from '@/domain/units';
-import { areAllies, getAttackableTargets, getEffectiveRange, getEffectiveStrength, isTileSmoked, manhattan, previewCombat } from '../engine';
+import { canUnitCapture, canUnitHitFlying, getUnitDef, ROLES, UNIT_FLAGS } from '@/domain/units';
+import { areAllies, getAoGClassPct, getAttackableTargets, getEffectiveRange, getEffectiveStrength, isTileSmoked, manhattan, previewCombat } from '../engine';
 import { predictNextTurnDamage, type EnemyStrikeEnvelope } from './predictor';
 import type { AiWeights } from './weights';
 
@@ -63,7 +63,27 @@ export function scoreAttack(
   const def = getUnitDef(unit.defId);
   const selfPen = isVipBoss ? w.selfDeathPenalty * 2.2 : w.selfDeathPenalty;
   const counterPen = isVipBoss ? w.counterPenalty * 1.25 : w.counterPenalty;
-  const matchupBonus = p.matchupTier === 'strong' ? 12 : p.matchupTier === 'weak' ? -8 : 0;
+  const matchupBonus = p.matchupTier === 'strong' ? 28 : p.matchupTier === 'weak' ? -24 : 0;
+
+  // Signature ability value: Sea Slug Brainwash ("eating" weakened units), Root Snare, Inferno splash
+  const tDef = getUnitDef(target.defId);
+  let abilityBonus = 0;
+  if (def.abilityId === ABILITY_ID.BRAINWASH && (target.flags & UNIT_FLAGS.OBJECTIVE) === 0 && p.damageToDefender > 0) {
+    const hpAfter = target.hp - p.damageToDefender;
+    const converts = target.hp <= 4 || (hpAfter > 0 && hpAfter <= 4);
+    if (converts) {
+      abilityBonus += 95 + Math.round(tDef.cost * 0.25);
+    } else if (hpAfter > 4 && hpAfter <= 8) {
+      abilityBonus += 20;
+    }
+  } else if (def.abilityId === ABILITY_ID.ROOT_SNARE && p.damageToDefender > 0 && !p.defenderDies && (target.entangledTurns ?? 0) === 0) {
+    abilityBonus += 14 + tDef.speed * 2;
+  } else if (def.abilityId === ABILITY_ID.INFERNO && p.damageToDefender > 0) {
+    const splashTargets = state.units.filter(
+      (u) => u.hp > 0 && u.uid !== target.uid && !areAllies(state, u.owner, unit.owner) && manhattan(u.x, u.y, target.x, target.y) === 1,
+    ).length;
+    abilityBonus += splashTargets * 18;
+  }
 
   const targetIdx = target.y * state.w + target.x;
   const targetTile = state.terrain[targetIdx];
@@ -83,8 +103,42 @@ export function scoreAttack(
     injuredRatio * w.focusFireBonus +
     (!p.canCounter && def.maxRange > 1 && dist > 1 ? w.rangedKiteBonus : 0) +
     matchupBonus +
+    abilityBonus +
     defendPortalBonus
   );
+}
+
+/**
+ * Selects the best movement focus targets for a unit based on its signature strength
+ * (Sea Slug hunts weakened non-boss prey to Brainwash; combat units hunt 90% Strong matchups
+ * and avoid chasing 25% Weak matchups when better prey is available).
+ */
+export function pickMatchupFocusTargets(
+  def: UnitDef,
+  liveEnemies: UnitInstance[],
+  defaultFocus: UnitInstance[],
+): UnitInstance[] {
+  const hittable = liveEnemies.filter((e) => {
+    const eDef = getUnitDef(e.defId);
+    return eDef.role !== ROLES.FLYING || canUnitHitFlying(def.id);
+  });
+  if (hittable.length === 0) return defaultFocus;
+
+  if (def.abilityId === ABILITY_ID.BRAINWASH) {
+    const edible = hittable.filter((e) => (e.flags & UNIT_FLAGS.OBJECTIVE) === 0 && e.hp <= 8);
+    if (edible.length > 0) return edible;
+    const nonBoss = hittable.filter((e) => (e.flags & UNIT_FLAGS.OBJECTIVE) === 0);
+    if (nonBoss.length > 0) return nonBoss;
+  }
+
+  // Prefer Strong (90%) matchups; otherwise prefer Neutral (50%) over Weak (25%)
+  const strongPrey = hittable.filter((e) => getAoGClassPct(def, getUnitDef(e.defId)) >= GAME_RULES.STRONG_MATCHUP_PCT);
+  if (strongPrey.length > 0) return strongPrey;
+
+  const nonWeakPrey = hittable.filter((e) => getAoGClassPct(def, getUnitDef(e.defId)) > GAME_RULES.WEAK_MATCHUP_PCT);
+  if (nonWeakPrey.length > 0) return nonWeakPrey;
+
+  return defaultFocus;
 }
 
 export function pickBestTarget(

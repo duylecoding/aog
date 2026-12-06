@@ -9,7 +9,7 @@ import {
   summonUnitAtPortal, useSupportAbility, willSummonRankUp,
 } from '../engine';
 import { buildEnemyStrikeEnvelopes, findThreatenedStructures, predictNextTurnDamage } from './predictor';
-import { buildGoalDistanceField, pickBestTarget, scoreCandidateTile } from './scoring';
+import { buildGoalDistanceField, pickBestTarget, pickMatchupFocusTargets, scoreCandidateTile } from './scoring';
 import { tryAiEquipment, tryAiSpecialAbility } from './specials';
 import { TRAINED_WEIGHTS, type AiWeights } from './weights';
 
@@ -62,6 +62,8 @@ function summonAtOwnedPortals(
 function unitTurnPriority(u: UnitInstance): number {
   if ((u.flags & UNIT_FLAGS.OBJECTIVE) !== 0) return 4;
   const def = getUnitDef(u.defId);
+  // Sea Slugs move AFTER ranged/melee damage dealers so teammates soften enemies into Brainwash range (<= 4 HP)!
+  if (def.abilityId === ABILITY_ID.BRAINWASH) return 3;
   if (def.role === ROLES.SUPPORT || canUnitCapture(def)) return 0;
   if (def.maxRange >= 2) return 1;
   return 2;
@@ -108,7 +110,8 @@ export function executeAiTurnActions(
 
   const getGroundField = (def: UnitDef, goals: { x: number; y: number }[]): Int16Array | null => {
     if (w.terrainDefenseBonus <= 0 || def.role === ROLES.FLYING || goals.length === 0) return null;
-    const key = `${def.role}:${(def.flags & UNIT_CAPABILITY.AMPHIBIOUS) !== 0}:${def.abilityId === ABILITY_ID.EARTHSHAKER}:${def.god === GOD_ID.GUTHIX}`;
+    const goalKey = goals.map((g) => `${g.x},${g.y}`).join(';');
+    const key = `${def.role}:${(def.flags & UNIT_CAPABILITY.AMPHIBIOUS) !== 0}:${def.abilityId === ABILITY_ID.EARTHSHAKER}:${def.god === GOD_ID.GUTHIX}:${goalKey}`;
     let field = fieldCache.get(key);
     if (!field) { field = buildGoalDistanceField(state, def, goals); fieldCache.set(key, field); }
     return field;
@@ -180,7 +183,10 @@ export function executeAiTurnActions(
     }
     const enemyTeams = new Set(liveEnemies.map((e) => state.teams[e.owner] ?? e.owner));
     const liveObjs = playerIdx === 0 || enemyTeams.size <= 1 ? liveEnemies.filter((u) => (u.flags & UNIT_FLAGS.OBJECTIVE) !== 0) : [];
-    const focusList = liveObjs.length > 0 ? liveObjs : liveEnemies;
+    const baseFocus = liveObjs.length > 0 ? liveObjs : liveEnemies;
+    const focusList = liveObjs.length > 0 && def.abilityId !== ABILITY_ID.BRAINWASH
+      ? baseFocus
+      : pickMatchupFocusTargets(def, liveEnemies, baseFocus);
     const goals = focusList.length > 0 ? focusList.map((e) => ({ x: e.x, y: e.y })) : portalGoals;
     const groundField = getGroundField(def, goals);
     const grid = computeWalkingGrid(state, unit);

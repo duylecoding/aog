@@ -100,4 +100,55 @@ describe('Next-Turn AI Counter-Move Predictor', () => {
     const threatened = findThreatenedStructures(state, 1, envs);
     expect(threatened.has(towerIdx)).toBe(true);
   });
+
+  it('Sea Slug moves after damage dealers and prioritizes brainwashing ("eating") weakened enemies', () => {
+    const base = createBattleState(BANDOS, BANDOS.missions[0]);
+    const terrain = new Array<number>(base.w * base.h).fill(TERRAIN.OPEN);
+    const owners = new Array<number>(base.w * base.h).fill(-1);
+
+    // Player 0 has a healthy Paladin (10 HP) and a weakened Ogre (6 HP);
+    // AI Player 1 has a Sea Slug (10 HP, Brainwash) in range of both!
+    const state: BattleState = {
+      ...base,
+      terrain,
+      owners,
+      activePlayer: 1,
+      units: [
+        makeUnit(1, UNIT_ID.PALADIN, 0, 5, 5, 10),
+        makeUnit(2, UNIT_ID.OGRE, 0, 7, 5, 6),
+        makeUnit(10, UNIT_ID.SEA_SLUG, 1, 6, 5, 10),
+      ],
+    };
+
+    const next = executeAiTurnActions(state, 1, TRAINED_WEIGHTS);
+    // Sea Slug must choose the weakened Ogre and brainwash it to owner 1!
+    const ogre = next.units.find((u) => u.uid === 2)!;
+    expect(ogre.owner).toBe(1);
+    expect(ogre.hp).toBeGreaterThan(0);
+  });
+
+  it('units play to combat-triangle strengths: Ranger targets Strong matchup (Mage 90%) over Weak matchup (Melee 25%)', () => {
+    const base = createBattleState(BANDOS, BANDOS.missions[0]);
+    const terrain = new Array<number>(base.w * base.h).fill(TERRAIN.OPEN);
+    const owners = new Array<number>(base.w * base.h).fill(-1);
+
+    // AI Saradomin Ranger at (5,5) has both an Ogre (Melee = Weak 25%) and Zamorak Mage (Mage = Strong 90%) in range 3!
+    const state: BattleState = {
+      ...base,
+      terrain,
+      owners,
+      activePlayer: 1,
+      units: [
+        makeUnit(1, UNIT_ID.OGRE, 0, 5, 8, 20),
+        makeUnit(2, UNIT_ID.ZAMORAK_MAGE, 0, 8, 5, 20),
+        makeUnit(10, UNIT_ID.SARADOMIN_RANGER, 1, 5, 5, 20),
+      ],
+    };
+
+    const next = executeAiTurnActions(state, 1, TRAINED_WEIGHTS);
+    const ogre = next.units.find((u) => u.uid === 1)!;
+    const mage = next.units.find((u) => u.uid === 2)!;
+    expect(mage.hp).toBeLessThan(20);
+    expect(ogre.hp).toBe(20);
+  });
 });
