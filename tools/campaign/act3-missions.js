@@ -43,7 +43,6 @@ export function buildAct3Missions() {
         owners: [
           { x: 6, y: 31, own: 0 }, { x: 28, y: 31, own: 0 }, { x: 11, y: 31, own: 0 }, { x: 23, y: 31, own: 0 },
           { x: 17, y: 5, own: 1 }, { x: 14, y: 10, own: 1 }, { x: 21, y: 10, own: 1 },
-          { x: 7, y: 7, own: 1 }, { x: 27, y: 7, own: 1 }, { x: 14, y: 4, own: 1 }, { x: 21, y: 4, own: 1 },
         ],
         mods: [
           { x: 17, y: 5, name: 'Dragonfire Roost', ownr: 1 },
@@ -116,8 +115,7 @@ export function buildAct3Missions() {
         owners: [
           { x: 6, y: 36, own: 0 }, { x: 20, y: 36, own: 0 }, { x: 12, y: 35, own: 0 }, { x: 28, y: 35, own: 0 },
           { x: 14, y: 6, own: 1 }, { x: 29, y: 6, own: 1 }, { x: 22, y: 6, own: 1 },
-          { x: 16, y: 13, own: 1 }, { x: 25, y: 13, own: 1 }, { x: 20, y: 19, own: 1 },
-          { x: 18, y: 8, own: 1 }, { x: 26, y: 8, own: 1 }, { x: 11, y: 17, own: 1 }, { x: 28, y: 17, own: 1 },
+          { x: 18, y: 8, own: 1 }, { x: 26, y: 8, own: 1 },
         ],
         mods: [
           { x: 6, y: 13, name: 'Ourg Crush Ridge', ownr: -1 },
@@ -196,8 +194,7 @@ export function buildAct3Missions() {
         owners: [
           { x: 8, y: 31, own: 0 }, { x: 25, y: 31, own: 0 }, { x: 14, y: 31, own: 0 }, { x: 20, y: 31, own: 0 },
           { x: 13, y: 5, own: 1 }, { x: 23, y: 5, own: 1 }, { x: 18, y: 4, own: 1 },
-          { x: 14, y: 10, own: 1 }, { x: 22, y: 10, own: 1 }, { x: 18, y: 17, own: 1 },
-          { x: 16, y: 7, own: 1 }, { x: 20, y: 7, own: 1 }, { x: 12, y: 15, own: 1 }, { x: 24, y: 15, own: 1 },
+          { x: 16, y: 7, own: 1 }, { x: 20, y: 7, own: 1 },
         ],
         mods: [
           { x: 5, y: 12, name: 'West Cliff Flank', ownr: -1 },
@@ -275,8 +272,7 @@ export function buildAct3Missions() {
         owners: [
           { x: 5, y: 35, own: 0 }, { x: 33, y: 35, own: 0 }, { x: 11, y: 35, own: 0 }, { x: 26, y: 35, own: 0 },
           { x: 28, y: 5, own: 1 }, { x: 34, y: 9, own: 1 }, { x: 31, y: 6, own: 1 },
-          { x: 21, y: 8, own: 1 }, { x: 24, y: 17, own: 1 }, { x: 30, y: 17, own: 1 }, { x: 28, y: 10, own: 1 },
-          { x: 22, y: 13, own: 1 }, { x: 32, y: 15, own: 1 }, { x: 22, y: 4, own: 1 }, { x: 34, y: 4, own: 1 }, { x: 11, y: 5, own: 1 },
+          { x: 22, y: 4, own: 1 }, { x: 34, y: 4, own: 1 },
         ],
         mods: [
           { x: 31, y: 6, name: 'Citadel Temple', ownr: 1, objective: true },

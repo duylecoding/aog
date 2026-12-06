@@ -333,7 +333,7 @@ export function buildAct2Missions() {
         owners: [
           { x: 15, y: 27, own: 0 }, { x: 9, y: 26, own: 0 }, { x: 21, y: 26, own: 0 },
           { x: 14, y: 5, own: 1 }, { x: 7, y: 5, own: 1 }, { x: 22, y: 5, own: 1 },
-          { x: 14, y: 10, own: 1 }, { x: 9, y: 13, own: 1 }, { x: 20, y: 13, own: 1 }, { x: 8, y: 8, own: 1 }, { x: 21, y: 8, own: 1 },
+          { x: 14, y: 10, own: 1 },
         ],
         mods: [
           { x: 14, y: 10, name: 'Barrows Crypt', ownr: 1 },
@@ -401,7 +401,6 @@ export function buildAct2Missions() {
         owners: [
           { x: 15, y: 27, own: 0 }, { x: 9, y: 26, own: 0 }, { x: 21, y: 26, own: 0 },
           { x: 4, y: 4, own: 1 }, { x: 25, y: 4, own: 1 }, { x: 11, y: 4, own: 1 }, { x: 19, y: 4, own: 1 },
-          { x: 8, y: 8, own: 1 }, { x: 22, y: 8, own: 1 }, { x: 4, y: 11, own: 1 }, { x: 25, y: 11, own: 1 },
           { x: 15, y: 12, own: 2 }, { x: 13, y: 11, own: 2 }, { x: 17, y: 11, own: 2 },
         ],
         mods: [

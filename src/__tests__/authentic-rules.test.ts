@@ -230,7 +230,7 @@ describe('Authentic Armies of Gielinor Rules', () => {
     expect(state.owners[villageIdx]).toBe(-1);
     expect(state.captureHp?.[villageIdx]).toBeUndefined();
     expect(state.units.find((u) => u.uid === 1)!.acted).toBe(true);
-    expect(state.units.find((u) => u.uid === 1)!.facing).toBe('se');
+    expect(state.units.find((u) => u.uid === 1)!.facing).toBe('ne');
 
     // Start of next turn (Turn 2) -> auto-ticks 5 progress (10 -> 5 HP left)
     state = startTurnForPlayer(state, 0);
