@@ -73,7 +73,9 @@ class FantasySoundEngine {
       }
     }
     if (this.ctx.state === 'suspended') {
-      void this.ctx.resume().catch(() => {});
+      void this.ctx.resume().then(() => {
+        if (this.musicVol > 0) this.music.start(() => ({ ctx: this.ctx, dest: this.musicGain, vol: this.musicVol }));
+      }).catch(() => {});
     }
     if (!this.preloaded && typeof fetch === 'function') {
       this.preloaded = true;
@@ -152,6 +154,10 @@ class FantasySoundEngine {
 
   setMusicMode(mode: MusicMode): void {
     this.music.setMode(mode, () => ({ ctx: this.ctx, dest: this.musicGain, vol: this.musicVol }));
+  }
+
+  isAudioRunning(): boolean {
+    return this.ctx?.state === 'running';
   }
 
   startMusic(): void {

@@ -212,20 +212,18 @@ describe('Gap Fixes: Clone Spells, AI Specials, Options, Hotseat & Battle UX', (
     expect(movedRangers.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('OptionsModal exposes Campaign AI Difficulty selector', () => {
-    const onUpdateOptions = vi.fn();
+  it('OptionsModal omits Campaign AI Difficulty so campaign difficulty stays baked into each mission', () => {
     render(
       <OptionsModal
         options={{ ...DEFAULT_OPTIONS, aiDifficulty: 'tactical' }}
         commanderName="Commander"
-        onUpdateOptions={onUpdateOptions}
+        onUpdateOptions={() => {}}
         onUpdateCommanderName={() => {}}
         onResetProgress={() => {}}
         onClose={() => {}}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Casual' }));
-    expect(onUpdateOptions).toHaveBeenCalledWith(expect.objectContaining({ aiDifficulty: 'casual' }));
+    expect(screen.queryByText(/Campaign AI Difficulty/i)).toBeNull();
   });
 
   it('BattleScreen supports Next Unit / Tab cycling, tactical minimap, and God Power casting', () => {

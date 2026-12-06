@@ -31,7 +31,7 @@ export function buildAct2Missions() {
           { x: 4, y: 22, c: UNIT.CANNON, o: 0 },
           { x: 7, y: 24, c: UNIT.OGRE_SHAMAN, o: 0 },
           { x: 7, y: 22, c: UNIT.GOBLIN_PRIEST, o: 0 },
-          { x: 15, y: 15, c: UNIT.SEA_SLUG, o: 1 },
+          { x: 14, y: 15, c: UNIT.SEA_SLUG, o: 1 },
           { x: 18, y: 14, c: UNIT.MOGRE, o: 1 },
           { x: 22, y: 8, c: UNIT.DAGANNOTH, o: 1 },
           { x: 23, y: 6, c: UNIT.DAGANNOTH, o: 1, nm: 'Dagannoth Rex', str: 42, tnk: TRINKET.GRANITE_ARMOUR, objective: true, guard: true },

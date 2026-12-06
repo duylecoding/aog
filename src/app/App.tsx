@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { soundEngine } from '@/shared/audio/sound';
+import { selectBattleMusicTrack } from '@/shared/audio/music-themes';
 import { AchievementsView } from '@/features/codex/AchievementsView';
 import { ArmySetup } from '@/features/army/ArmySetup';
 import { BattleScreen } from '@/features/battle/BattleScreen';
@@ -51,14 +52,30 @@ export function App() {
   const cacheRef = useRef<Map<string, CampaignData>>(new Map());
 
   useEffect(() => { soundEngine.setVolumes(profile.options.sfxVolume, profile.options.musicVolume); }, [profile.options.sfxVolume, profile.options.musicVolume]);
-  useEffect(() => { soundEngine.setMusicMode(screen === 'battle' ? 'battle' : 'menu'); }, [screen]);
   useEffect(() => {
-    const startAudio = () => { if (profile.options.musicVolume > 0) soundEngine.startMusic(); };
-    window.addEventListener('pointerdown', startAudio, { once: true });
-    window.addEventListener('keydown', startAudio, { once: true });
+    soundEngine.setMusicMode(
+      screen === 'battle' && battle ? selectBattleMusicTrack(battle.theme, battle.godId) : 'menu',
+    );
+  }, [screen, battle?.theme, battle?.godId]);
+  useEffect(() => {
+    if (profile.options.musicVolume <= 0) return;
+    soundEngine.startMusic();
+    const unlock = () => {
+      if (profile.options.musicVolume <= 0) return;
+      soundEngine.startMusic();
+      if (soundEngine.isAudioRunning()) {
+        window.removeEventListener('pointerdown', unlock);
+        window.removeEventListener('click', unlock);
+        window.removeEventListener('keydown', unlock);
+      }
+    };
+    window.addEventListener('pointerdown', unlock);
+    window.addEventListener('click', unlock);
+    window.addEventListener('keydown', unlock);
     return () => {
-      window.removeEventListener('pointerdown', startAudio);
-      window.removeEventListener('keydown', startAudio);
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('click', unlock);
+      window.removeEventListener('keydown', unlock);
     };
   }, [profile.options.musicVolume]);
   useEffect(() => {
@@ -98,7 +115,7 @@ export function App() {
     const created = createBattleState(camp, mission, unlockedUnits, unlockedTrinkets);
     const nextBattle: BattleState = {
       ...created,
-      fogEnabled: profile.options.fogOfWar || Boolean(created.fogEnabled),
+      fogEnabled: Boolean(created.fogEnabled),
       skirmishDifficulty,
       ...(humanPlayers && humanPlayers.length > 1 ? { humanPlayers } : {}),
     };
@@ -213,7 +230,6 @@ export function App() {
           options={profile.options} commanderName={profile.commanderName}
           onUpdateOptions={(nextOpts) => {
             setProfile((p) => { const n = { ...p, options: nextOpts }; saveProfile(n); return n; });
-            setBattle((b) => (b ? { ...b, fogEnabled: nextOpts.fogOfWar || Boolean(b.fogOfWar) } : null));
           }}
           onUpdateCommanderName={(commanderName) => setProfile((p) => { const n = { ...p, commanderName }; saveProfile(n); return n; })}
           onResetProgress={() => {

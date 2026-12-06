@@ -17,12 +17,6 @@ const SPEEDS: { id: GameOptions['animationSpeed']; label: string }[] = [
   { id: 'fast', label: 'Fast' },
 ];
 
-const DIFFICULTIES: { id: GameOptions['aiDifficulty']; label: string }[] = [
-  { id: 'casual', label: 'Casual' },
-  { id: 'tactical', label: 'Tactical' },
-  { id: 'master', label: 'Master' },
-];
-
 export function OptionsModal({
   options,
   commanderName,
@@ -102,7 +96,6 @@ export function OptionsModal({
           <h3 className={styles.sectionTitle}>Battlefield</h3>
           {(
             [
-              ['fogOfWar', 'Fog of War', 'Conceal distant enemy movements'],
               ['showGridCoords', 'Grid Coordinates', 'Display tile row & column labels'],
               ['showBattlePopup', 'Battle Clash Popup', 'Show side-view clash overlay on attacks'],
             ] as const
@@ -123,20 +116,6 @@ export function OptionsModal({
               </button>
             </div>
           ))}
-
-          <div className={styles.row}>
-            <span className={styles.label}>
-              Campaign AI Difficulty
-              <span className={styles.hint}>Controls enemy tactical strength in campaigns</span>
-            </span>
-            <div className={styles.segmented}>
-              {DIFFICULTIES.map((d) => (
-                <button key={d.id} type="button" className={`${styles.segBtn} ${options.aiDifficulty === d.id ? styles.segActive : ''}`} onClick={() => { soundEngine.play('click'); setOption('aiDifficulty', d.id); }}>
-                  {d.label}
-                </button>
-              ))}
-            </div>
-          </div>
 
           <div className={styles.row}>
             <span className={styles.label}>Animation Speed</span>

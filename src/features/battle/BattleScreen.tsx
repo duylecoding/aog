@@ -142,7 +142,7 @@ export function BattleScreen({
   const isEnemyInspect = Boolean(selectedUnit && !areAllies(state, activePlayer, selectedUnit.owner) && (!hoveredUnit || hoveredUnit.uid === selectedUnit.uid));
   const manaIncome = useMemo(() => getPlayerManaIncome(state, activePlayer), [state, activePlayer]);
   const readyCount = state.units.filter((u) => u.owner === activePlayer && u.hp > 0 && !u.acted && (u.entangledTurns ?? 0) === 0).length;
-  const enemyWeights = pickEnemyWeights(state.skirmishDifficulty ?? options?.aiDifficulty ?? 'master');
+  const enemyWeights = pickEnemyWeights(state.skirmishDifficulty ?? 'master');
   const selectedEquipTargets = useMemo(() => (state.selectedEquipmentId != null && !isOpponentTurn ? getEquipmentTargets(state, state.selectedEquipmentId) : []), [state, isOpponentTurn]);
 
   const handleSelectEquipment = (trinketId: number) => {

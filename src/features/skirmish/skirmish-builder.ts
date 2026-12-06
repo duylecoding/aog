@@ -120,12 +120,13 @@ function findSpawnTile(
   defId: number, occupied: Set<string>, walkable: Set<number>,
 ): [number, number] {
   const def = getUnitDef(defId);
+  const isNotPortal = (idx: number) => terrain[idx] !== TERRAIN.PORTAL && terrain[idx] !== TERRAIN.TEMP_PORTAL;
   const hit =
     findRingTile(w, h, anchorX, anchorY, Math.max(w, h), (x, y, idx) =>
-      walkable.has(idx) && !occupied.has(`${x},${y}`) && getMoveCost(def, terrain[idx]) >= 0) ??
+      walkable.has(idx) && isNotPortal(idx) && !occupied.has(`${x},${y}`) && getMoveCost(def, terrain[idx]) >= 0) ??
     findRingTile(w, h, anchorX, anchorY, w + h, (x, y, idx) =>
-      walkable.has(idx) && !occupied.has(`${x},${y}`)) ??
-    findRingTile(w, h, anchorX, anchorY, w + h, (x, y) => !occupied.has(`${x},${y}`));
+      walkable.has(idx) && isNotPortal(idx) && !occupied.has(`${x},${y}`)) ??
+    findRingTile(w, h, anchorX, anchorY, w + h, (x, y, idx) => isNotPortal(idx) && !occupied.has(`${x},${y}`));
   if (hit) {
     const idx = hit[1] * w + hit[0];
     if (getMoveCost(def, terrain[idx]) < 0) terrain[idx] = TERRAIN.OPEN;
