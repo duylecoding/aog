@@ -278,6 +278,8 @@ describe('Gap Fixes: Clone Spells, AI Specials, Options, Hotseat & Battle UX', (
     owners[2 * 10 + 2] = 1;
     owners[3 * 10 + 3] = 1;
     owners[6 * 10 + 6] = 0;
+    terrain[5 * 10 + 5] = TERRAIN.PORTAL;
+    owners[5 * 10 + 5] = 1;
 
     const state = makeSandbox({
       terrain,
@@ -286,6 +288,7 @@ describe('Gap Fixes: Clone Spells, AI Specials, Options, Hotseat & Battle UX', (
         { uid: 1, defId: UNIT_ID.PALADIN, owner: 0, x: 2, y: 2, hp: 10, maxHp: 10, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
         { uid: 2, defId: UNIT_ID.GOBLIN, owner: 0, x: 3, y: 3, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
         { uid: 5, defId: UNIT_ID.BARBARIAN, owner: 0, x: 4, y: 4, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        { uid: 6, defId: 3 /* Barbarian Spearwoman */, owner: 0, x: 5, y: 5, hp: 7, maxHp: 7, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
         { uid: 3, defId: UNIT_ID.PALADIN, owner: 0, x: 6, y: 6, hp: 8, maxHp: 10, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
         { uid: 4, defId: UNIT_ID.GOBLIN, owner: 1, x: 9, y: 9, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
       ],
@@ -298,6 +301,8 @@ describe('Gap Fixes: Clone Spells, AI Specials, Options, Hotseat & Battle UX', (
     expect(next.units.find((u) => u.uid === 2)?.hp).toBe(0);
     // Barbarian capturing a neutral Portal takes 0 portal damage (5 -> 5)
     expect(next.units.find((u) => u.uid === 5)?.hp).toBe(5);
+    // Barbarian Spearwoman capturing an enemy-owned Portal takes 0 portal damage (7 -> 7)
+    expect(next.units.find((u) => u.uid === 6)?.hp).toBe(7);
     // Paladin on owned Portal takes no portal damage and regens +2 HP (8 -> 10)
     expect(next.units.find((u) => u.uid === 3)?.hp).toBe(10);
   });

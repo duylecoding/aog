@@ -251,10 +251,11 @@ export function applyAuthenticTurnStart(state: BattleState, nextPlayer: number):
     return { ...u, capturedThisTurn: true };
   });
 
-  // Authentic AoG: standing on an active enemy-owned Portal deals 5 damage per turn (neutral unclaimed portals do not burn).
+  // Authentic AoG: standing on an active enemy-owned Portal deals 5 damage per turn
+  // to non-capturing units (Barbarians / Barbarian Spearwomen and neutral portals do not burn).
   let portalKilled = false;
   units = units.map((u) => {
-    if (u.hp <= 0 || u.owner !== nextPlayer) return u;
+    if (u.hp <= 0 || u.owner !== nextPlayer || canUnitCapture(u.defId)) return u;
     const tileIdx = u.y * state.w + u.x;
     const tile = state.terrain[tileIdx];
     if (tile !== TERRAIN.PORTAL && tile !== TERRAIN.TEMP_PORTAL) return u;

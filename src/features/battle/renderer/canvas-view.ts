@@ -5,7 +5,7 @@ import { drawActionFx, drawFloatingTexts } from './effects';
 import { TILE_H, TILE_W, tileToScreen, traceDiamond, type Camera } from './iso';
 import { computeTacticalOverlay, drawRangeAimGuides, drawTileOverlays, type TacticalOverlayState } from './overlays';
 import { drawBones, drawBorderSlab, drawTileGround } from './terrain-ground';
-import { drawCaptureProgressBar, drawTileProp } from './terrain-props';
+import { drawCaptureProgressBar, drawStructureOwnerFlag, drawTileProp } from './terrain-props';
 import { drawUnit, drawUnitHud } from './unit-draw';
 
 const visibilityCache = new WeakMap<BattleState, Map<number, Uint8Array>>();
@@ -254,7 +254,22 @@ export function renderBattleCanvas(
     }
   }
 
-  // Pass 4: Always-on-top unit HP/Strength HUD (never obscured by Watchtowers/Walls), objective beacons, capture bars & FX
+  // Pass 4: Always-on-top structure ownership flags, unit HP/Strength HUD, objective beacons, capture bars & FX
+  for (let y = 0; y < state.h; y++) {
+    for (let x = 0; x < state.w; x++) {
+      const idx = y * state.w + x;
+      const tileOwner = state.owners[idx];
+      if (tileOwner < 0) continue;
+      if (visibility && visibility[idx] === 0) continue;
+      const { sx, sy } = tileToScreen(x, y, cam, width, height);
+      if (sx < -hw * 2 || sx > width + hw * 2 || sy < -hh * 4 || sy > height + hh * 4) continue;
+      drawStructureOwnerFlag(
+        ctx, state.terrain[idx], tileOwner, state.godId, sx, sy, hw, hh,
+        opts.playerColor, tileOwner !== viewerPlayer && areAllies(state, viewerPlayer, tileOwner),
+        state.factionNames?.[tileOwner],
+      );
+    }
+  }
   for (let d = minDiag; d <= maxDiag; d++) {
     const bucket = unitBuckets.get(d);
     if (!bucket) continue;

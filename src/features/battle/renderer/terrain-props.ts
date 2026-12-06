@@ -99,10 +99,27 @@ export function drawTileProp(
     const frame = terrainType === TERRAIN.TOWER ? 8 : terrainType === TERRAIN.TEMPLE ? 12 : ((tx + ty) % 3) * 2;
     const img = getSpriteImage(`./assets/sprites/g0_f93_${frame}.png`);
     if (img) ctx.drawImage(img, px, py, pw, ph);
-    if (owner >= 0) {
-      drawFlagPennant(ctx, cx + hw * 0.26, cy - hh * 1.45, hw, hh, getFactionColor(owner, godId, playerColorOverride, isAlly, factionName));
-    }
   }
+}
+
+/** Pass 4 overlay: draws structure ownership flag ABOVE units so captured structures remain unmistakably visible while occupied. */
+export function drawStructureOwnerFlag(
+  ctx: CanvasRenderingContext2D, terrainType: number, owner: number, godId: number,
+  cx: number, cy: number, hw: number, hh: number,
+  playerColorOverride?: string, isAlly?: boolean, factionName?: string,
+): void {
+  if (owner < 0) return;
+  if (
+    terrainType !== TERRAIN.VILLAGE &&
+    terrainType !== TERRAIN.TOWER &&
+    terrainType !== TERRAIN.TEMPLE &&
+    terrainType !== TERRAIN.PORTAL &&
+    terrainType !== TERRAIN.TEMP_PORTAL
+  ) {
+    return;
+  }
+  const color = getFactionColor(owner, godId, playerColorOverride, isAlly, factionName);
+  drawFlagPennant(ctx, cx + hw * 0.44, cy - hh * 1.52, hw, hh, color);
 }
 
 /** Pass 4 overlay: draws a crisp amber capture progress meter ABOVE any structure being captured (0 -> max). */
