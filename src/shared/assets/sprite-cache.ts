@@ -4,36 +4,56 @@ interface CachedImage {
   img: HTMLImageElement;
   status: 'loading' | 'loaded' | 'error';
   footFrac?: number;
+  footXFrac?: number;
 }
 
 const imageCache = new Map<string, CachedImage>();
 let probeCanvas: HTMLCanvasElement | null = null;
 
-function measureFootFrac(img: HTMLImageElement): number {
+function measureFootAnchor(img: HTMLImageElement): { footY: number; footX: number } {
   const w = img.naturalWidth;
   const h = img.naturalHeight;
-  if (w <= 0 || h <= 0 || typeof document === 'undefined') return 0.9;
+  if (w <= 0 || h <= 0 || typeof document === 'undefined') return { footY: 0.9, footX: 0.5 };
   try {
     if (!probeCanvas) probeCanvas = document.createElement('canvas');
     probeCanvas.width = w;
     probeCanvas.height = h;
     const ctx = probeCanvas.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return 0.9;
+    if (!ctx) return { footY: 0.9, footX: 0.5 };
     ctx.clearRect(0, 0, w, h);
     ctx.drawImage(img, 0, 0);
     const data = ctx.getImageData(0, 0, w, h).data;
+    let bottomY = -1;
     for (let y = h - 1; y >= 0; y--) {
       const rowStart = y * w * 4;
       for (let x = 0; x < w; x++) {
         if (data[rowStart + x * 4 + 3] > 20) {
-          return (y + 1) / h;
+          bottomY = y;
+          break;
+        }
+      }
+      if (bottomY >= 0) break;
+    }
+    if (bottomY < 0) return { footY: 0.9, footX: 0.5 };
+    // Measure the horizontal center of the unit's actual feet (bottom 14% band)
+    // so long horizontal spears/weapons/tails don't push the unit's feet off its tile shadow!
+    const bandTop = Math.max(0, bottomY - Math.max(6, Math.round(h * 0.14)));
+    let minX = w;
+    let maxX = -1;
+    for (let y = bandTop; y <= bottomY; y++) {
+      const rowStart = y * w * 4;
+      for (let x = 0; x < w; x++) {
+        if (data[rowStart + x * 4 + 3] > 20) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
         }
       }
     }
+    const footX = maxX >= minX ? ((minX + maxX) * 0.5) / w : 0.5;
+    return { footY: (bottomY + 1) / h, footX };
   } catch {
-    return 0.9;
+    return { footY: 0.9, footX: 0.5 };
   }
-  return 0.9;
 }
 
 const SPECIAL_PORTRAIT_MAP: Record<number, number> = {
@@ -74,7 +94,9 @@ export function getSpriteImage(url: string): HTMLImageElement | null {
   img.onload = () => {
     entry.status = img.naturalWidth > 0 ? 'loaded' : 'error';
     if (entry.status === 'loaded' && url.includes('/units/u_')) {
-      entry.footFrac = measureFootFrac(img);
+      const anchor = measureFootAnchor(img);
+      entry.footFrac = anchor.footY;
+      entry.footXFrac = anchor.footX;
     }
   };
   img.onerror = () => {
@@ -94,7 +116,7 @@ export function getUnitPortraitImage(defId: number): HTMLImageElement | null {
 export function getUnitFigureUrl(defId: number, back = false): string {
   const safeId = defId >= 0 && defId < 90 ? defId : 8;
   const suffix = back ? '_b' : '';
-  return `./assets/units/u_${safeId}${suffix}.png?v=posed4`;
+  return `./assets/units/u_${safeId}${suffix}.png?v=hd256`;
 }
 
 export function getUnitFigureImage(defId: number, back = false): HTMLImageElement | null {
@@ -113,4 +135,14 @@ export function getUnitFigureFootFrac(defId: number, back = false): number {
   }
   const frontEntry = imageCache.get(getUnitFigureUrl(defId, false));
   return frontEntry?.footFrac ?? 0.9;
+}
+
+/** Returns the exact normalized X coordinate (0..1) of the unit's feet so wide weapons/spears never push the body off-center. */
+export function getUnitFigureFootXFrac(defId: number, back = false): number {
+  if (back) {
+    const backEntry = imageCache.get(getUnitFigureUrl(defId, true));
+    if (backEntry?.status === 'loaded' && backEntry.footXFrac !== undefined) return backEntry.footXFrac;
+  }
+  const frontEntry = imageCache.get(getUnitFigureUrl(defId, false));
+  return frontEntry?.footXFrac ?? 0.5;
 }

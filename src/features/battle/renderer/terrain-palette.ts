@@ -48,7 +48,9 @@ const MIRROR_NEUTRAL_COLOR = '#9ba3ae';
 
 function inferGodColorFromName(factionName?: string): string | null {
   if (!factionName) return null;
-  if (/saradomin|armadyl|white knight|citadel/i.test(factionName)) return '#4ca2ff';
+  if (/guardian|wilderness/i.test(factionName)) return '#d8c79e';
+  if (/armadyl|eyrie|aviansie/i.test(factionName)) return '#b774f2';
+  if (/saradomin|white knight|citadel/i.test(factionName)) return '#4ca2ff';
   if (/zamorak|barrows|zemouregal|tzhaar|dragonkin/i.test(factionName)) return '#e04f4f';
   if (/guthix|black guard|gnome|ape atoll|waterbirth|druid/i.test(factionName)) return '#52c46c';
   if (/seren|isafdar|elf|elven/i.test(factionName)) return '#5fd4de';

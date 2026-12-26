@@ -134,10 +134,22 @@ export function executeAiTurnActions(
     }
 
     const def = getUnitDef(unit.defId);
+    const isGuardian = (unit.flags & UNIT_FLAGS.GUARDIAN) !== 0;
     const isGuard = playerIdx > 0 && (unit.flags & UNIT_FLAGS.GUARD) !== 0;
     const isVipBoss = playerIdx > 0 && (unit.flags & UNIT_FLAGS.OBJECTIVE) !== 0;
     const allies = state.units.filter((u) => u.hp > 0 && u.uid !== uid && areAllies(state, u.owner, playerIdx));
     const hasLivingGuards = allies.some((a) => (a.flags & UNIT_FLAGS.OBJECTIVE) === 0);
+
+    // Optional Neutral Guardians NEVER abandon their lair — they only strike intruders already in range
+    if (isGuardian) {
+      const imm = pickBestTarget(state, unit, w, false, false);
+      if (imm) {
+        state = attackUnit(state, uid, imm.target.uid);
+        syncEnvelopes(state);
+        onStep?.(state);
+      }
+      continue;
+    }
 
     const immediate = pickBestTarget(state, unit, w, isVipBoss, hasLivingGuards);
     const immediatePreview = immediate ? previewCombat(state, unit, immediate.target) : null;

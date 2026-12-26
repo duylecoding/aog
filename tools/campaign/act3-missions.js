@@ -313,13 +313,16 @@ export function buildAct3Missions() {
     // Central Walled Colosseum ("The Seat of War")
     drawFortress(c, 15, 15, 24, 24, [[19, 15, ':'], [20, 15, ':'], [19, 24, ':'], [20, 24, ':'], [15, 19, ':'], [24, 19, ':']]);
     stampTiles(c, [
-      // Portals (2 per faction = 8 total!)
-      [5, 35, 'P'], [10, 31, 'P'],   // Bandos
-      [5, 4, 'P'],  [10, 8, 'P'],    // Zamorak
-      [34, 4, 'P'], [29, 8, 'P'],    // Saradomin
-      [34, 35, 'P'], [29, 31, 'P'],  // Armadyl
-      // Central Temple & 4 Arena Watchtowers
-      [19, 19, 'A'],
+      // 1 purposeful Home Portal per God + 1 CONTESTED NEUTRAL PORTAL in the center Colosseum!
+      [7, 33, 'P'],  // Bandos Home Portal (SW)
+      [7, 6, 'P'],   // Zamorak Home Portal (NW)
+      [32, 6, 'P'],  // Saradomin Home Portal (NE)
+      [32, 33, 'P'], // Armadyl Home Portal (SE)
+      [19, 19, 'P'], // CONTESTED NEUTRAL PORTAL — The Seat of War!
+      // Central Temple + 2 Side Vault Temples (guarded by optional Neutral Guardians!) + 4 Arena Watchtowers
+      [20, 19, 'A'],
+      [19, 6, 'A'],  // North Vault Temple (guarded by Frost Wyrm)
+      [19, 33, 'A'], // South Vault Temple (guarded by Obsidian Guardian)
       [13, 13, 'O'], [26, 13, 'O'], [13, 26, 'O'], [26, 26, 'O'],
       // Bridges across the E/W rivers
       [6, 19, '='], [7, 19, '='], [32, 19, '='], [33, 19, '='],
@@ -341,39 +344,42 @@ export function buildAct3Missions() {
     return {
       meta: {
         id: 8, mid: 8, name: 'God Wars: Seat of War', df: 5, w: 40, h: 40, mpt: THEMES.ICE, mpsz: 0, pos: 0, flg: 0,
-        ngb: [4], ptc: [-1, 18, 17, 16], team: [0, 1, 2, 3], rwd: [UNIT.KALPHITE_QUEEN], tr: TRINKET.EARTHQUAKE, mbr: 5, gt: 32, gd: 800, ach: -1, song: 10,
+        ngb: [4], ptc: [-1, 18, 17, 16, 20], team: [0, 1, 2, 3, 4], rwd: [UNIT.KALPHITE_QUEEN], tr: TRINKET.EARTHQUAKE, mbr: 5, gt: 32, gd: 800, ach: -1, song: 10,
         objective: { kind: 'capture_portal' },
-        dsc: 'GRAND FINALE — 4-FACTION GOD WARS! Bandos, Zamorak, Saradomin, and Armadyl collide around the central Seat of War. Hold your fortress choke with Cannon & Cyclops while the rival gods bleed each other, deploy a forward Portal Mage, and shatter every rival Portal!',
+        dsc: 'GRAND FINALE — 4-FACTION GOD WARS! Four gods clash over the central Neutral Portal! Optional Neutral Guardians defend the Center Colosseum and North/South Vault Temples—slay a Guardian for +250 Gold & Army-Wide Blessing (+20% DMG), or rush a rival god while they fight it!',
       },
       map: buildMapFromSpec({
-        name: 'God Wars: Seat of War', w: 40, h: 40, theme: THEMES.ICE, nump: 4, rows: c.rows(),
+        name: 'God Wars: Seat of War', w: 40, h: 40, theme: THEMES.ICE, nump: 5, rows: c.rows(),
         owners: [
-          // Bandos (SW)
-          { x: 5, y: 35, own: 0 }, { x: 10, y: 31, own: 0 }, { x: 5, y: 30, own: 0 }, { x: 9, y: 35, own: 0 }, { x: 15, y: 34, own: 0 },
-          // Zamorak (NW)
-          { x: 5, y: 4, own: 1 }, { x: 10, y: 8, own: 1 }, { x: 5, y: 9, own: 1 }, { x: 9, y: 4, own: 1 }, { x: 15, y: 5, own: 1 },
-          // Saradomin (NE)
-          { x: 34, y: 4, own: 2 }, { x: 29, y: 8, own: 2 }, { x: 34, y: 9, own: 2 }, { x: 30, y: 4, own: 2 }, { x: 24, y: 5, own: 2 },
-          // Armadyl (SE)
-          { x: 34, y: 35, own: 3 }, { x: 29, y: 31, own: 3 }, { x: 34, y: 30, own: 3 }, { x: 30, y: 35, own: 3 }, { x: 24, y: 34, own: 3 },
+          // Bandos (SW — 1 Home Portal + 3 Villages)
+          { x: 7, y: 33, own: 0 }, { x: 5, y: 30, own: 0 }, { x: 9, y: 35, own: 0 }, { x: 15, y: 34, own: 0 },
+          // Zamorak (NW — 1 Home Portal + 3 Villages)
+          { x: 7, y: 6, own: 1 }, { x: 5, y: 9, own: 1 }, { x: 9, y: 4, own: 1 }, { x: 15, y: 5, own: 1 },
+          // Saradomin (NE — 1 Home Portal + 3 Villages)
+          { x: 32, y: 6, own: 2 }, { x: 34, y: 9, own: 2 }, { x: 30, y: 4, own: 2 }, { x: 24, y: 5, own: 2 },
+          // Armadyl (SE — 1 Home Portal + 3 Villages)
+          { x: 32, y: 33, own: 3 }, { x: 34, y: 30, own: 3 }, { x: 30, y: 35, own: 3 }, { x: 24, y: 34, own: 3 },
         ],
         mods: [
-          { x: 19, y: 19, name: 'The Seat of War', ownr: -1 },
+          { x: 19, y: 19, name: 'Neutral Center Portal', ownr: -1 },
+          { x: 19, y: 6, name: 'North Guardian Vault', ownr: -1 },
+          { x: 19, y: 33, name: 'South Guardian Vault', ownr: -1 },
         ],
         units: [
-          // P0: Bandos Warband (SW — 10 units)
+          // P0: Bandos Warband (SW — 10 units + 1 Barbarian)
           { x: 8,  y: 31, c: UNIT.OURG, o: 0, nm: 'General Graardor' },
           { x: 9,  y: 32, c: UNIT.CYCLOPS, o: 0 },
           { x: 7,  y: 30, c: UNIT.ORK, o: 0 },
           { x: 11, y: 32, c: UNIT.TZHAAR_KET, o: 0 },
           { x: 8,  y: 33, c: UNIT.CANNON, o: 0 },
           { x: 6,  y: 32, c: UNIT.OGRE_SHAMAN, o: 0 },
-          { x: 7,  y: 33, c: UNIT.HOBGOBLIN, o: 0 },
+          { x: 7,  y: 34, c: UNIT.HOBGOBLIN, o: 0 },
           { x: 10, y: 33, c: UNIT.HOBGOBLIN, o: 0 },
           { x: 6,  y: 34, c: UNIT.PORTAL_MAGE, o: 0 },
           { x: 11, y: 30, c: UNIT.GOBLIN_PRIEST, o: 0 },
+          { x: 10, y: 31, c: UNIT.BARBARIAN, o: 0 },
           // P1: Zamorak God Wars (NW — 10 units)
-          { x: 8,  y: 7,  c: UNIT.PYRELORD, o: 1, nm: "K'ril Tsutsaroth", str: 52 },
+          { x: 8,  y: 7,  c: UNIT.PYRELORD, o: 1, nm: "K'ril Tsutsaroth", str: 50 },
           { x: 9,  y: 6,  c: UNIT.BLACK_DEMON, o: 1 },
           { x: 7,  y: 8,  c: UNIT.BLACK_DEMON, o: 1 },
           { x: 11, y: 6,  c: UNIT.VYREWATCH, o: 1 },
@@ -382,9 +388,9 @@ export function buildAct3Missions() {
           { x: 6,  y: 6,  c: UNIT.BLACK_KNIGHT, o: 1 },
           { x: 7,  y: 10, c: UNIT.BLACK_KNIGHT, o: 1 },
           { x: 13, y: 6,  c: UNIT.HELLHOUND, o: 1 },
-          { x: 7,  y: 12, c: UNIT.HELLHOUND, o: 1 },
+          { x: 7,  y: 12, c: UNIT.BARBARIAN, o: 1 },
           // P2: Saradomin Citadel (NE — 10 units)
-          { x: 31, y: 7,  c: UNIT.ICYENE, o: 2, nm: 'Commander Zilyana', str: 48 },
+          { x: 31, y: 7,  c: UNIT.ICYENE, o: 2, nm: 'Commander Zilyana', str: 46 },
           { x: 30, y: 6,  c: UNIT.LION, o: 2 },
           { x: 32, y: 8,  c: UNIT.LION, o: 2 },
           { x: 28, y: 6,  c: UNIT.CENTAUR, o: 2 },
@@ -393,9 +399,9 @@ export function buildAct3Missions() {
           { x: 33, y: 6,  c: UNIT.WHITE_KNIGHT, o: 2 },
           { x: 32, y: 10, c: UNIT.WHITE_KNIGHT, o: 2 },
           { x: 26, y: 6,  c: UNIT.CENTAUR, o: 2 },
-          { x: 32, y: 12, c: UNIT.WHITE_KNIGHT, o: 2 },
+          { x: 32, y: 12, c: UNIT.BARBARIAN, o: 2 },
           // P3: Armadyl Eyrie (SE — 10 units)
-          { x: 31, y: 32, c: UNIT.ICYENE, o: 3, nm: "General Kree'arra", str: 48 },
+          { x: 31, y: 32, c: UNIT.ICYENE, o: 3, nm: "General Kree'arra", str: 46 },
           { x: 30, y: 33, c: UNIT.BLUE_DRAGON, o: 3 },
           { x: 32, y: 31, c: UNIT.AVIANSIE, o: 3 },
           { x: 28, y: 32, c: UNIT.AVIANSIE, o: 3 },
@@ -404,7 +410,11 @@ export function buildAct3Missions() {
           { x: 33, y: 32, c: UNIT.SARA_RANGER, o: 3 },
           { x: 32, y: 29, c: UNIT.SARA_RANGER, o: 3 },
           { x: 26, y: 32, c: UNIT.AVIANSIE, o: 3 },
-          { x: 32, y: 27, c: UNIT.OWL, o: 3 },
+          { x: 32, y: 27, c: UNIT.BARBARIAN, o: 3 },
+          // P4: Optional Neutral Guardians (defend their lairs only — slay for +250 Gold & Army Blessing!)
+          { x: 20, y: 19, c: UNIT.TZHAAR_KET, o: 4, nm: 'Ancient Warden', str: 36, guard: true, guardian: true },
+          { x: 19, y: 6,  c: UNIT.BLUE_DRAGON, o: 4, nm: 'Frost Wyrm Guardian', str: 34, guard: true, guardian: true },
+          { x: 19, y: 33, c: UNIT.RED_DRAGON, o: 4, nm: 'Obsidian Guardian', str: 34, guard: true, guardian: true },
         ],
       }),
     };

@@ -151,4 +151,46 @@ describe('Next-Turn AI Counter-Move Predictor', () => {
     expect(mage.hp).toBeLessThan(20);
     expect(ogre.hp).toBe(20);
   });
+
+  it('optional Neutral Guardians stay at their lair, grant +250 Gold & Army Blessing when slain, and do not block victory', async () => {
+    const { attackUnit, evaluateOutcome } = await import('@/features/battle/engine');
+    const base = createBattleState(BANDOS, BANDOS.missions[0]);
+    const terrain = new Array<number>(base.w * base.h).fill(TERRAIN.OPEN);
+    const owners = new Array<number>(base.w * base.h).fill(-1);
+
+    const state: BattleState = {
+      ...base,
+      terrain,
+      owners,
+      objective: { kind: 'eliminate_all' },
+      activePlayer: 1,
+      gold: [200, 200],
+      units: [
+        makeUnit(1, UNIT_ID.OURG, 0, 5, 5, 50),
+        { ...makeUnit(2, UNIT_ID.OGRE, 0, 2, 2, 14), maxHp: 20 },
+        makeUnit(10, 5 /* TzHaar-Ket */, 1, 6, 5, 6, UNIT_FLAGS.GUARD | UNIT_FLAGS.GUARDIAN),
+      ],
+    };
+
+    // Optional Guardian alone does NOT block eliminate_all victory
+    expect(evaluateOutcome(state).status).toBe('victory');
+
+    // Guardian does not wander away when no target is in range
+    const farState: BattleState = {
+      ...state,
+      units: [
+        makeUnit(1, UNIT_ID.OURG, 0, 1, 1, 50),
+        makeUnit(10, 5 /* TzHaar-Ket */, 1, 10, 10, 30, UNIT_FLAGS.GUARD | UNIT_FLAGS.GUARDIAN),
+      ],
+    };
+    const afterGuardianTurn = executeAiTurnActions(farState, 1, TRAINED_WEIGHTS);
+    expect(afterGuardianTurn.units.find((u) => u.uid === 10)).toMatchObject({ x: 10, y: 10 });
+
+    // Slaying the Guardian grants +250 Gold, +3 HP heal, and Army-Wide Blessed!
+    const afterKill = attackUnit({ ...state, activePlayer: 0 }, 1, 10);
+    expect(afterKill.gold[0]).toBe(450);
+    const allyOgre = afterKill.units.find((u) => u.uid === 2)!;
+    expect(allyOgre.blessed).toBe(true);
+    expect(allyOgre.hp).toBe(17);
+  });
 });

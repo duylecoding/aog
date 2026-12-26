@@ -90,8 +90,20 @@ export function resolveAttackUnit(state: BattleState, attackerUid: number, defen
   const atkName = attacker.name || atkDef.name;
   const defName = defender.name || getUnitDef(defender.defId).name;
   const isRanged = manhattan(attacker.x, attacker.y, defender.x, defender.y) > 1;
+  const guardianSlain = (defender.flags & UNIT_FLAGS.GUARDIAN) !== 0 && newDefHp <= 0 && !brainwashed;
+  const gold = guardianSlain ? [...state.gold] : state.gold;
+  let finalUnits = units;
+  if (guardianSlain) {
+    gold[attacker.owner] = (gold[attacker.owner] ?? 0) + 250;
+    finalUnits = units.map((u) => {
+      if (u.hp <= 0 || u.owner !== attacker.owner) return u;
+      const isSlayer = u.uid === attackerUid;
+      const maxHp = isSlayer ? u.maxHp + 1 : u.maxHp;
+      return { ...u, maxHp, hp: Math.min(maxHp, u.hp + 3), blessed: true };
+    });
+  }
   let next: BattleState = {
-    ...state, units, bones, captureHp, selectedUid: null, selectedPortal: null, undoSnapshot: null, activeWalk: null,
+    ...state, units: finalUnits, gold, bones, captureHp, selectedUid: null, selectedPortal: null, undoSnapshot: null, activeWalk: null,
     lastAction: { type: 'attack', fromX: attacker.x, fromY: attacker.y, toX: defender.x, toY: defender.y, ts: Date.now() },
     lastClash: {
       id: state.nextEventId, theme: state.theme,
@@ -112,6 +124,13 @@ export function resolveAttackUnit(state: BattleState, attackerUid: number, defen
     `${atkName} hit ${defName} for ${p.damageToDefender}${p.defenderDies ? ' (KO! +1 Max Str)' : p.canCounter ? ` (counter: ${p.damageToAttacker})` : ''}`,
     { x: defender.x, y: defender.y, text: `-${p.damageToDefender}`, kind: 'damage' },
   );
+  if (guardianSlain) {
+    next = addBattleEvent(
+      next,
+      `Guardian ${defName} slain by ${atkName}! +250 Gold & Army Blessed (+20% DMG, +3 HP)!`,
+      { x: defender.x, y: defender.y, text: '+250★ BLESSED!', kind: 'gold' },
+    );
+  }
   if (brainwashed) next = addBattleEvent(next, `${atkName} brainwashed ${defName}!`, { x: defender.x, y: defender.y, text: 'BRAINWASHED!', kind: 'buff' });
   if (inflictsRoot) next = addBattleEvent(next, null, { x: defender.x, y: defender.y, text: 'ROOTED!', kind: 'buff' });
   if (p.canCounter && p.damageToAttacker > 0) next = addBattleEvent(next, null, { x: attacker.x, y: attacker.y, text: `-${p.damageToAttacker}`, kind: 'damage' });

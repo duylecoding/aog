@@ -109,7 +109,7 @@ export function formatObjectiveText(
     const held = countOwnedStructures(state, null);
     main = `Control ${obj.targetCount} structures simultaneously (${Math.min(held, obj.targetCount)}/${obj.targetCount} held).`;
   } else {
-    const remaining = alive.filter((u) => isEnemy(u.owner)).length;
+    const remaining = alive.filter((u) => isEnemy(u.owner) && (u.flags & UNIT_FLAGS.GUARDIAN) === 0).length;
     main = `Eliminate all enemy forces (${remaining} remaining).`;
   }
 
@@ -151,7 +151,7 @@ export function checkMissionOutcome(state: BattleState): { status: 'playing' | '
   }
 
   const isEnemy = (o: number) => o >= 0 && !areAllies(state, o, 0);
-  const enemyUnits = alive.filter((u) => isEnemy(u.owner));
+  const enemyUnits = alive.filter((u) => isEnemy(u.owner) && (u.flags & UNIT_FLAGS.GUARDIAN) === 0);
   const enemyPortals = state.terrain.filter((t, i) => (t === TERRAIN.PORTAL || t === TERRAIN.TEMP_PORTAL) && isEnemy(state.owners[i]));
   const obj = state.objective ?? { kind: 'eliminate_all' as const };
 

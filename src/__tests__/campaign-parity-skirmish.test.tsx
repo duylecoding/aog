@@ -37,8 +37,8 @@ describe('Campaign Parity & Multi-Faction Skirmish', () => {
 
     const bandos = loadCamp('bandos');
     const seatOfWar = bandos.missions.find((m) => m.name === 'God Wars: Seat of War')!;
-    expect(seatOfWar.map.numPlayers).toBe(4);
-    expect(seatOfWar.team).toEqual([0, 1, 2, 3]);
+    expect(seatOfWar.map.numPlayers).toBe(5);
+    expect(seatOfWar.team).toEqual([0, 1, 2, 3, 4]);
     for (const o of [0, 1, 2, 3]) {
       expect(seatOfWar.map.units.some((u) => u.o === o)).toBe(true);
       expect(seatOfWar.map.owners.some(([x, y, own]) => own === o && seatOfWar.map.terrain[y * seatOfWar.w + x] === TERRAIN.PORTAL)).toBe(true);
@@ -57,7 +57,7 @@ describe('Campaign Parity & Multi-Faction Skirmish', () => {
 
     const bandos = loadCamp('bandos');
     const seatOfWar = bandos.missions.find((m) => m.name === 'God Wars: Seat of War')!;
-    expect(getBattleFormatBadge(seatOfWar)).toBe('4-Way');
+    expect(getBattleFormatBadge(seatOfWar)).toBe('5-Way');
     expect(getEquipmentRewardName(seatOfWar.trinket)).toBe('Earthquake');
 
     const jungleFort = bandos.missions.find((m) => m.name === 'Jungle Fortress')!;
@@ -79,7 +79,7 @@ describe('Campaign Parity & Multi-Faction Skirmish', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: /God Wars: Seat of War/i }));
-    expect(screen.getByText('4-Way')).toBeInTheDocument();
+    expect(screen.getByText('5-Way')).toBeInTheDocument();
     expect(screen.getByText('Equipment Reward')).toBeInTheDocument();
     expect(screen.getByText(/Earthquake/)).toBeInTheDocument();
     expect(fillRect).toHaveBeenCalled();

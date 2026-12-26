@@ -69,6 +69,7 @@ export function buildMapFromSpec(spec) {
     if (u.nm) mf |= UNIT_FLAGS.NAMED;
     if (u.objective) mf |= UNIT_FLAGS.OBJECTIVE;
     if (u.guard) mf |= UNIT_FLAGS.GUARD;
+    if (u.guardian) mf |= UNIT_FLAGS.GUARDIAN;
     if (u.str && u.str > 0) mf |= UNIT_FLAGS.CUSTOM_STR;
     const unit = {
       c: u.c,

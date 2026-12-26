@@ -249,7 +249,8 @@ export function renderBattleCanvas(
       bucket.sort((a, b) => (a.drawY - a.drawX) - (b.drawY - b.drawX));
       for (const { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing } of bucket) {
         const { sx, sy } = tileToScreen(drawX, drawY, cam, width, height);
-        drawUnit(ctx, unit, state.godId, sx, sy, hw, hh, unit.uid === state.selectedUid, ov.attackableIds.has(unit.uid), ov.supportIds.has(unit.uid), opts.timeSec, isAlly, opts.playerColor, { walkFrac, lungeX, lungeY, facing: walkFacing }, state.factionNames?.[unit.owner], viewerPlayer);
+        const capturing = isUnitOccupyingCapturable(state, unit);
+        drawUnit(ctx, unit, state.godId, sx, sy, hw, hh, unit.uid === state.selectedUid, ov.attackableIds.has(unit.uid), ov.supportIds.has(unit.uid), opts.timeSec, isAlly, opts.playerColor, { walkFrac, lungeX, lungeY, facing: walkFacing }, state.factionNames?.[unit.owner], viewerPlayer, capturing);
       }
     }
   }

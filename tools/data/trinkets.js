@@ -73,6 +73,7 @@ export const UNIT_FLAGS = {
   NAMED: 4,           // Custom boss/hero name displayed
   GUARD: 8,           // Stationary / defensive AI posture
   CUSTOM_STR: 16,     // Uses custom str/HP value
+  GUARDIAN: 32,       // Optional neutral lair boss (bounty + army blessing on kill)
 };
 
 export const MOD_FLAGS = {

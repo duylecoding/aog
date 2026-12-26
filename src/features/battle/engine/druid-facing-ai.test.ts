@@ -154,8 +154,8 @@ describe('4-Dir Facing, Druid +5 PWR Aura, Bandos Specials & Multi-Faction AI', 
   it('handles 3-way and 4-way multi-faction AI combat, Smoke Cloud, Entangle, and eliminated factions', () => {
     const seatOfWar = BANDOS.missions.find((m) => m.name === 'God Wars: Seat of War')!;
     let state = createBattleState(BANDOS, seatOfWar);
-    expect(state.numPlayers).toBe(4);
-    expect(state.teams).toEqual([0, 1, 2, 3]);
+    expect(state.numPlayers).toBe(5);
+    expect(state.teams).toEqual([0, 1, 2, 3, 4]);
 
     state = {
       ...state,

@@ -28,6 +28,7 @@ export const UNIT_FLAGS = {
   NAMED: 4,
   GUARD: 8,
   CUSTOM_STR: 16,
+  GUARDIAN: 32, // Optional neutral lair boss: only defends its post, grants +250 Gold & Army Blessing when slain
 } as const;
 
 type RawUnitTuple = [

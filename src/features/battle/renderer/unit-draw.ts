@@ -1,7 +1,7 @@
 import { UNIT_ID } from '@/domain/constants';
 import type { UnitFacing, UnitInstance } from '@/domain/types';
 import { getUnitDef, ROLES, UNIT_FLAGS } from '@/domain/units';
-import { getUnitFigureFootFrac, getUnitFigureImage } from '@/shared/assets/sprite-cache';
+import { getUnitFigureFootFrac, getUnitFigureFootXFrac, getUnitFigureImage } from '@/shared/assets/sprite-cache';
 import { getEffectiveStrength } from '../engine';
 import { getFactionColor } from './terrain-palette';
 
@@ -88,10 +88,12 @@ export function drawUnit(
   cx: number, cy: number, hw: number, hh: number,
   isSelected: boolean, isAttackable: boolean, isSupportTarget: boolean,
   timeSec: number, isAlly?: boolean, playerColor?: string, pose?: UnitAnimPose, factionName?: string, viewerPlayer = 0,
+  isCapturing = false,
 ): void {
   const def = getUnitDef(unit.defId);
   const teamCol = getFactionColor(unit.owner, godId, playerColor, isAlly, factionName);
   const isBoss = (unit.flags & UNIT_FLAGS.OBJECTIVE) !== 0;
+  const isGuardian = (unit.flags & UNIT_FLAGS.GUARDIAN) !== 0;
   const isEnemy = unit.owner !== viewerPlayer && !isAlly;
   const isFlying = def.role === ROLES.FLYING;
   const isSpent = unit.acted && unit.owner === viewerPlayer;
@@ -121,7 +123,8 @@ export function drawUnit(
   const tiltRad = isWalking ? Math.sin(walkFrac * Math.PI * 2) * 0.045 : 0;
 
   ctx.save();
-  if (isSpent) ctx.globalAlpha = 0.56;
+  // Keep spent units clearly readable (never ghosted out), and keep actively capturing units crisp!
+  if (isSpent) ctx.globalAlpha = isCapturing ? 0.96 : 0.84;
 
   const shadowScale = isFlying ? 0.82 - (hoverLift / Math.max(1, hh)) * 0.15 : 1;
   ctx.beginPath();
@@ -168,19 +171,28 @@ export function drawUnit(
     drawStatusRing(ctx, cx, footY, baseR * 1.26, baseR * 0.59, `rgba(218, 132, 255, ${0.88 * haloPulse})`, 2.2, [5, 3]);
   }
 
+  if (isGuardian) {
+    const gPulse = 1 + Math.sin(timeSec * 4) * 0.08;
+    drawStatusRing(ctx, cx, footY, baseR * 1.44 * gPulse, baseR * 0.68 * gPulse, 'rgba(255, 224, 130, 0.88)', 2.4, [4, 3]);
+  }
+  if (isCapturing) {
+    const capPulse = 1 + Math.sin(timeSec * 6) * 0.08;
+    drawStatusRing(ctx, cx, footY, baseR * 1.42 * capPulse, baseR * 0.66 * capPulse, 'rgba(255, 206, 72, 0.94)', 2.5, [6, 3]);
+  }
   const figure = getUnitFigureImage(def.id, isBack);
   const pivotX = cx + lungeX;
   const pivotY = footY + lungeY - hoverLift - strideLift - selectLift;
   if (figure) {
     const footFrac = getUnitFigureFootFrac(def.id, isBack);
+    const footXFrac = getUnitFigureFootXFrac(def.id, isBack);
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    if (isSpent && 'filter' in ctx) ctx.filter = 'saturate(0.32) brightness(0.68)';
+    if (isSpent && !isCapturing && 'filter' in ctx) ctx.filter = 'saturate(0.55) brightness(0.84)';
     ctx.translate(pivotX, pivotY);
     if (tiltRad !== 0) ctx.rotate(tiltRad);
     ctx.transform(scaleX * (flipX ? -1 : 1), 0, skewX, scaleY, 0, 0);
-    ctx.drawImage(figure, -figSize * 0.5, -figSize * (footFrac - footDrop) + hh * 0.1, figSize, figSize);
+    ctx.drawImage(figure, -figSize * footXFrac, -figSize * (footFrac - footDrop) + hh * 0.1, figSize, figSize);
     ctx.restore();
   } else {
     ctx.fillStyle = teamCol;
