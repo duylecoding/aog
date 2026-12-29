@@ -64,7 +64,7 @@ export function BattleTopBar({
           <div
             className={styles.treasuryCard}
             aria-label={`Gold ${state.gold[isOpponentTurn ? 0 : state.activePlayer] ?? state.gold[0]}, plus ${manaIncome} per turn`}
-            title="Current Gold / Mana treasury — Base +25 plus captured Villages (+50), Portals (+75), Watchtowers (+100), and Temples (+100)"
+            title="Current Gold / Mana treasury — Base +25 plus captured Villages (+25), Portals (+50), Watchtowers (+75), and Temples (+75)"
           >
             <span className={styles.treasuryIcon} aria-hidden="true">★</span>
             <span className={styles.treasuryAmount}>{state.gold[isOpponentTurn ? 0 : state.activePlayer] ?? state.gold[0]}</span>

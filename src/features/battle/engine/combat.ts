@@ -30,7 +30,7 @@ export function getAoGClassPct(atk: UnitDef, def: UnitDef): number {
   if (atk.role === ROLES.RANGED && (def.role === ROLES.MELEE || def.role === ROLES.TITAN)) return WEAK;
   if (atk.role === ROLES.MAGE && def.role === ROLES.RANGED) return WEAK;
   if (atk.role === ROLES.SKIRMISH && (def.role === ROLES.MELEE || def.role === ROLES.TITAN || def.role === ROLES.FLYING)) return WEAK;
-  if (atk.role === ROLES.FLYING && (def.role === ROLES.RANGED || def.role === ROLES.TITAN)) return WEAK;
+  if (atk.role === ROLES.FLYING && def.role === ROLES.TITAN) return WEAK;
 
   return NEUTRAL;
 }

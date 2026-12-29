@@ -4,8 +4,8 @@ import type { BattleState, UnitDef, UnitInstance } from '@/domain/types';
 import { canUnitCapture, getUnitDef, ROLES, UNIT_FLAGS } from '@/domain/units';
 import {
   areAllies, attackUnit, canSummonUnitByRank,
-  computeWalkingGrid, getMoveAndAttackTargets, getPlayerManaIncome,
-  getSupportTargets, isHumanPlayer, isUnitOccupyingCapturable, manhattan, moveUnit, previewCombat, startTurnForPlayer,
+  computeWalkingGrid, getPlayerManaIncome,
+  getSupportTargets, isHumanPlayer, isUnitOccupyingCapturable, moveUnit, previewCombat, startTurnForPlayer,
   summonUnitAtPortal, useSupportAbility, willSummonRankUp,
 } from '../engine';
 import { buildEnemyStrikeEnvelopes, findThreatenedStructures, predictNextTurnDamage } from './predictor';
@@ -24,7 +24,7 @@ function summonAtOwnedPortals(
 ): BattleState {
   if (state.fixedArmy || (w.portalCaptureBonus <= 5 && playerIdx === 0)) return state;
   let next = state;
-  const roster = playerIdx === 0 ? next.playerRoster : (next.enemyRosters[playerIdx] ?? [UNIT_ID.PALADIN, UNIT_ID.SARADOMIN_RANGER]);
+  const roster = playerIdx === 0 ? next.playerRoster : (next.enemyRosters[playerIdx] ?? []);
   if (roster.length === 0) return next;
 
   const hasNeutralStructs = next.terrain.some((t, idx) => {
@@ -183,16 +183,9 @@ export function executeAiTurnActions(
       }
     }
     if ((unit.entangledTurns ?? 0) > 0) continue;
+    if (isGuard) continue;
 
     const liveEnemies = state.units.filter((u) => u.hp > 0 && !areAllies(state, u.owner, playerIdx));
-    if (isGuard) {
-      const guardRadius = def.speed + Math.max(1, def.maxRange);
-      const canStrikeAny = getMoveAndAttackTargets(state, unit).length > 0;
-      const ux = unit.x;
-      const uy = unit.y;
-      const enemyInSector = liveEnemies.some((e) => manhattan(ux, uy, e.x, e.y) <= guardRadius);
-      if (!canStrikeAny && !enemyInSector) continue;
-    }
     const enemyTeams = new Set(liveEnemies.map((e) => state.teams[e.owner] ?? e.owner));
     const liveObjs = playerIdx === 0 || enemyTeams.size <= 1 ? liveEnemies.filter((u) => (u.flags & UNIT_FLAGS.OBJECTIVE) !== 0) : [];
     const baseFocus = liveObjs.length > 0 ? liveObjs : liveEnemies;

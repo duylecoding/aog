@@ -1,5 +1,5 @@
 import { MOD_FLAGS } from '@/domain/constants';
-import { CAPTURABLE_TERRAINS, TERRAIN } from '@/domain/terrain';
+import { CAPTURABLE_TERRAINS, TERRAIN, TERRAIN_NAMES } from '@/domain/terrain';
 import type { BattleState, MissionDef, MissionObjective, UnitInstance } from '@/domain/types';
 import { getUnitDef, UNIT_FLAGS } from '@/domain/units';
 import { getPlayerManaIncome } from './capture';
@@ -34,18 +34,32 @@ export function countOwnedStructures(state: Pick<BattleState, 'terrain' | 'owner
   return count;
 }
 
-function getObjectiveStructureTileSet(
+function getObjectiveStructureMods(
   state: Pick<BattleState, 'terrain'> & { w?: number; mods?: BattleState['mods'] },
-  terrainType: number,
-): Set<number> {
-  const out = new Set<number>();
+  terrainType: number | null,
+): { idx: number; name?: string }[] {
+  const out: { idx: number; name?: string }[] = [];
   if (!state.w || !state.mods?.length) return out;
+  const seen = new Set<number>();
   for (const m of state.mods) {
     if ((m.mf & MOD_FLAGS.OBJECTIVE) === 0 || m.x < 0 || m.y < 0 || m.x >= state.w) continue;
     const idx = m.y * state.w + m.x;
-    if (idx >= 0 && idx < state.terrain.length && state.terrain[idx] === terrainType) out.add(idx);
+    if (idx < 0 || idx >= state.terrain.length || seen.has(idx)) continue;
+    const t = state.terrain[idx];
+    const matches = terrainType === null ? CAPTURABLE_TERRAINS.has(t) : t === terrainType;
+    if (matches) {
+      seen.add(idx);
+      out.push({ idx, name: m.name });
+    }
   }
   return out;
+}
+
+function getObjectiveStructureTileSet(
+  state: Pick<BattleState, 'terrain'> & { w?: number; mods?: BattleState['mods'] },
+  terrainType: number | null,
+): Set<number> {
+  return new Set(getObjectiveStructureMods(state, terrainType).map((m) => m.idx));
 }
 
 function countCaptureObjectiveHeld(
@@ -67,6 +81,7 @@ export function getObjectiveStructureTiles(state: BattleState): number[] {
   const obj = state.objective;
   if (!obj) return tiles;
   const capObjSet = obj.kind === 'capture_structures' ? getObjectiveStructureTileSet(state, obj.terrain) : null;
+  const bossObjSet = obj.kind === 'defeat_boss' ? getObjectiveStructureTileSet(state, null) : null;
   for (let i = 0; i < state.terrain.length; i++) {
     const t = state.terrain[i];
     const own = state.owners[i];
@@ -75,6 +90,8 @@ export function getObjectiveStructureTiles(state: BattleState): number[] {
     if (obj.kind === 'capture_portal' && (t === TERRAIN.PORTAL || t === TERRAIN.TEMP_PORTAL) && own >= 0) {
       tiles.push(i);
     } else if (obj.kind === 'capture_structures' && (capObjSet && capObjSet.size > 0 ? capObjSet.has(i) : t === obj.terrain)) {
+      tiles.push(i);
+    } else if (obj.kind === 'defeat_boss' && bossObjSet?.has(i)) {
       tiles.push(i);
     } else if (obj.kind === 'dominate' && CAPTURABLE_TERRAINS.has(t)) {
       tiles.push(i);
@@ -94,8 +111,12 @@ export function formatObjectiveText(
   let main = '';
   if (obj.kind === 'defeat_boss') {
     const leaders = alive.filter((u) => isEnemy(u.owner) && (u.flags & UNIT_FLAGS.OBJECTIVE) !== 0);
-    if (leaders.length === 1) main = `Defeat ${leaders[0].name || getUnitDef(leaders[0].defId).name}.`;
-    else if (leaders.length > 1) main = `Defeat ${leaders.map((l) => l.name || getUnitDef(l.defId).name).join(' & ')} (${leaders.length} left).`;
+    const altStructures = getObjectiveStructureMods(state, null);
+    const altSuffix = altStructures.length > 0
+      ? ` (or capture ${altStructures.map((s) => s.name || TERRAIN_NAMES[state.terrain[s.idx]] || 'objective structure').join(' or ')})`
+      : '';
+    if (leaders.length === 1) main = `Defeat ${leaders[0].name || getUnitDef(leaders[0].defId).name}${altSuffix}.`;
+    else if (leaders.length > 1) main = `Defeat ${leaders.map((l) => l.name || getUnitDef(l.defId).name).join(' & ')} (${leaders.length} left)${altSuffix}.`;
     else main = 'Enemy commander defeated!';
   } else if (obj.kind === 'capture_portal') {
     const enemyPortals = state.terrain.filter((t, i) => (t === TERRAIN.PORTAL || t === TERRAIN.TEMP_PORTAL) && isEnemy(state.owners[i])).length;
@@ -152,15 +173,28 @@ export function checkMissionOutcome(state: BattleState): { status: 'playing' | '
 
   const isEnemy = (o: number) => o >= 0 && !areAllies(state, o, 0);
   const enemyUnits = alive.filter((u) => isEnemy(u.owner) && (u.flags & UNIT_FLAGS.GUARDIAN) === 0);
-  const enemyPortals = state.terrain.filter((t, i) => (t === TERRAIN.PORTAL || t === TERRAIN.TEMP_PORTAL) && isEnemy(state.owners[i]));
+  const enemyPortalTiles: number[] = [];
+  for (let i = 0; i < state.terrain.length; i++) {
+    const t = state.terrain[i];
+    if ((t === TERRAIN.PORTAL || t === TERRAIN.TEMP_PORTAL) && isEnemy(state.owners[i])) {
+      enemyPortalTiles.push(i);
+    }
+  }
   const obj = state.objective ?? { kind: 'eliminate_all' as const };
 
   if (obj.kind === 'defeat_boss') {
     const hadBoss = state.units.some((u) => isEnemy(u.owner) && (u.flags & UNIT_FLAGS.OBJECTIVE) !== 0);
     const aliveBoss = alive.some((u) => isEnemy(u.owner) && (u.flags & UNIT_FLAGS.OBJECTIVE) !== 0);
     if (hadBoss && !aliveBoss) return { status: 'victory', reason: 'Victory! Enemy commander defeated.' };
+    const capturedAlt = getObjectiveStructureMods(state, null).find(
+      (s) => state.owners[s.idx] >= 0 && areAllies(state, state.owners[s.idx], 0),
+    );
+    if (capturedAlt) {
+      const label = capturedAlt.name || TERRAIN_NAMES[state.terrain[capturedAlt.idx]] || 'Objective Structure';
+      return { status: 'victory', reason: `Victory! Captured ${label}!` };
+    }
   } else if (obj.kind === 'capture_portal') {
-    if (enemyPortals.length === 0) return { status: 'victory', reason: 'Victory! Enemy Summoning Portal captured!' };
+    if (enemyPortalTiles.length === 0) return { status: 'victory', reason: 'Victory! Enemy Summoning Portal captured!' };
   } else if (obj.kind === 'capture_structures') {
     if (countCaptureObjectiveHeld(state, obj.terrain) >= obj.count) {
       return { status: 'victory', reason: `Victory! Captured ${obj.label}!` };
@@ -171,8 +205,12 @@ export function checkMissionOutcome(state: BattleState): { status: 'playing' | '
     }
   }
 
-  // Fallback: completely wiping out all enemy units & portals always wins
-  if ((enemyUnits.length === 0 && enemyPortals.length === 0) || (obj.kind !== 'capture_portal' && enemyUnits.length === 0)) {
+  // Fallback: routing all enemy units only wins when no enemy can still summon from an owned portal (or all portals are gone)
+  const anyEnemyCanSummon = !state.fixedArmy && enemyPortalTiles.some((i) => {
+    const own = state.owners[i];
+    return (state.enemyRosters?.[own]?.length ?? 0) > 0;
+  });
+  if (enemyUnits.length === 0 && (enemyPortalTiles.length === 0 || (obj.kind !== 'capture_portal' && !anyEnemyCanSummon))) {
     return { status: 'victory', reason: 'Victory! All enemy forces routed.' };
   }
   return { status: 'playing' };

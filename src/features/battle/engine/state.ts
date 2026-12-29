@@ -1,4 +1,4 @@
-import { GAME_RULES, UNIT_ID } from '@/domain/constants';
+import { GAME_RULES } from '@/domain/constants';
 import { getGodInfo } from '@/domain/gods';
 import { getTrinket } from '@/domain/trinkets';
 import type { BattleState, CampaignData, MissionDef, UnitFacing, UnitInstance } from '@/domain/types';
@@ -32,9 +32,11 @@ export function createBattleState(
   }
   let nextUid = 1;
   const units: UnitInstance[] = map.units.map((u) => {
-    const maxHp = u.str > 0 ? u.str : getUnitDef(u.c).maxStr;
+    const baseMax = getUnitDef(u.c).maxStr;
+    const maxHp = u.max > 0 ? u.max : (u.str > baseMax ? u.str : baseMax);
+    const hp = u.str > 0 ? Math.min(u.str, maxHp) : maxHp;
     return {
-      uid: nextUid++, defId: u.c, owner: u.o, x: u.x, y: u.y, hp: maxHp, maxHp,
+      uid: nextUid++, defId: u.c, owner: u.o, x: u.x, y: u.y, hp, maxHp,
       moved: false, acted: false, trinket: u.tnk ?? -1, flags: u.mf ?? 0, name: u.nm,
       blessed: false, cursed: false, abilityCooldown: 0,
     };
@@ -62,7 +64,7 @@ export function createBattleState(
     const fac = campaign.factions.find((f) => f.id === facId);
     if (fac) {
       factionNames[pIdx] = fac.name;
-      enemyRosters[pIdx] = fac.units.length > 0 ? fac.units : [UNIT_ID.PALADIN, UNIT_ID.SARADOMIN_RANGER];
+      enemyRosters[pIdx] = [...fac.units];
     }
   });
 
@@ -81,7 +83,9 @@ export function createBattleState(
     campaignId: campaign.id, missionId: mission.id, missionName: mission.name, missionDesc: mission.desc,
     godId: campaign.godId, w: map.w, h: map.h, theme: map.theme, terrain: [...map.terrain], owners, captureHp: {},
     mods: map.mods, bones: [], units, nextUid, turn: 1, activePlayer: 0, numPlayers, teams,
-    fixedArmy: (mission.flags & 2) !== 0, fogEnabled: fogOfWar, fogOfWar,
+    // Official FunOrb campaigns mark portal-enabled missions (Brothers - Bridge the Lum, End of an Age) with flags bit 1;
+    // only treat (mission.flags & 2) as fixedArmy for non-official/custom missions.
+    fixedArmy: !campaign.official && (mission.flags & 2) !== 0, fogEnabled: fogOfWar, fogOfWar,
     gold: new Array<number>(numPlayers).fill(GAME_RULES.STARTING_MANA),
     godPower: GAME_RULES.STARTING_GOD_POWER,
     availableEquipment, usedEquipment: [], selectedEquipmentId: null, smokeTiles: {},

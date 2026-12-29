@@ -90,10 +90,10 @@ export function getMoveCost(unit: UnitDef, terrainType: number, trinketId = -1):
 }
 
 export function getTerrainIncome(terrainType: number): number {
-  if (terrainType === TERRAIN.VILLAGE) return 50;
-  if (terrainType === TERRAIN.PORTAL) return 75;
-  if (terrainType === TERRAIN.TOWER) return 100;
-  if (terrainType === TERRAIN.TEMPLE) return 100;
+  if (terrainType === TERRAIN.VILLAGE) return 25;
+  if (terrainType === TERRAIN.PORTAL) return 50;
+  if (terrainType === TERRAIN.TOWER) return 75;
+  if (terrainType === TERRAIN.TEMPLE) return 75;
   return 0;
 }
 

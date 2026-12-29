@@ -16,8 +16,8 @@ const HOW_TO_PLAY = [
     body: 'Each unit has a movement budget of Speed × 3. Click an allied unit to highlight reachable green walk tiles. Units pass through allies, while enemies block paths and rough terrain costs extra movement.',
   },
   {
-    title: 'Structures & +50/+75/+100★ Mana',
-    body: 'Every turn grants +25★ base Mana plus structure income: Villages (+50★, +25% def, 10 HP), Portals (+75★, +25% def, 15 HP), Watchtowers (+100★, +35% def, +1 range, 10 HP), and Temples (+100★, +35% def, 20 HP). Capturers chip structure HP each turn or via Capture.',
+    title: 'Structures & +25/+50/+75★ Mana',
+    body: 'Every turn grants +25★ base Mana plus structure income: Villages (+25★, +25% def, 10 HP), Portals (+50★, +25% def, 15 HP), Watchtowers (+75★, +35% def, +1 range, 10 HP), and Temples (+75★, +35% def, 20 HP). Capturers chip structure HP each turn or via Capture.',
   },
   {
     title: 'Portal Summoning & Faction Rank-Up',

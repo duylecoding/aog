@@ -21,10 +21,10 @@ function loadBandos(): CampaignData {
 
 describe('Authentic Armies of Gielinor Rules', () => {
   it('applies exact AoG structure Mana values and halves income on contested structures', () => {
-    expect(getTerrainIncome(TERRAIN.VILLAGE)).toBe(50);
-    expect(getTerrainIncome(TERRAIN.PORTAL)).toBe(75);
-    expect(getTerrainIncome(TERRAIN.TOWER)).toBe(100);
-    expect(getTerrainIncome(TERRAIN.TEMPLE)).toBe(100);
+    expect(getTerrainIncome(TERRAIN.VILLAGE)).toBe(25);
+    expect(getTerrainIncome(TERRAIN.PORTAL)).toBe(50);
+    expect(getTerrainIncome(TERRAIN.TOWER)).toBe(75);
+    expect(getTerrainIncome(TERRAIN.TEMPLE)).toBe(75);
 
     const camp = loadBandos();
     const state = createBattleState(camp, camp.missions[0]);
@@ -35,16 +35,16 @@ describe('Authentic Armies of Gielinor Rules', () => {
     owners[1 * state.w + 1] = 0;
 
     const clean = { ...state, terrain, owners, units: [], gold: [100, 100] };
-    expect(getPlayerManaIncome(clean, 0)).toBe(75);
+    expect(getPlayerManaIncome(clean, 0)).toBe(50);
     const uncontested = startTurnForPlayer(clean, 0);
-    expect(uncontested.gold[0]).toBe(100 + 25 + 50); // base 25 + village 50
+    expect(uncontested.gold[0]).toBe(100 + 25 + 25); // base 25 + village 25
 
     const enemyOnVillage = {
       ...clean,
       units: [{ uid: 99, defId: 52, owner: 1, x: 1, y: 1, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false }],
     };
     const contested = startTurnForPlayer(enemyOnVillage, 0);
-    expect(contested.gold[0]).toBe(100 + 25 + 25); // base 25 + floor(50/2) = 25
+    expect(contested.gold[0]).toBe(100 + 25 + 12); // base 25 + floor(25/2) = 12
   });
 
   it('implements Druid +5 strength buff with -1/turn decay, Skeleton -1/turn decay, Bones, Monk bury, and Necromancer reanimation', () => {

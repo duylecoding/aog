@@ -4,13 +4,14 @@ import guthixRaw from '../../../../public/data/campaign-guthix.json';
 import saradominRaw from '../../../../public/data/campaign-saradomin.json';
 import zamorakRaw from '../../../../public/data/campaign-zamorak.json';
 import { MOD_FLAGS, UNIT_ID } from '@/domain/constants';
-import { TERRAIN } from '@/domain/terrain';
+import { getTerrainIncome, TERRAIN } from '@/domain/terrain';
 import type { BattleState, CampaignData } from '@/domain/types';
 import { getUnitDef, ROLES, UNIT_FLAGS } from '@/domain/units';
 import { endPlayerTurn, executeAiTurnActions, TACTICAL_WEIGHTS } from '../ai';
+import { pickTileOrUnitAtScreen, tileToScreen } from '../renderer';
 import {
   applySummonRankUp, attackUnit, canCaptureHere, checkMissionOutcome, createBattleState,
-  executeSpecialAction, getAvailableSpecialActions, getSupportTargets,
+  executeSpecialAction, getAoGClassPct, getAvailableSpecialActions, getPlayerManaIncome, getSupportTargets,
   isTileSmoked, previewCombat, startTurnForPlayer, useEquipment, willSummonRankUp,
 } from './index';
 
@@ -233,5 +234,108 @@ describe('Core Engine, Combat, Objectives & Abilities Parity Fixes', () => {
     });
     expect(supOrder).toEqual([2]);
     expect(endPlayerTurn(s, TACTICAL_WEIGHTS).turn).toBe(3);
+  });
+
+  it('9. authentic AoG parity: Flying vs Ranged, GUARD holds post, wounded starting maxHp, 25/50/75 income, empty roster, and flying torso hitbox', () => {
+    // 1) Flying -> Ranged is 50% Neutral (Icyene 40 HP deals 20 dmg to 20 HP Zamorak Ranger); Ranged -> Flying stays 90% Strong; Flying -> Titan stays 25% Weak
+    const icyeneDef = getUnitDef(18);
+    const zamRangerDef = getUnitDef(25);
+    const titanDef = getUnitDef(UNIT_ID.PYRELORD);
+    expect(getAoGClassPct(icyeneDef, zamRangerDef)).toBe(0.5);
+    expect(getAoGClassPct(zamRangerDef, icyeneDef)).toBe(0.9);
+    expect(getAoGClassPct(icyeneDef, titanDef)).toBe(0.25);
+
+    const combatSand = makeSandbox({
+      units: [
+        mkUnit(1, 18, 0, 4, 4, 40),
+        mkUnit(2, 25, 1, 5, 4, 20),
+      ],
+    });
+    const flyVsRng = previewCombat(combatSand, combatSand.units[0], combatSand.units[1]);
+    expect(flyVsRng.matchupTier).toBe('neutral');
+    expect(flyVsRng.damageToDefender).toBe(20);
+    expect(flyVsRng.defenderDies).toBe(true);
+
+    // 2) GUARD enemy stays stationary when enemies are outside standing attack range, and attacks when inside standing range
+    const guardOutOfRange = makeSandbox({
+      activePlayer: 1,
+      units: [
+        mkUnit(1, UNIT_ID.PALADIN, 0, 3, 5, 10),
+        mkUnit(2, UNIT_ID.PALADIN, 1, 6, 5, 10, { flags: UNIT_FLAGS.GUARD }),
+      ],
+    });
+    const afterGuardIdle = executeAiTurnActions(guardOutOfRange, 1, TACTICAL_WEIGHTS);
+    expect(afterGuardIdle.units.find((u) => u.uid === 2)).toMatchObject({ x: 6, y: 5, moved: false });
+    expect(afterGuardIdle.units.find((u) => u.uid === 1)?.hp).toBe(10);
+
+    const guardInRange = makeSandbox({
+      activePlayer: 1,
+      units: [
+        mkUnit(1, UNIT_ID.PALADIN, 0, 5, 5, 10),
+        mkUnit(2, UNIT_ID.PALADIN, 1, 6, 5, 10, { flags: UNIT_FLAGS.GUARD }),
+      ],
+    });
+    const afterGuardAttack = executeAiTurnActions(guardInRange, 1, TACTICAL_WEIGHTS);
+    expect(afterGuardAttack.units.find((u) => u.uid === 2)).toMatchObject({ x: 6, y: 5, acted: true });
+    expect(afterGuardAttack.units.find((u) => u.uid === 1)!.hp).toBeLessThan(10);
+
+    // 3) Wounded starting units keep full maxHp while buffed bosses keep elevated maxHp
+    const baseMission = BANDOS.missions[0];
+    const customMission = {
+      ...baseMission,
+      participants: [0, 1],
+      map: {
+        ...baseMission.map,
+        units: [
+          { c: UNIT_ID.PALADIN, o: 0, str: 4, max: 0, x: 2, y: 2, mf: 0, tag: 0, obj: 0, tnk: -1 },
+          { c: UNIT_ID.PALADIN, o: 1, str: 80, max: 0, x: 8, y: 8, mf: UNIT_FLAGS.OBJECTIVE, tag: 0, obj: 1, tnk: -1 },
+          { c: UNIT_ID.PALADIN, o: 0, str: 6, max: 15, x: 3, y: 2, mf: 0, tag: 0, obj: 0, tnk: -1 },
+        ],
+      },
+    };
+    const emptyFacCampaign: CampaignData = {
+      ...BANDOS,
+      factions: BANDOS.factions.map((f, idx) => (idx === 1 || f.id === 1 ? { ...f, units: [] } : f)),
+    };
+    const fac1Id = customMission.participants[1];
+    const emptyRosterCampaign: CampaignData = {
+      ...emptyFacCampaign,
+      factions: emptyFacCampaign.factions.map((f) => (f.id === fac1Id ? { ...f, units: [] } : f)),
+    };
+    const spawned = createBattleState(emptyRosterCampaign, customMission);
+    expect(spawned.units[0]).toMatchObject({ hp: 4, maxHp: 10 });
+    expect(spawned.units[1]).toMatchObject({ hp: 80, maxHp: 80 });
+    expect(spawned.units[2]).toMatchObject({ hp: 6, maxHp: 15 });
+
+    // 4) Authentic 25/50/75 structure income & empty fac.units stays []
+    expect(getTerrainIncome(TERRAIN.VILLAGE)).toBe(25);
+    expect(getTerrainIncome(TERRAIN.PORTAL)).toBe(50);
+    expect(getTerrainIncome(TERRAIN.TOWER)).toBe(75);
+    expect(getTerrainIncome(TERRAIN.TEMPLE)).toBe(75);
+    expect(spawned.enemyRosters[1]).toEqual([]);
+
+    const portalTerrain = new Array<number>(144).fill(TERRAIN.OPEN);
+    portalTerrain[1 * 12 + 1] = TERRAIN.PORTAL;
+    const emptyRosterAiState = makeSandbox({
+      activePlayer: 1,
+      fixedArmy: false,
+      terrain: portalTerrain,
+      owners: Object.assign(new Array<number>(144).fill(-1), { [1 * 12 + 1]: 1 }),
+      enemyRosters: { 1: [] },
+      gold: [100, 900],
+      units: [mkUnit(1, UNIT_ID.PALADIN, 0, 10, 10, 10)],
+    });
+    expect(getPlayerManaIncome(emptyRosterAiState, 1)).toBe(25 + 50);
+    const afterEmptySummon = executeAiTurnActions(emptyRosterAiState, 1, TACTICAL_WEIGHTS);
+    expect(afterEmptySummon.units.filter((u) => u.owner === 1)).toHaveLength(0);
+
+    // 5) Flying unit elevated torso hitbox picks the flying unit instead of tile behind it
+    const flyPickState = makeSandbox({
+      selectedUid: null,
+      units: [mkUnit(1, 18, 0, 5, 5, 40)],
+    });
+    const cam = { x: 0, y: 0, zoom: 1 };
+    const { sx, sy } = tileToScreen(5, 5, cam, 800, 600);
+    expect(pickTileOrUnitAtScreen(flyPickState, sx, sy - 72, cam, 800, 600)).toEqual({ tx: 5, ty: 5 });
   });
 });

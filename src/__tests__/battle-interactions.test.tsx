@@ -274,8 +274,8 @@ describe('Interactive BattleScreen Critical Journeys (Real UI + Canvas)', () => 
     const base = createBattleState(camp, camp.missions[0]);
     const terrain = new Array<number>(base.w * base.h).fill(TERRAIN.OPEN);
     const owners = new Array<number>(base.w * base.h).fill(-1);
-    terrain[4 * base.w + 4] = TERRAIN.VILLAGE; // 10 HP, +50★/turn
-    terrain[4 * base.w + 6] = TERRAIN.TOWER;   // +35% def, +100★/turn, +1 Rng
+    terrain[4 * base.w + 4] = TERRAIN.VILLAGE; // 10 HP, +25★/turn
+    terrain[4 * base.w + 6] = TERRAIN.TOWER;   // +35% def, +75★/turn, +1 Rng
 
     const initial: BattleState = {
       ...base,
@@ -294,7 +294,7 @@ describe('Interactive BattleScreen Critical Journeys (Real UI + Canvas)', () => 
     // Initial HUD shows +25/turn base income; hovering empty Watchtower shows defense + income + range bonus
     expect(screen.getByLabelText(/Gold 250, plus 25 per turn/i)).toBeInTheDocument();
     hoverTile(canvas, initial, 6, 4);
-    expect(screen.getByText(/Watchtower · 🛡 \+35% Def · \+100★\/turn · \+1 Rng/i)).toBeInTheDocument();
+    expect(screen.getByText(/Watchtower · 🛡 \+35% Def · \+75★\/turn · \+1 Rng/i)).toBeInTheDocument();
 
     // Move Barbarian onto Village -> 0 progress on landing (no Capture button / running in place!)
     clickTile(canvas, initial, 3, 4);
@@ -316,12 +316,44 @@ describe('Interactive BattleScreen Critical Journeys (Real UI + Canvas)', () => 
     expect(latest.owners[4 * base.w + 4]).toBe(-1);
     expect(latest.captureHp?.[4 * base.w + 4]).toBe(5);
 
-    // End Turn 2 without touching Barbarian -> Turn 3 start finishes capture (5 -> 0 HP) & HUD Mana/turn jumps from +25/turn to +75/turn!
+    // End Turn 2 without touching Barbarian -> Turn 3 start finishes capture (5 -> 0 HP) & HUD Mana/turn jumps from +25/turn to +50/turn!
     fireEvent.click(screen.getByRole('button', { name: /END TURN/i }));
     act(() => { vi.advanceTimersByTime(5000); });
     expect(latest.turn).toBe(3);
     expect(latest.owners[4 * base.w + 4]).toBe(0);
-    expect(screen.getByText(/\+75\/turn/i)).toBeInTheDocument();
+    expect(screen.getByText(/\+50\/turn/i)).toBeInTheDocument();
+  });
+
+  it('shows Move+Attack combat preview on enemy hover and preserves P0 treasury income during Enemy Turn', () => {
+    const camp = loadBandos();
+    const base = createBattleState(camp, camp.missions[0]);
+    const terrain = new Array<number>(base.w * base.h).fill(TERRAIN.OPEN);
+    const owners = new Array<number>(base.w * base.h).fill(-1);
+    terrain[1 * base.w + 1] = TERRAIN.TEMPLE;
+    owners[1 * base.w + 1] = 1; // Enemy owns Temple (+75 -> 100/turn), Player owns 0 structures (25/turn)
+
+    const initial: BattleState = {
+      ...base,
+      terrain,
+      owners,
+      gold: [150, 100],
+      units: [
+        { uid: 1, defId: 8, owner: 0, x: 2, y: 4, hp: 10, maxHp: 10, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        { uid: 2, defId: 52, owner: 1, x: 5, y: 4, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+      ],
+    };
+    render(<BattleHarness initial={initial} onState={vi.fn()} />);
+    const canvas = screen.getByLabelText('Armies of Gielinor tactical battlefield') as HTMLCanvasElement;
+
+    // 1. Select Paladin at (2,4) and hover Goblin 3 tiles away at (5,4) -> Move+Attack combat preview appears before clicking!
+    clickTile(canvas, initial, 2, 4);
+    hoverTile(canvas, initial, 5, 4);
+    expect(screen.getByText(/Deal 5 dmg \(KO!\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/No counter-attack/i)).toBeInTheDocument();
+
+    // 2. End Turn -> during Enemy Turn, Player treasury card continues showing P0's +25/turn (NOT enemy's +100/turn)
+    fireEvent.click(screen.getByRole('button', { name: /END TURN/i }));
+    expect(screen.getByLabelText(/Gold 150, plus 25 per turn/i)).toBeInTheDocument();
   });
 
   it('clicking an enemy unit previews its next-turn move/attack threat zone and VIP Boss fights back on its turn', () => {

@@ -14,7 +14,7 @@ import { EquipmentDrawer } from './components/EquipmentDrawer';
 import { PortalSummonModal } from './components/PortalSummonModal';
 import { UnitCard } from './components/UnitCard';
 import {
-  areAllies, executeSpecialAction, getAttackableTargets,
+  areAllies, executeSpecialAction, findBestMoveTileForAttack,
   getAvailableSpecialActions, getEquipmentTargets, getPlayerManaIncome, getUnitAt, isHumanPlayer, previewCombat,
   summonUnitAtPortal, undoLastMove, useEquipment,
 } from './engine';
@@ -139,9 +139,19 @@ export function BattleScreen({
   const hoveredUnit = canvasCtrl.hoveredTile ? getUnitAt(state, canvasCtrl.hoveredTile.x, canvasCtrl.hoveredTile.y) ?? null : null;
   const inspectUnit = hoveredUnit ?? selectedUnit;
   const specialActions = useMemo(() => (!isOpponentTurn && selectedUnit && selectedUnit.owner === activePlayer ? getAvailableSpecialActions(state, selectedUnit) : []), [state, selectedUnit, isOpponentTurn, activePlayer]);
-  const combatPreview = useMemo(() => (isOpponentTurn || !selectedUnit || selectedUnit.owner !== activePlayer || !hoveredUnit || areAllies(state, activePlayer, hoveredUnit.owner) ? null : getAttackableTargets(state, selectedUnit).some((t) => t.uid === hoveredUnit.uid) ? previewCombat(state, selectedUnit, hoveredUnit) : null), [state, selectedUnit, hoveredUnit, isOpponentTurn, activePlayer]);
+  const combatPreview = useMemo(() => {
+    if (isOpponentTurn || !selectedUnit || selectedUnit.owner !== activePlayer || !hoveredUnit || areAllies(state, activePlayer, hoveredUnit.owner)) {
+      return null;
+    }
+    const moveTile = findBestMoveTileForAttack(state, selectedUnit, hoveredUnit.x, hoveredUnit.y);
+    if (!moveTile) return null;
+    const attacker = moveTile.x === selectedUnit.x && moveTile.y === selectedUnit.y
+      ? selectedUnit
+      : { ...selectedUnit, x: moveTile.x, y: moveTile.y };
+    return previewCombat(state, attacker, hoveredUnit);
+  }, [state, selectedUnit, hoveredUnit, isOpponentTurn, activePlayer]);
   const isEnemyInspect = Boolean(selectedUnit && !areAllies(state, activePlayer, selectedUnit.owner) && (!hoveredUnit || hoveredUnit.uid === selectedUnit.uid));
-  const manaIncome = useMemo(() => getPlayerManaIncome(state, activePlayer), [state, activePlayer]);
+  const manaIncome = useMemo(() => getPlayerManaIncome(state, isOpponentTurn ? 0 : activePlayer), [state, isOpponentTurn, activePlayer]);
   const readyCount = state.units.filter((u) => u.owner === activePlayer && u.hp > 0 && !u.acted && (u.entangledTurns ?? 0) === 0).length;
   const enemyWeights = pickEnemyWeights(state.skirmishDifficulty ?? 'master');
   const selectedEquipTargets = useMemo(() => (state.selectedEquipmentId != null && !isOpponentTurn ? getEquipmentTargets(state, state.selectedEquipmentId) : []), [state, isOpponentTurn]);

@@ -184,7 +184,7 @@ describe('Gap Fixes: Clone Spells, AI Specials, Options, Hotseat & Battle UX', (
     expect(afterSelfClick.units.find((u) => u.uid === 1)?.moved).toBe(false);
   });
 
-  it('Deus Ex parity: Paladin deals 5 to Goblin High Priest, Mountains block Archers from hitting Icyene at start, and Guard Archers move to hunt', () => {
+  it('Deus Ex parity: Paladin deals 5 to Goblin High Priest, Mountains block Archers from hitting Icyene at start, and Guard Archers hold post', () => {
     const sara = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'public/data/campaign-saradomin.json'), 'utf8')) as CampaignData;
     const deusEx = sara.missions.find((m) => m.name === 'Deus Ex')!;
     const state = createBattleState(sara, deusEx);
@@ -203,13 +203,13 @@ describe('Gap Fixes: Clone Spells, AI Specials, Options, Hotseat & Battle UX', (
       expect(targets.some((t) => t.uid === icyene.uid)).toBe(false);
     }
 
-    // 3. Guard Archers are no longer frozen — nearby Rangers reposition on Enemy Turn 1 to hunt the boss!
+    // 3. Authentic AoG GUARD Archers hold their assigned post and do not move away on Enemy Turn 1
     const afterTurn1 = endPlayerTurn(state);
     const movedRangers = rangers.filter((r) => {
       const after = afterTurn1.units.find((u) => u.uid === r.uid);
       return after && (after.x !== r.x || after.y !== r.y);
     });
-    expect(movedRangers.length).toBeGreaterThanOrEqual(2);
+    expect(movedRangers.length).toBe(0);
   });
 
   it('OptionsModal omits Campaign AI Difficulty so campaign difficulty stays baked into each mission', () => {

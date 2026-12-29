@@ -1,5 +1,5 @@
 import type { BattleState, UnitInstance } from '@/domain/types';
-import { getUnitDef, UNIT_FLAGS } from '@/domain/units';
+import { getUnitDef, ROLES, UNIT_FLAGS } from '@/domain/units';
 import { computeWalkingGrid, coordKey, getAttackableTargets, getEquipmentTargets, getSupportTargets, isHumanPlayer } from '../engine';
 import { getUnitSpriteSizeScale } from './unit-draw';
 
@@ -52,12 +52,15 @@ function hitTestUnit(
   const hh = (TILE_H / 2) * cam.zoom;
   const def = getUnitDef(unit.defId);
   const isBoss = (unit.flags & UNIT_FLAGS.OBJECTIVE) !== 0;
+  const isFlying = def.role === ROLES.FLYING;
   const sizeScale = getUnitSpriteSizeScale(def.id, def.size, isBoss);
   const figSize = hw * sizeScale;
   const { sx: ux, sy: uy } = tileToScreen(unit.x, unit.y, cam, viewportW, viewportH);
   const footY = uy + hh * 0.14;
-  const halfHitW = figSize * 0.32;
-  return sx >= ux - halfHitW && sx <= ux + halfHitW && sy >= footY - figSize * 0.84 && sy <= footY + hh * 0.24;
+  const hoverLift = isFlying ? hh * 0.44 : 0;
+  const topRatio = isFlying || def.size >= 1 || isBoss ? 0.94 : 0.86;
+  const halfHitW = figSize * (isFlying ? 0.36 : 0.32);
+  return sx >= ux - halfHitW && sx <= ux + halfHitW && sy >= footY - hoverLift - figSize * topRatio && sy <= footY + hh * 0.24;
 }
 
 export function pickTileOrUnitAtScreen(
