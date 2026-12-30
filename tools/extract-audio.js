@@ -31,7 +31,7 @@ export const VORBIS_SFX_MAP = {
   capture: 280, // runewars_capture_fanfare (2.59s) — medieval brass trumpet fanfare
   victory: 280, // runewars_capture_fanfare (2.59s) — triumphant medieval fanfare
   defeat: 274,  // studio low brass dread horn (2.48s)
-  summon: 288,  // studio medieval brass horn call (1.09s)
+  summon: 267,  // studio crisp Jagex magic puff (0.29s)
   magic: 285,   // studio shimmering arcane crystal chime (1.31s)
   curse: 284,   // trinket_vampire_blood (1.22s) — dark visceral shadow hiss
   heal: 286,    // trinket_prayer_aura (1.50s) — medieval choir chord

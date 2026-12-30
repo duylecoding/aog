@@ -83,7 +83,12 @@ export function OptionsModal({
                   className={styles.slider}
                   onChange={(e) => {
                     setOption(key, Number(e.target.value) / 100);
-                    if (playSample) soundEngine.play('click');
+                  }}
+                  onPointerUp={() => {
+                    if (playSample && options[key] > 0) soundEngine.play('select');
+                  }}
+                  onKeyUp={() => {
+                    if (playSample && options[key] > 0) soundEngine.play('select');
                   }}
                 />
                 <span className={styles.pct}>{Math.round(options[key] * 100)}%</span>

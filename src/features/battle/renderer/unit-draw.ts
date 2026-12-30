@@ -114,7 +114,7 @@ export function drawUnit(
   const footY = cy + hh * 0.18;
   const hoverLift = isFlying ? hh * 0.34 + Math.sin(timeSec * 3.2 + phase) * hh * 0.1 : 0;
   const strideLift = !isFlying && isWalking ? Math.abs(Math.sin(walkFrac * Math.PI * 2)) * hh * 0.16 : 0;
-  const selectLift = !isFlying && !isWalking && isSelected ? hh * 0.12 + Math.sin(timeSec * 4.5) * hh * 0.04 : 0;
+  const selectLift = 0;
 
   // Crisp, undistorted sprites (no rubbery squash-stretch or jelly skew)
   const scaleX = 1;

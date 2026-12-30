@@ -52,7 +52,7 @@ export function moveUnit(state: BattleState, uid: number, tx: number, ty: number
     getAttackableTargets(next, movedUnit).length > 0 ||
     getSupportTargets(next, movedUnit).targets.length > 0 ||
     getAvailableSpecialActions(next, movedUnit).length > 0;
-  if (!canFollowUp) next = { ...next, units: next.units.map((u) => (u.uid === uid ? { ...u, acted: true } : u)), selectedUid: isHumanPlayer(next, unit.owner) ? uid : null };
+  if (!canFollowUp) next = { ...next, units: next.units.map((u) => (u.uid === uid ? { ...u, acted: true } : u)), selectedUid: null };
   return evaluateOutcome(next);
 }
 
@@ -111,7 +111,7 @@ export function summonUnitAtPortal(state: BattleState, px: number, py: number, d
   };
   const rankNote = rankedUpTo ? ` (${getGodInfo(def.god).name} Ranked Up → Lv ${rankedUpTo}!)` : '';
   return addBattleEvent(
-    { ...state, gold, factionRanks: nextRanks, nextUid: state.nextUid + 1, units: [...state.units, newUnit], selectedPortal: null, selectedUid: isHumanPlayer(state, p) ? newUnit.uid : null, undoSnapshot: null, lastAction: { type: 'summon', fromX: px, fromY: py, toX: spot.x, toY: spot.y, ts: Date.now() } },
+    { ...state, gold, factionRanks: nextRanks, nextUid: state.nextUid + 1, units: [...state.units, newUnit], selectedPortal: null, selectedUid: isHumanPlayer(state, p) ? newUnit.uid : null, undoSnapshot: null, activeWalk: null, lastAction: { type: 'summon', fromX: px, fromY: py, toX: spot.x, toY: spot.y, ts: Date.now() } },
     `${state.factionNames[p] || 'Army'} summoned ${def.name}.${rankNote}`,
     { x: spot.x, y: spot.y, text: rankedUpTo ? `RANK ${rankedUpTo}!` : `-${def.cost}★`, kind: rankedUpTo ? 'buff' : 'gold' },
   );
@@ -135,7 +135,7 @@ export function castGodPower(state: BattleState): BattleState {
     if (state.godId === GOD_ID.ZAMORAK) return { ...u, hp: Math.max(1, u.hp - 4) };
     return state.godId === GOD_ID.MENAPHOS ? { ...u, cursed: true } : u;
   });
-  return addBattleEvent({ ...state, units, gold, godPower: 0, undoSnapshot: null }, `God Power unleashed: ${god.powerName}!`);
+  return addBattleEvent({ ...state, units, gold, godPower: 0, undoSnapshot: null, activeWalk: null }, `God Power unleashed: ${god.powerName}!`);
 }
 
 export function startTurnForPlayer(state: BattleState, nextPlayer: number): BattleState {
@@ -194,12 +194,12 @@ export function selectTile(state: BattleState, x: number, y: number): BattleStat
   const isOwnedPortal = !state.fixedArmy && (state.terrain[idx] === TERRAIN.PORTAL || state.terrain[idx] === TERRAIN.TEMP_PORTAL) && state.owners[idx] === p;
   if (clickedUnit) {
     if (selected?.uid === clickedUnit.uid) {
-      return { ...state, selectedUid: null, selectedPortal: null };
+      return { ...state, selectedUid: null, selectedPortal: null, activeWalk: null };
     }
-    return { ...state, selectedUid: clickedUnit.uid, selectedPortal: null };
+    return { ...state, selectedUid: clickedUnit.uid, selectedPortal: null, activeWalk: null };
   }
   if (isOwnedPortal) {
-    return { ...state, selectedUid: null, selectedPortal: { x, y } };
+    return { ...state, selectedUid: null, selectedPortal: { x, y }, activeWalk: null };
   }
-  return { ...state, selectedUid: null, selectedPortal: null };
+  return { ...state, selectedUid: null, selectedPortal: null, activeWalk: null };
 }

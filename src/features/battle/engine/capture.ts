@@ -74,7 +74,7 @@ export function applyCaptureStructure(
     const incomeLabel = incomeBonus > 0 ? ` (+${incomeBonus}★/turn)` : '';
     return addBattleEvent(
       {
-        ...state, owners, captureHp, units, selectedUid: null, selectedPortal: null, undoSnapshot: null,
+        ...state, owners, captureHp, units, selectedUid: null, selectedPortal: null, undoSnapshot: null, activeWalk: null,
         godPower: Math.min(GAME_RULES.MAX_GOD_POWER, state.godPower + (unit.owner === 0 ? 12 : 0)),
         lastAction: { type: 'ability', fromX: unit.x, fromY: unit.y, toX: unit.x, toY: unit.y, ts: Date.now() },
       },
@@ -87,7 +87,7 @@ export function applyCaptureStructure(
   const progress = maxHp - remaining;
   return addBattleEvent(
     {
-      ...state, captureHp, units, selectedUid: null, selectedPortal: null, undoSnapshot: null,
+      ...state, captureHp, units, selectedUid: null, selectedPortal: null, undoSnapshot: null, activeWalk: null,
       lastAction: { type: 'ability', fromX: unit.x, fromY: unit.y, toX: unit.x, toY: unit.y, ts: Date.now() },
     },
     `${actorLabel} is capturing ${structName} (${progress}/${maxHp}).`,

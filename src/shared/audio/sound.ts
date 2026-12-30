@@ -109,7 +109,7 @@ class FantasySoundEngine {
     if (this.loading.has(key) || !this.ctx || typeof fetch !== 'function') return null;
     this.loading.add(key);
     try {
-      const res = await fetch(`./assets/sfx/${key}.wav?v=aog2`);
+      const res = await fetch(`./assets/sfx/${key}.wav?v=aog3`);
       if (!res.ok) return null;
       const arr = await res.arrayBuffer();
       if (!this.ctx) return null;
