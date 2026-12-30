@@ -25,14 +25,42 @@ function getAudioContextCtor(): AudioCtxCtor | null {
   return w.AudioContext ?? w.webkitAudioContext ?? null;
 }
 
-// Authentic Jagex Vorbis musical fanfares from Archive 0x08 (clean high-quality Ogg recordings)
-const VORBIS_CLIP_MAP: Partial<Record<SfxName, string>> = {
-  capture: 'capture',
-  heal: 'heal',
-  power: 'power',
+// Auditioned Jagex Archive 0x07 (crisp steel/bow/UI) & Archive 0x08 (studio Vorbis horns/choir/magic/fanfares)
+const SFX_CLIP_MAP: Record<SfxName, readonly string[]> = {
+  click: ['click'],
+  select: ['select'],
+  move: ['move'],
+  attack: ['attack', 'attack2', 'attack3'],
+  ranged: ['ranged'],
+  magic: ['magic'],
+  heal: ['heal'],
+  curse: ['curse'],
+  summon: ['summon'],
+  capture: ['capture'],
+  power: ['power'],
+  victory: ['victory'],
+  defeat: ['defeat'],
+  turn: ['turn'],
 };
 
-const ALL_CLIP_KEYS = [...new Set(Object.values(VORBIS_CLIP_MAP).filter((v): v is string => Boolean(v)))];
+const SFX_VOLUME_SCALE: Partial<Record<SfxName, number>> = {
+  click: 0.65,
+  select: 0.72,
+  move: 0.78,
+  turn: 0.78,
+  attack: 0.9,
+  ranged: 0.88,
+  magic: 0.85,
+  curse: 0.82,
+  summon: 0.82,
+  capture: 0.88,
+  victory: 0.92,
+  defeat: 0.88,
+  heal: 0.85,
+  power: 0.85,
+};
+
+const ALL_CLIP_KEYS = [...new Set([...Object.values(SFX_CLIP_MAP).flat(), 'ranged2'])];
 
 class FantasySoundEngine {
   private ctx: AudioContext | null = null;
@@ -81,7 +109,7 @@ class FantasySoundEngine {
     if (this.loading.has(key) || !this.ctx || typeof fetch !== 'function') return null;
     this.loading.add(key);
     try {
-      const res = await fetch(`./assets/sfx/${key}.wav?v=rs2`);
+      const res = await fetch(`./assets/sfx/${key}.wav?v=aog2`);
       if (!res.ok) return null;
       const arr = await res.arrayBuffer();
       if (!this.ctx) return null;
@@ -111,7 +139,7 @@ class FantasySoundEngine {
     }
   }
 
-  private playBuffer(buf: AudioBuffer, gainScale = 1, jitter = 0.03): void {
+  private playBuffer(buf: AudioBuffer, gainScale = 1, jitter = 0.03, delaySec = 0): void {
     if (!this.ctx || !this.sfxGain) return;
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
@@ -120,7 +148,7 @@ class FantasySoundEngine {
     g.gain.value = gainScale;
     src.connect(g);
     g.connect(this.sfxGain);
-    src.start();
+    src.start(this.ctx.currentTime + delaySec);
   }
 
   play(sfx: SfxName): void {
@@ -128,20 +156,33 @@ class FantasySoundEngine {
     const ctx = this.ensureContext();
     if (!ctx || !this.sfxGain) return;
 
-    const clipKey = VORBIS_CLIP_MAP[sfx];
-    if (clipKey) {
-      const ready = this.buffers.get(clipKey);
-      if (ready) {
-        this.playBuffer(ready, 0.92, 0);
-        return;
+    const keys = SFX_CLIP_MAP[sfx];
+    const clipKey = keys[Math.floor(Math.random() * keys.length)];
+    const gainScale = SFX_VOLUME_SCALE[sfx] ?? 0.85;
+    const jitter = sfx === 'attack' || sfx === 'ranged' || sfx === 'move' ? 0.05 : 0;
+
+    const ready = this.buffers.get(clipKey);
+    if (ready) {
+      this.playBuffer(ready, gainScale, jitter);
+      if (sfx === 'ranged') {
+        const hitBuf = this.buffers.get('ranged2');
+        if (hitBuf) this.playBuffer(hitBuf, gainScale * 0.9, 0.05, 0.13);
       }
-      void this.loadClip(clipKey).then((buf) => {
-        if (buf && this.sfxVol > 0) this.playBuffer(buf, 0.92, 0);
-      });
       return;
     }
 
-    playMedievalSfx(ctx, this.sfxGain, sfx);
+    void this.loadClip(clipKey).then((buf) => {
+      if (buf && this.sfxVol > 0) {
+        this.playBuffer(buf, gainScale, jitter);
+        if (sfx === 'ranged') {
+          const hitBuf = this.buffers.get('ranged2');
+          if (hitBuf) this.playBuffer(hitBuf, gainScale * 0.9, 0.05, 0.13);
+        }
+      }
+    });
+
+    // Subtle immediate fallback only while the WAV is still fetching on very first click
+    if (sfx === 'click' || sfx === 'select') playMedievalSfx(ctx, this.sfxGain, sfx);
   }
 
   setMusicMode(mode: MusicMode): void {

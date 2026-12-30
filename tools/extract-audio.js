@@ -13,31 +13,29 @@ function djb2(str) {
   return h;
 }
 
-// Authentic 2009 Jagex Archive 0x07 RS2 Synth SFX (looked up by exact Jagex name hash)
+// Authentic 2009 Jagex Archive 0x07 RS2 Synth SFX (auditioned crisp medieval UI/blade/bow clips)
 export const SYNTH_SFX_MAP = {
   click: 'runewars_select_menu_item',
   select: 'runewars_select_unit',
   move: 'runewars_select_position',
-  move2: 'giant_footstep_1',
   attack: 'sword_slash_4',
   attack2: 'armour_clash_1',
   attack3: 'armour_clash_2',
   ranged: 'arrow_launch',
   ranged2: 'arrow_hit',
-  magic: 'trinket_spell_harming_magicbolt',
-  magic2: 'trinket_teleport',
-  curse: 'trinket_curse',
-  summon: 'runewars_purchase_unit',
   turn: 'runewars_turnover_page_map',
-  victory: 'runewars_choose_alignment',
-  defeat: 'runewars_time_over_dong',
 };
 
-// Verified Jagex Archive 0x08 Vorbis musical/prayer stings (non-grunt clips only)
+// Auditioned Jagex Archive 0x08 Studio Vorbis clips (brass horns, choir, arcane chimes, fanfares)
 export const VORBIS_SFX_MAP = {
-  capture: 280, // runewars_capture_fanfare (2.59s)
-  heal: 286,    // trinket_prayer_aura (1.50s)
-  power: 282,   // trinket_prayer_ray (1.50s)
+  capture: 280, // runewars_capture_fanfare (2.59s) — medieval brass trumpet fanfare
+  victory: 280, // runewars_capture_fanfare (2.59s) — triumphant medieval fanfare
+  defeat: 274,  // studio low brass dread horn (2.48s)
+  summon: 288,  // studio medieval brass horn call (1.09s)
+  magic: 285,   // studio shimmering arcane crystal chime (1.31s)
+  curse: 284,   // trinket_vampire_blood (1.22s) — dark visceral shadow hiss
+  heal: 286,    // trinket_prayer_aura (1.50s) — medieval choir chord
+  power: 282,   // trinket_prayer_ray (1.50s) — shimmering heavenly harp
 };
 
 const oggCrcTable = new Uint32Array(256);
@@ -192,7 +190,7 @@ export function extractAudioSfx(jarPath = DEFAULT_JAR, outDir = path.resolve('pu
   return extracted;
 }
 
-if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
   const list = extractAudioSfx(process.argv[2] || process.env.AOG_JAR || DEFAULT_JAR);
   console.log(`Extracted ${list.length} authentic Jagex SFX (.wav) into public/assets/sfx:`);
   for (const item of list) console.log(`  ${item.name.padEnd(10)} <- ${item.source.padEnd(36)} (${item.bytes} bytes)`);
