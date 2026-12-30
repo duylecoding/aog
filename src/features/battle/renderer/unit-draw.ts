@@ -6,7 +6,7 @@ import { getUnitFigureFootFrac, getUnitFigureFootXFrac, getUnitFigureImage } fro
 import { getFactionColor } from './terrain-palette';
 import { getUnitFootDrop, getUnitSpriteSizeScale, type UnitAnimPose } from './unit-metrics';
 
-export { getTerrainStandOffset, getUnitSpriteSizeScale, type UnitAnimPose } from './unit-metrics';
+export { getUnitSpriteSizeScale, type UnitAnimPose } from './unit-metrics';
 export { drawUnitHud } from './unit-hud';
 
 function getRoleSymbol(role: number, defId: number): string {
@@ -60,11 +60,9 @@ export function drawUnit(
   const isWalking = walkFrac >= 0;
   const lungeX = pose?.lungeX ?? 0;
   const lungeY = pose?.lungeY ?? 0;
-  const standOffsetY = pose?.standOffsetY ?? 0;
-  const onTower = pose?.onTower ?? false;
   const phase = unit.uid * 1.37;
 
-  const footY = cy + hh * 0.18 + standOffsetY;
+  const footY = cy + hh * 0.18;
   const hoverLift = isFlying ? hh * 0.34 + Math.sin(timeSec * 3.2 + phase) * hh * 0.1 : 0;
   const strideLift = !isFlying && isWalking ? Math.abs(Math.sin(walkFrac * Math.PI * 2)) * hh * 0.16 : 0;
   const selectLift = 0;
@@ -79,8 +77,7 @@ export function drawUnit(
   // Keep spent units clearly readable (never ghosted out), and keep actively capturing units crisp!
   if (isSpent) ctx.globalAlpha = isCapturing ? 0.96 : 0.84;
 
-  const towerShadowScale = onTower ? 0.66 : 1;
-  const shadowScale = (isFlying ? 0.82 - (hoverLift / Math.max(1, hh)) * 0.15 : 1) * towerShadowScale;
+  const shadowScale = isFlying ? 0.82 - (hoverLift / Math.max(1, hh)) * 0.15 : 1;
   ctx.beginPath();
   ctx.ellipse(cx + lungeX * 0.5, footY + lungeY * 0.5, baseR * 1.16 * shadowScale, baseR * 0.52 * shadowScale, 0, 0, Math.PI * 2);
   ctx.fillStyle = isFlying ? 'rgba(0,0,0,0.3)' : 'rgba(0,0,0,0.56)';

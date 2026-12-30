@@ -37,7 +37,7 @@ export function drawUnitHud(
   const sizeScale = getUnitSpriteSizeScale(def.id, def.size, isBoss);
   const figSize = hw * sizeScale;
   const baseR = hw * (def.size >= 2 ? 0.56 : def.size === 1 || isBoss ? 0.48 : 0.4);
-  const footY = cy + hh * 0.18 + (pose?.standOffsetY ?? 0);
+  const footY = cy + hh * 0.18;
   const phase = unit.uid * 1.37;
   const hoverLift = isFlying ? hh * 0.34 + Math.sin(timeSec * 3.8 + phase) * hh * 0.12 : 0;
   const walkFrac = pose?.walkFrac ?? -1;

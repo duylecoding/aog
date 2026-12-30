@@ -99,7 +99,7 @@ export function drawStructurePass4Overlays(
     const bob = Math.sin(timeSec * 4.5 + idx) * 3 * cam.zoom;
     const isTower = state.terrain[idx] === TERRAIN.TOWER;
     const isOccupied = occupiedTiles.has(idx);
-    const starLift = isTower ? (isOccupied ? 4.45 : 2.85) : (isOccupied ? 3.15 : 2.15);
+    const starLift = isOccupied ? 3.15 : isTower ? 2.55 : 2.15;
     ctx.save();
     ctx.font = `800 ${Math.max(12, Math.round(14 * cam.zoom))}px system-ui, sans-serif`;
     ctx.textAlign = 'center';

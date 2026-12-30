@@ -98,7 +98,15 @@ export function drawTileProp(
   if (terrainType === TERRAIN.VILLAGE || terrainType === TERRAIN.TOWER || terrainType === TERRAIN.TEMPLE) {
     const frame = terrainType === TERRAIN.TOWER ? 8 : terrainType === TERRAIN.TEMPLE ? 12 : ((tx + ty) % 3) * 2;
     const img = getSpriteImage(`./assets/sprites/g0_f93_${frame}.png`);
-    if (img) ctx.drawImage(img, px, py, pw, ph);
+    if (img) {
+      if (terrainType === TERRAIN.TOWER) {
+        // Keep Watchtowers slightly more compact vertically so ground-level units garrisoned on them read cleanly
+        const th = ph * 0.82;
+        ctx.drawImage(img, px, cy + hh - th, pw, th);
+      } else {
+        ctx.drawImage(img, px, py, pw, ph);
+      }
+    }
   }
 }
 
@@ -133,7 +141,7 @@ export function drawCaptureProgressBar(
   const bw = Math.max(32, hw * 1.15);
   const bh = Math.max(5, hh * 0.3);
   const bx = cx - bw / 2;
-  const by = cy - hh * (terrainType === TERRAIN.TOWER ? 3.85 : 2.55);
+  const by = cy - hh * (terrainType === TERRAIN.TOWER ? 2.95 : 2.55);
   const pct = progress / maxStructHp;
   ctx.save();
   ctx.fillStyle = 'rgba(0,0,0,0.9)';

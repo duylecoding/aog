@@ -1,5 +1,4 @@
-// Per-unit sprite sizing, foot-plant tuning, Watchtower grounding offsets, and animation pose state.
-import { TERRAIN } from '@/domain/terrain';
+// Per-unit sprite sizing, foot-plant tuning, and animation pose state.
 import type { UnitFacing } from '@/domain/types';
 
 /**
@@ -51,10 +50,6 @@ const UNIT_SPRITE_TUNE: Record<number, { scale: number; footDrop: number }> = {
   62: { scale: 1.0, footDrop: 0.068 },  // Ourg
 };
 
-export function getTerrainStandOffset(terrainType: number, hh: number): number {
-  return terrainType === TERRAIN.TOWER ? -hh * 1.56 : 0;
-}
-
 export function getUnitSpriteSizeScale(defId: number, defSize: number, isBoss: boolean): number {
   const base = defSize >= 2 ? 2.9 : defSize === 1 || isBoss ? 2.5 : 2.15;
   const tune = UNIT_SPRITE_TUNE[defId];
@@ -70,6 +65,4 @@ export interface UnitAnimPose {
   lungeX?: number;
   lungeY?: number;
   facing?: UnitFacing;
-  standOffsetY?: number;
-  onTower?: boolean;
 }

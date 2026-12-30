@@ -1,10 +1,9 @@
 // Unit scene-pass helper: walk interpolation, attack lunge offsets, diagonal depth bucketing, and HUD/sprite passes.
-import { TERRAIN } from '@/domain/terrain';
 import type { BattleState, UnitFacing, UnitInstance } from '@/domain/types';
 import { areAllies, facingFromDelta, isHumanPlayer, isUnitOccupyingCapturable } from '../engine';
 import { tileToScreen, type Camera } from './iso';
 import type { TacticalOverlayState } from './overlays';
-import { drawUnit, drawUnitHud, getTerrainStandOffset } from './unit-draw';
+import { drawUnit, drawUnitHud } from './unit-draw';
 
 export interface UnitRenderEntry {
   unit: UnitInstance;
@@ -15,8 +14,6 @@ export interface UnitRenderEntry {
   lungeY: number;
   isAlly: boolean;
   walkFacing?: UnitFacing;
-  standOffsetY: number;
-  onTower: boolean;
 }
 
 export function buildUnitBuckets(
@@ -41,9 +38,6 @@ export function buildUnitBuckets(
     let drawY = unit.y;
     let walkFrac = -1;
     let walkFacing: UnitFacing | undefined;
-    const unitTerrain = state.terrain[unit.y * state.w + unit.x];
-    let standOffsetY = getTerrainStandOffset(unitTerrain, hh);
-    let onTower = unitTerrain === TERRAIN.TOWER;
     if (state.activeWalk && state.activeWalk.uid === unit.uid && state.activeWalk.path.length >= 2) {
       const elapsed = Math.max(0, nowMs - state.activeWalk.startedAt);
       const segments = state.activeWalk.path.length - 1;
@@ -57,10 +51,6 @@ export function buildUnitBuckets(
         drawY = from.y + (to.y - from.y) * frac;
         walkFrac = frac;
         walkFacing = facingFromDelta(from.x, from.y, to.x, to.y, unit.facing ?? 'se');
-        const fromTerrain = state.terrain[from.y * state.w + from.x];
-        const toTerrain = state.terrain[to.y * state.w + to.x];
-        standOffsetY = getTerrainStandOffset(fromTerrain, hh) * (1 - frac) + getTerrainStandOffset(toTerrain, hh) * frac;
-        onTower = (frac < 0.5 ? fromTerrain : toTerrain) === TERRAIN.TOWER;
       }
     }
 
@@ -83,7 +73,7 @@ export function buildUnitBuckets(
     }
 
     const d = Math.max(minDiag, Math.min(maxDiag, Math.floor(drawY - drawX)));
-    const entry: UnitRenderEntry = { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing, standOffsetY, onTower };
+    const entry: UnitRenderEntry = { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing };
     const bucket = unitBuckets.get(d);
     if (bucket) bucket.push(entry);
     else unitBuckets.set(d, [entry]);
@@ -98,13 +88,13 @@ export function drawUnitBucketSprites(
 ): void {
   bucket.sort((a, b) => (a.drawY - a.drawX) - (b.drawY - b.drawX));
   const canShowSelected = isHumanPlayer(state, state.activePlayer) && state.selectedEquipmentId == null && !(abilityTargets?.length);
-  for (const { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing, standOffsetY, onTower } of bucket) {
+  for (const { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing } of bucket) {
     const { sx, sy } = tileToScreen(drawX, drawY, cam, width, height);
     const capturing = isUnitOccupyingCapturable(state, unit);
     const isSelected = Boolean(canShowSelected && unit.uid === state.selectedUid);
     drawUnit(
       ctx, unit, state.godId, sx, sy, hw, hh, isSelected, ov.attackableIds.has(unit.uid), ov.supportIds.has(unit.uid),
-      timeSec, isAlly, playerColor, { walkFrac, lungeX, lungeY, facing: walkFacing, standOffsetY, onTower },
+      timeSec, isAlly, playerColor, { walkFrac, lungeX, lungeY, facing: walkFacing },
       state.factionNames?.[unit.owner], viewerPlayer, capturing,
     );
   }
@@ -120,11 +110,11 @@ export function drawUnitBucketHuds(
   for (let d = minDiag; d <= maxDiag; d++) {
     const bucket = unitBuckets.get(d);
     if (!bucket) continue;
-    for (const { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing, standOffsetY, onTower } of bucket) {
+    for (const { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing } of bucket) {
       const { sx, sy } = tileToScreen(drawX, drawY, cam, width, height);
       drawUnitHud(
         ctx, unit, state.godId, sx, sy, hw, hh, ov.attackableIds.has(unit.uid),
-        timeSec, isAlly, playerColor, { walkFrac, lungeX, lungeY, facing: walkFacing, standOffsetY, onTower },
+        timeSec, isAlly, playerColor, { walkFrac, lungeX, lungeY, facing: walkFacing },
         state.factionNames?.[unit.owner], viewerPlayer,
       );
     }
