@@ -1,25 +1,21 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { useState } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import zamorakRaw from '../../../../public/data/campaign-zamorak.json';
 import { OVERLAY_COLORS } from '@/domain/constants';
 import { TERRAIN } from '@/domain/terrain';
 import type { BattleState, CampaignData } from '@/domain/types';
 import { getUnitDef } from '@/domain/units';
 import { collectEnemyTurnPlayback, TACTICAL_WEIGHTS } from '@/features/battle/ai';
 import { BattleScreen } from '@/features/battle/BattleScreen';
-import { canSummonUnitByRank, createBattleState, getPlayerManaIncome, isHumanPlayer, moveUnit } from '@/features/battle/engine';
+import { canSummonUnitByRank, createBattleState, isHumanPlayer, moveUnit } from '@/features/battle/engine';
 import * as renderer from '@/features/battle/renderer';
 import { DEFAULT_OPTIONS } from '@/shared/storage/profile';
 import { EMPTY_PROGRESS, getEffectiveMissionUnlocks } from '@/shared/storage/save';
 
+const ZAMORAK = zamorakRaw as unknown as CampaignData;
 const VIEW_W = 1000;
 const VIEW_H = 700;
-
-function loadCampaign(id: string): CampaignData {
-  return JSON.parse(fs.readFileSync(path.resolve(`public/data/campaign-${id}.json`), 'utf8')) as CampaignData;
-}
 
 function makeMockCtx(fills: string[], strokes: string[]): CanvasRenderingContext2D {
   let fillStyle: string | CanvasGradient | CanvasPattern = '#000';
@@ -88,8 +84,7 @@ describe('Turn-cycle & BattleScreen invariants', () => {
   });
 
   it('BattleScreen shows exact credited Gold toast, clears P0 floats during enemy turn, and pans camera back', () => {
-    const camp = loadCampaign('zamorak');
-    const base = createBattleState(camp, camp.missions[0]);
+    const base = createBattleState(ZAMORAK, ZAMORAK.missions[0]);
     const w = 36;
     const h = 36;
     const terrain = new Array<number>(w * h).fill(TERRAIN.OPEN);
@@ -159,13 +154,12 @@ describe('Turn-cycle & BattleScreen invariants', () => {
   });
 
   it('collectEnemyTurnPlayback on Conquest of Hallowvale keeps skip-unlock playability and emits zero duplicate P0 captures', () => {
-    const camp = loadCampaign('zamorak');
-    const hallowvale = camp.missions.find((m) => m.name === 'The Conquest of Hallowvale')!;
-    const { unlockedUnits, unlockedTrinkets, isSkipped } = getEffectiveMissionUnlocks(camp, hallowvale, EMPTY_PROGRESS);
+    const hallowvale = ZAMORAK.missions.find((m) => m.name === 'The Conquest of Hallowvale')!;
+    const { unlockedUnits, unlockedTrinkets, isSkipped } = getEffectiveMissionUnlocks(ZAMORAK, hallowvale, EMPTY_PROGRESS);
     expect(isSkipped).toBe(true);
     expect(unlockedUnits.length).toBeGreaterThan(0);
 
-    let state = createBattleState(camp, hallowvale, unlockedUnits, unlockedTrinkets);
+    let state = createBattleState(ZAMORAK, hallowvale, unlockedUnits, unlockedTrinkets);
     expect(state.status).toBe('playing');
     expect(state.playerRoster.some((id) => getUnitDef(id).level <= 1 && canSummonUnitByRank(state, 0, id))).toBe(true);
 

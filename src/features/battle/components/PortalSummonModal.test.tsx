@@ -1,47 +1,17 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import '@testing-library/jest-dom/vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { CampaignSelect } from '@/features/campaign/CampaignSelect';
-import { PortalSummonModal } from '@/features/battle/components/PortalSummonModal';
+import saradominRaw from '../../../../public/data/campaign-saradomin.json';
 import { TERRAIN } from '@/domain/terrain';
+import type { CampaignData } from '@/domain/types';
 import { createBattleState } from '@/features/battle/engine';
-import type { CampaignData, CampaignIndexEntry } from '@/domain/types';
+import { PortalSummonModal } from './PortalSummonModal';
 
-const SAMPLE_CAMPAIGNS: CampaignIndexEntry[] = [
-  { id: 'zamorak', order: 0, official: true, name: 'Zamorak Returns', godId: 1, leader: 'Zamorak', desc: 'Chaos rises.', missionCount: 17, startingUnits: [19, 20] },
-  { id: 'saradomin', order: 1, official: true, name: 'Saradomin Strikes', godId: 0, leader: 'Saradomin', desc: 'Order stands.', missionCount: 21, startingUnits: [8, 10] },
-  { id: 'guthix', order: 2, official: true, name: 'Guthix Awakens', godId: 2, leader: 'Guthix', desc: 'Balance calls.', missionCount: 22, startingUnits: [31, 32] },
-  { id: 'bandos', order: 3, official: false, name: 'Wrath of Bandos', godId: 4, leader: 'General Graardor', desc: 'War god marches.', missionCount: 17, startingUnits: [52, 53] },
-];
+const SARADOMIN = saradominRaw as unknown as CampaignData;
 
-describe('CampaignSelect UI', () => {
-  it('renders all 4 campaigns (3 classic + Wrath of Bandos) and triggers selection', () => {
-    const onSelect = vi.fn();
-    render(
-      <CampaignSelect
-        campaigns={SAMPLE_CAMPAIGNS}
-        progress={{}}
-        quickBattle={null}
-        onSelectCampaign={onSelect}
-        onResumeBattle={vi.fn()}
-        onBack={vi.fn()}
-      />,
-    );
-
-    expect(screen.getByText('Zamorak Returns')).toBeInTheDocument();
-    expect(screen.getByText('Saradomin Strikes')).toBeInTheDocument();
-    expect(screen.getByText('Guthix Awakens')).toBeInTheDocument();
-    expect(screen.getByText('Wrath of Bandos')).toBeInTheDocument();
-    expect(screen.getByText('New Expansion')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByText('Wrath of Bandos'));
-    expect(onSelect).toHaveBeenCalledWith('bandos');
-  });
-
+describe('PortalSummonModal UI', () => {
   it('renders PortalSummonModal as a circular radial ring with hover center hub, faction pills, and 1-click summon', () => {
-    const camp = JSON.parse(fs.readFileSync(path.resolve('public/data/campaign-saradomin.json'), 'utf8')) as CampaignData;
-    const base = createBattleState(camp, camp.missions[0], [0, 8, 16, 11, 10]);
+    const base = createBattleState(SARADOMIN, SARADOMIN.missions[0], [0, 8, 16, 11, 10]);
     const terrain = new Array<number>(base.w * base.h).fill(TERRAIN.OPEN);
     const owners = new Array<number>(base.w * base.h).fill(-1);
     terrain[2 * base.w + 2] = TERRAIN.PORTAL;

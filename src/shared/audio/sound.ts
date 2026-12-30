@@ -1,21 +1,9 @@
+// Audio engine managing preloaded SFX clips, synthesized fallbacks, and adaptive music playback.
 import { playMedievalSfx } from './medieval-sfx';
 import { MedievalMusicPlayer, type MusicMode } from './music';
+import type { SfxName } from './sfx-types';
 
-export type SfxName =
-  | 'click'
-  | 'select'
-  | 'move'
-  | 'attack'
-  | 'ranged'
-  | 'magic'
-  | 'heal'
-  | 'curse'
-  | 'summon'
-  | 'capture'
-  | 'power'
-  | 'victory'
-  | 'defeat'
-  | 'turn';
+export type { SfxName } from './sfx-types';
 
 type AudioCtxCtor = typeof AudioContext;
 

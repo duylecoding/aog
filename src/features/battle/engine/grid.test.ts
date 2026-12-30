@@ -1,22 +1,86 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import bandosRaw from '../../../../public/data/campaign-bandos.json';
 import { TERRAIN } from '@/domain/terrain';
+import type { BattleState, CampaignData, MissionDef } from '@/domain/types';
 import { getUnitDef, ROLES } from '@/domain/units';
-import { createBattleState, selectTile } from '@/features/battle/engine';
-import { computeWalkingGrid, coordKey, manhattan, reconstructPath } from '@/features/battle/engine';
-import type { CampaignData } from '@/domain/types';
+import { endPlayerTurn } from '../ai';
+import {
+  attackUnit, computeVisibility, computeWalkingGrid, coordKey, createBattleState,
+  manhattan, moveUnit, reconstructPath, selectTile, undoLastMove,
+} from './index';
 
-function loadBandos(): CampaignData {
-  const raw = fs.readFileSync(path.resolve('public/data/campaign-bandos.json'), 'utf8');
-  return JSON.parse(raw) as CampaignData;
+const BANDOS = bandosRaw as unknown as CampaignData;
+
+function makeSandboxMission(overrides?: Partial<MissionDef>): MissionDef {
+  const w = 10;
+  const h = 10;
+  return {
+    id: 999,
+    mid: 999,
+    name: 'Sandbox Trial',
+    desc: 'Tactical test map',
+    difficulty: 1,
+    w,
+    h,
+    theme: 0,
+    neighbors: [],
+    participants: [-1, 1],
+    rewards: [],
+    trinket: -1,
+    flags: 0,
+    goldTurnTarget: 10,
+    goldDamageTarget: 50,
+    map: {
+      w,
+      h,
+      theme: 0,
+      numPlayers: 2,
+      terrain: new Array<number>(w * h).fill(TERRAIN.OPEN),
+      owners: [[1, 1, 0], [8, 8, 1]],
+      mods: [],
+      units: [],
+    },
+    ...overrides,
+  };
 }
 
-describe('Walking Grid & Pathfinding', () => {
+function addTestUnit(
+  state: BattleState,
+  defId: number,
+  owner: number,
+  x: number,
+  y: number,
+  extra?: Partial<BattleState['units'][number]>,
+): { state: BattleState; uid: number } {
+  const uid = state.nextUid;
+  const maxHp = extra?.maxHp ?? 40;
+  const unit = {
+    uid,
+    defId,
+    owner,
+    x,
+    y,
+    hp: extra?.hp ?? maxHp,
+    maxHp,
+    moved: false,
+    acted: false,
+    trinket: -1,
+    flags: 0,
+    blessed: false,
+    cursed: false,
+    abilityCooldown: 0,
+    ...extra,
+  };
+  return {
+    uid,
+    state: { ...state, nextUid: uid + 1, units: [...state.units, unit] },
+  };
+}
+
+describe('Walking Grid, Pathfinding, Fog of War & Undo Move', () => {
   it('spawns walking grid directly around the clicked unit own coordinates on Tribal Reckoning', () => {
-    const camp = loadBandos();
-    const tribal = camp.missions.find((m) => m.name === 'Tribal Reckoning')!;
-    const state = createBattleState(camp, tribal);
+    const tribal = BANDOS.missions.find((m) => m.name === 'Tribal Reckoning')!;
+    const state = createBattleState(BANDOS, tribal);
 
     const meleeUnit = state.units.find((u) => u.owner === 0 && getUnitDef(u.defId).role === ROLES.MELEE)!;
     expect(meleeUnit.x).toBeGreaterThan(0);
@@ -46,9 +110,8 @@ describe('Walking Grid & Pathfinding', () => {
   });
 
   it('blocks impassable rivers for ground melee units while allowing bridges', () => {
-    const camp = loadBandos();
-    const tribal = camp.missions.find((m) => m.name === 'Tribal Reckoning')!;
-    const state = createBattleState(camp, tribal);
+    const tribal = BANDOS.missions.find((m) => m.name === 'Tribal Reckoning')!;
+    const state = createBattleState(BANDOS, tribal);
 
     // Find any Bridge tile on Tribal Reckoning that has a walkable neighbor and an adjacent River tile
     let stand: { x: number; y: number } | null = null;
@@ -83,8 +146,7 @@ describe('Walking Grid & Pathfinding', () => {
   });
 
   it('blocks ground units from walking through both friendly and enemy units, while Flying units soar over them', () => {
-    const camp = loadBandos();
-    const state = createBattleState(camp, camp.missions[0]);
+    const state = createBattleState(BANDOS, BANDOS.missions[0]);
     // 1-tile narrow corridor along y = 4 walled off above (y = 3) and below (y = 5)
     const terrain = new Array<number>(state.w * state.h).fill(TERRAIN.WALL);
     for (let x = 2; x <= 8; x++) terrain[4 * state.w + x] = TERRAIN.OPEN;
@@ -106,5 +168,46 @@ describe('Walking Grid & Pathfinding', () => {
     const owlGrid = computeWalkingGrid(blockedByAlly, blockedByAlly.units[2]);
     expect(owlGrid.costs.has(coordKey(4, 4))).toBe(false); // cannot land on occupied tile
     expect(owlGrid.costs.has(coordKey(5, 4))).toBe(true);  // flyer passes over units!
+  });
+
+  it('computes Fog of War vision with Tower/Mountain elevation bonus and supports Undo Move', () => {
+    let state = createBattleState(BANDOS, makeSandboxMission());
+    state.terrain[5 * 10 + 5] = TERRAIN.TOWER;
+    const added = addTestUnit(state, 52, 0, 5, 5, { hp: 5, maxHp: 5 }); // Goblin vision=5, +2 on tower = 7
+    const enemy = addTestUnit(added.state, 52, 1, 5, 7, { hp: 5, maxHp: 5 }); // keeps battle in 'playing'
+    state = enemy.state;
+
+    const vis = computeVisibility(state, 0);
+    expect(vis[5 * 10 + 5]).toBe(1);
+    // Manhattan distance 7 from (5,5) -> (5, 9) distance 4 visible, (9, 9) distance 8 shrouded
+    expect(vis[9 * 10 + 5]).toBe(1);
+    expect(vis[9 * 10 + 9]).toBe(0);
+
+    // Undo Move restores unit position and clears after combat/endTurn
+    state = moveUnit(state, added.uid, 5, 6);
+    expect(state.units.find((u) => u.uid === added.uid)?.x).toBe(5);
+    expect(state.units.find((u) => u.uid === added.uid)?.y).toBe(6);
+    expect(state.lastAction?.type).toBe('move');
+
+    state = undoLastMove(state);
+    expect(state.units.find((u) => u.uid === added.uid)?.x).toBe(5);
+    expect(state.units.find((u) => u.uid === added.uid)?.y).toBe(5);
+    expect(state.units.find((u) => u.uid === added.uid)?.moved).toBe(false);
+    expect(state.undoSnapshot).toBeNull();
+
+    // Attacking after a move clears undoSnapshot so combat cannot be undone
+    state = moveUnit(state, added.uid, 5, 6);
+    expect(state.undoSnapshot).not.toBeNull();
+    state = attackUnit(state, added.uid, enemy.uid);
+    expect(state.undoSnapshot).toBeNull();
+    expect(undoLastMove(state)).toBe(state);
+
+    // Move then End Turn clears undoSnapshot
+    const runner = addTestUnit(state, 52, 0, 2, 2, { hp: 5, maxHp: 5 });
+    const foe2 = addTestUnit(runner.state, 52, 1, 9, 9, { hp: 5, maxHp: 5 });
+    state = moveUnit(foe2.state, runner.uid, 2, 3);
+    state = endPlayerTurn(state);
+    expect(state.undoSnapshot).toBeNull();
+    expect(undoLastMove(state)).toBe(state);
   });
 });

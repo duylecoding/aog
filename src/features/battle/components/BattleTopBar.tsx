@@ -1,8 +1,9 @@
+// Top HUD bar displaying treasury, turn controls, commander banner, and active targeting prompts.
 import { DEFAULT_COAT_OF_ARMS, type CoatOfArmsConfig } from '@/domain/heraldry';
 import { getTrinket } from '@/domain/trinkets';
 import { TUTORIAL_STEPS } from '@/domain/tutorial';
 import type { BattleState } from '@/domain/types';
-import { CoatOfArmsCanvas } from '@/features/army/CoatOfArmsCanvas';
+import { CoatOfArmsCanvas } from '@/shared/components/CoatOfArmsCanvas';
 import { soundEngine } from '@/shared/audio/sound';
 import { areAllies, getEffectiveFactionRank, getPlayerManaIncome } from '../engine';
 import { getFactionFlagColor } from '../renderer';

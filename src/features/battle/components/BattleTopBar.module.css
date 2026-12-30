@@ -21,57 +21,6 @@
   flex-shrink: 0;
 }
 
-.equipToggleBtn {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  white-space: nowrap;
-  gap: 0.38rem;
-  padding: 0.44rem 0.72rem;
-  background: var(--bg-panel);
-  border: 1px solid var(--border-gold);
-  border-radius: var(--radius-sm);
-  color: var(--text-primary);
-  font-size: 0.82rem;
-  font-weight: 700;
-  box-shadow: var(--shadow-panel);
-  transition: border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
-}
-
-.equipToggleBtn:hover:not(:disabled) {
-  border-color: var(--border-gold-bright);
-  background: var(--bg-card-hover);
-  color: var(--text-gold);
-}
-
-.equipToggleBtn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  border-color: var(--border-subtle);
-}
-
-.equipToggleActive {
-  border-color: var(--border-gold-bright);
-  background: linear-gradient(180deg, rgba(245, 200, 76, 0.28) 0%, rgba(190, 140, 34, 0.2) 100%);
-  color: var(--text-gold);
-  box-shadow: 0 0 12px rgba(245, 200, 76, 0.35);
-}
-
-.equipBadge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.15rem;
-  height: 1.15rem;
-  padding: 0 0.3rem;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #f7dd86 0%, #c89b32 100%);
-  color: #16130b;
-  font-size: 0.7rem;
-  font-weight: 800;
-  line-height: 1;
-}
-
 .factionStrip {
   display: flex;
   align-items: center;

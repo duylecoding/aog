@@ -1,17 +1,13 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import bandosRaw from '../../../../public/data/campaign-bandos.json';
 import { TERRAIN } from '@/domain/terrain';
-import { UNIT_FLAGS } from '@/domain/units';
-import { endPlayerTurn, executeAiTurnActions } from '@/features/battle/ai';
-import { NAIVE_WEIGHTS, TRAINED_WEIGHTS, WEIGHT_KEYS } from '@/features/battle/ai';
-import { createBattleState } from '@/features/battle/engine';
-import { manhattan } from '@/features/battle/engine';
 import type { CampaignData } from '@/domain/types';
+import { UNIT_FLAGS } from '@/domain/units';
+import { createBattleState, manhattan } from '@/features/battle/engine';
+import { endPlayerTurn, executeAiTurnActions } from './ai';
+import { NAIVE_WEIGHTS, TRAINED_WEIGHTS, WEIGHT_KEYS } from './weights';
 
-function loadBandos(): CampaignData {
-  return JSON.parse(fs.readFileSync(path.resolve('public/data/campaign-bandos.json'), 'utf8')) as CampaignData;
-}
+const BANDOS = bandosRaw as unknown as CampaignData;
 
 describe('Trained Local AI & BFS Pathfinding', () => {
   it('loads a valid trained weight vector with all 14 tactical features', () => {
@@ -23,7 +19,7 @@ describe('Trained Local AI & BFS Pathfinding', () => {
   });
 
   it('trained AI beats Tribal Reckoning via BFS bridge/breach pathfinding while Naive Rush stalls', () => {
-    const camp = loadBandos();
+    const camp = BANDOS;
     const mission = camp.missions.find((m) => m.name === 'Tribal Reckoning')!;
 
     const unlocked = [...camp.startingUnits, 54, 55];
@@ -43,7 +39,7 @@ describe('Trained Local AI & BFS Pathfinding', () => {
   });
 
   it('keeps enemy Objective Bosses safely behind guards instead of suicide-charging the player', () => {
-    const camp = loadBandos();
+    const camp = BANDOS;
     const base = createBattleState(camp, camp.missions[0]);
     const terrain = new Array<number>(base.w * base.h).fill(TERRAIN.OPEN);
     terrain[4 * base.w + 10] = TERRAIN.TOWER; // Defensive tower for Boss

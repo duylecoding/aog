@@ -1,3 +1,4 @@
+// Range, line-of-sight, move-and-attack, threat zone, and support target resolution.
 import { CURSE_SUPPORT_ABILITIES, GAME_RULES, HEAL_SUPPORT_ABILITIES } from '@/domain/constants';
 import { getTerrainDefenseBonusPct, TERRAIN } from '@/domain/terrain';
 import type { BattleState, UnitInstance } from '@/domain/types';
@@ -12,12 +13,7 @@ import {
  * Returns the unit's effective [minRange, maxRange] from `(fromX, fromY)`.
  * Authentic AoG: Watchtowers grant +1 maxRange to ranged/mage units (maxRange >= 2).
  */
-export function getEffectiveRange(
-  state: BattleState,
-  unit: UnitInstance,
-  fromX = unit.x,
-  fromY = unit.y,
-): { minRange: number; maxRange: number } {
+export function getEffectiveRange(state: BattleState, unit: UnitInstance, fromX = unit.x, fromY = unit.y): { minRange: number; maxRange: number } {
   const def = getUnitDef(unit.defId);
   if (def.maxRange <= 0) return { minRange: 0, maxRange: 0 };
   const onTower =
@@ -35,13 +31,7 @@ export function isTileSmoked(state: BattleState, x: number, y: number): boolean 
  * Returns true if any intermediate tile strictly between `(fromX, fromY)` and `(targetX, targetY)`
  * is a Mountain, blocking ranged archer line-of-sight.
  */
-export function isBlockedByMountain(
-  state: BattleState,
-  fromX: number,
-  fromY: number,
-  targetX: number,
-  targetY: number,
-): boolean {
+function isBlockedByMountain(state: BattleState, fromX: number, fromY: number, targetX: number, targetY: number): boolean {
   const dx = targetX - fromX;
   const dy = targetY - fromY;
   const steps = Math.max(Math.abs(dx), Math.abs(dy)) * 3;
@@ -66,14 +56,7 @@ function canAttackTarget(state: BattleState, attacker: UnitInstance, target: Uni
   return true;
 }
 
-function canStrikeFrom(
-  state: BattleState,
-  attacker: UnitInstance,
-  targetX: number,
-  targetY: number,
-  fromX: number,
-  fromY: number,
-): boolean {
+function canStrikeFrom(state: BattleState, attacker: UnitInstance, targetX: number, targetY: number, fromX: number, fromY: number): boolean {
   const atkDef = getUnitDef(attacker.defId);
   const { minRange, maxRange } = getEffectiveRange(state, attacker, fromX, fromY);
   if (maxRange <= 0) return false;
@@ -89,12 +72,7 @@ function canStrikeFrom(
 }
 
 /** Returns enemy units attackable by `unit` from `(fromX, fromY)`, enforcing Flying immunity, Entangle, and Smoke Cloud. */
-export function getAttackableTargets(
-  state: BattleState,
-  unit: UnitInstance,
-  fromX = unit.x,
-  fromY = unit.y,
-): UnitInstance[] {
+export function getAttackableTargets(state: BattleState, unit: UnitInstance, fromX = unit.x, fromY = unit.y): UnitInstance[] {
   if (unit.acted || unit.hp <= 0 || (unit.entangledTurns ?? 0) > 0) return [];
   return state.units.filter(
     (target) => canAttackTarget(state, unit, target) && canStrikeFrom(state, unit, target.x, target.y, fromX, fromY),
@@ -102,12 +80,7 @@ export function getAttackableTargets(
 }
 
 function findBestMoveTileWithContext(
-  state: BattleState,
-  attacker: UnitInstance,
-  targetX: number,
-  targetY: number,
-  visibility: Uint8Array | null,
-  walkGrid: ReachableMap | null,
+  state: BattleState, attacker: UnitInstance, targetX: number, targetY: number, visibility: Uint8Array | null, walkGrid: ReachableMap | null,
 ): TileCoord | null {
   if (attacker.hp <= 0 || attacker.acted || (attacker.entangledTurns ?? 0) > 0) return null;
   if (targetX < 0 || targetY < 0 || targetX >= state.w || targetY >= state.h) return null;
@@ -148,11 +121,7 @@ function findBestMoveTileWithContext(
  * (current tile if already in range, otherwise best reachable unoccupied tile by terrain defense then shortest walk path).
  */
 export function findBestMoveTileForAttack(
-  state: BattleState,
-  attacker: UnitInstance,
-  targetX: number,
-  targetY: number,
-  visibility?: Uint8Array | null,
+  state: BattleState, attacker: UnitInstance, targetX: number, targetY: number, visibility?: Uint8Array | null,
 ): TileCoord | null {
   const vis = visibility !== undefined
     ? visibility
@@ -161,11 +130,7 @@ export function findBestMoveTileForAttack(
 }
 
 /** Returns all living visible non-allied enemies reachable via direct attack or move-and-attack. */
-export function getMoveAndAttackTargets(
-  state: BattleState,
-  unit: UnitInstance,
-  visibility?: Uint8Array | null,
-): UnitInstance[] {
+export function getMoveAndAttackTargets(state: BattleState, unit: UnitInstance, visibility?: Uint8Array | null): UnitInstance[] {
   if (unit.hp <= 0 || unit.acted || (unit.entangledTurns ?? 0) > 0) return [];
   const vis = visibility !== undefined
     ? visibility
@@ -183,10 +148,7 @@ export function getMoveAndAttackTargets(
  * Computes a unit's full next-turn movement + attack threat envelope (for enemy inspection).
  * `moveKeys`: tiles walkable next turn; `attackKeys`: tiles strikeable from current or walkable tiles.
  */
-export function computeUnitThreatZone(
-  state: BattleState,
-  unit: UnitInstance,
-): { moveKeys: Set<string>; attackKeys: Set<string> } {
+export function computeUnitThreatZone(state: BattleState, unit: UnitInstance): { moveKeys: Set<string>; attackKeys: Set<string> } {
   if (unit.hp <= 0 || (unit.entangledTurns ?? 0) > 0) {
     return { moveKeys: new Set<string>(), attackKeys: new Set<string>() };
   }
@@ -221,10 +183,7 @@ export function computeUnitThreatZone(
 }
 
 /** Returns units targetable by a support unit's heal or curse within support range. */
-export function getSupportTargets(state: BattleState, unit: UnitInstance): {
-  mode: 'heal' | 'curse' | null;
-  targets: UnitInstance[];
-} {
+export function getSupportTargets(state: BattleState, unit: UnitInstance): { mode: 'heal' | 'curse' | null; targets: UnitInstance[] } {
   if (unit.acted || unit.hp <= 0 || (unit.entangledTurns ?? 0) > 0) return { mode: null, targets: [] };
   const def = getUnitDef(unit.defId);
 

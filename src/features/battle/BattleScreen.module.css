@@ -40,20 +40,6 @@
 }
 .endTurnBtn:hover:not(:disabled) { filter: brightness(1.08); }
 
-.pill {
-  flex-shrink: 0;
-  white-space: nowrap;
-  padding: 0.46rem 0.72rem;
-  background: var(--bg-panel);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  box-shadow: var(--shadow-panel);
-}
-.goldPill { color: var(--text-gold); border-color: var(--border-gold); }
-
 .treasuryCard {
   flex-shrink: 0;
   display: inline-flex;
@@ -193,67 +179,6 @@
   80% { opacity: 1; transform: translateY(0) scale(1); }
   100% { opacity: 0; transform: translateY(-6px) scale(0.98); }
 }
-
-.bottomLeft {
-  position: absolute;
-  bottom: 0.85rem;
-  left: 0.85rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  pointer-events: auto;
-  max-width: min(320px, calc(100vw - 1.7rem));
-}
-
-.abilityBar { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.abilityBtn {
-  padding: 0.44rem 0.72rem;
-  background: linear-gradient(180deg, #2b3346 0%, #1d2230 100%);
-  border: 1px solid var(--border-gold);
-  border-radius: var(--radius-sm);
-  color: var(--text-gold);
-  font-size: 0.8rem;
-  font-weight: 700;
-  box-shadow: var(--shadow-panel);
-}
-.abilityBtn:hover { border-color: var(--border-gold-bright); filter: brightness(1.1); }
-.abilityBtnActive { border-color: #7af2ff; box-shadow: 0 0 10px rgba(79, 212, 232, 0.45); color: #ccf5ff; }
-
-.bottomRight {
-  position: absolute;
-  bottom: 0.85rem;
-  right: 0.85rem;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.55rem;
-  pointer-events: auto;
-  max-width: min(320px, calc(100vw - 1.7rem));
-}
-
-.objectiveBox {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-gold);
-  border-radius: var(--radius-md);
-  padding: 0.7rem 0.9rem;
-  font-size: 0.85rem;
-  line-height: 1.4;
-  box-shadow: var(--shadow-panel);
-}
-.objectiveTitle { font-family: var(--font-display); color: var(--text-gold); font-weight: 700; margin-bottom: 0.25rem; }
-
-.logBox {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 0.55rem 0.75rem;
-  font-size: 0.76rem;
-  color: var(--text-secondary);
-  max-height: 110px;
-  overflow: auto;
-  width: 100%;
-}
-.logLine { padding: 0.12rem 0; }
 
 .modalBackdrop {
   position: absolute;

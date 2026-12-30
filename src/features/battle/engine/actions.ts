@@ -1,10 +1,11 @@
-import { ABILITY_ID, GAME_RULES, GOD_ID } from '@/domain/constants';
+// High-level battle action dispatchers: unit movement, capture, attacks, summoning, and tile selection.
+import { ABILITY_ID } from '@/domain/constants';
 import { getGodInfo } from '@/domain/gods';
 import { getMoveCost, TERRAIN } from '@/domain/terrain';
 import type { BattleState, UnitFacing, UnitInstance } from '@/domain/types';
 import { getUnitDef } from '@/domain/units';
 import { applySupportAbility, executeSpecialAction, getAvailableSpecialActions, getBreachWallTargets } from './abilities';
-import { addBattleEvent, applyCaptureStructure, canCaptureHere } from './capture';
+import { addBattleEvent, applyCaptureStructure } from './capture';
 import { resolveAttackUnit } from './combat-effects';
 import { getEquipmentTargets, useEquipment } from './equipment';
 import { computeVisibility } from './fog';
@@ -60,16 +61,6 @@ export function captureStructure(state: BattleState, uid: number, opts?: { allow
   return evaluateOutcome(applyCaptureStructure(state, uid, opts));
 }
 
-export function autoCapturePendingForPlayer(state: BattleState, playerIdx: number): BattleState {
-  if (state.status !== 'playing' || state.activePlayer !== playerIdx) return state;
-  let next = state;
-  for (const u of next.units) {
-    if (next.status !== 'playing') break;
-    if (u.hp > 0 && u.owner === playerIdx && canCaptureHere(next, u, true)) next = captureStructure(next, u.uid, { allowActed: true });
-  }
-  return next;
-}
-
 export function attackUnit(state: BattleState, attackerUid: number, defenderUid: number): BattleState {
   return resolveAttackUnit(state, attackerUid, defenderUid);
 }
@@ -115,27 +106,6 @@ export function summonUnitAtPortal(state: BattleState, px: number, py: number, d
     `${state.factionNames[p] || 'Army'} summoned ${def.name}.${rankNote}`,
     { x: spot.x, y: spot.y, text: rankedUpTo ? `RANK ${rankedUpTo}!` : `-${def.cost}★`, kind: rankedUpTo ? 'buff' : 'gold' },
   );
-}
-
-export function castGodPower(state: BattleState): BattleState {
-  const p = state.activePlayer;
-  if (state.status !== 'playing' || state.godPower < GAME_RULES.MAX_GOD_POWER) return state;
-  const god = getGodInfo(state.godId);
-  const gold = [...state.gold];
-  if (state.godId === GOD_ID.GUTHIX) gold[p] = (gold[p] ?? 0) + 150;
-  let refreshedOne = false;
-  const units = state.units.map((u) => {
-    if (u.hp <= 0) return u;
-    if (areAllies(state, u.owner, p)) {
-      const heal = state.godId === GOD_ID.GUTHIX ? 6 : state.godId === GOD_ID.SARADOMIN ? 5 : 4;
-      const refresh = state.godId === GOD_ID.BANDOS && !refreshedOne && u.acted && u.owner === p;
-      if (refresh) refreshedOne = true;
-      return { ...u, hp: Math.min(u.maxHp, u.hp + heal), blessed: true, cursed: false, poisoned: false, moved: refresh ? false : u.moved, acted: refresh ? false : u.acted };
-    }
-    if (state.godId === GOD_ID.ZAMORAK) return { ...u, hp: Math.max(1, u.hp - 4) };
-    return state.godId === GOD_ID.MENAPHOS ? { ...u, cursed: true } : u;
-  });
-  return addBattleEvent({ ...state, units, gold, godPower: 0, undoSnapshot: null, activeWalk: null }, `God Power unleashed: ${god.powerName}!`);
 }
 
 export function startTurnForPlayer(state: BattleState, nextPlayer: number): BattleState {

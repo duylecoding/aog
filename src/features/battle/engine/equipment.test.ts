@@ -247,4 +247,27 @@ describe('Authentic Equipment / Trinkets Engine & Save Persistence', () => {
     expect(state.units.find((u) => u.uid === 2)?.hp).toBe(0);
     expect(state.units.find((u) => u.uid === 3)?.hp).toBe(0);
   });
+
+  it('Clone spell conjures an adjacent Illusion warrior and applies tier bonuses', () => {
+    const state: BattleState = {
+      ...makeState([31]), // Clone 3 (power 2, bless + empower)
+      w: 10,
+      h: 10,
+      terrain: new Array<number>(100).fill(TERRAIN.OPEN),
+      owners: new Array<number>(100).fill(-1),
+      gold: [300, 300],
+      turn: 4,
+      units: [
+        unit(1, UNIT_ID.PALADIN, 0, 4, 4, 10),
+        unit(2, UNIT_ID.GOBLIN, 1, 9, 9, 5),
+      ],
+    };
+    const after = useEquipment(state, 31, 4, 4);
+    expect(after.usedEquipment).toContain(31);
+    const illusion = after.units.find((u) => u.name?.startsWith('Illusion'));
+    expect(illusion).toBeDefined();
+    expect(illusion?.owner).toBe(0);
+    expect(illusion?.defId).toBe(UNIT_ID.PALADIN);
+    expect(after.units.find((u) => u.uid === 1)?.blessed).toBe(true);
+  });
 });

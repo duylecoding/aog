@@ -1,3 +1,4 @@
+// Isometric projection math, camera framing, diamond tracing, and screen-to-tile/unit hit-testing.
 import type { BattleState, UnitInstance } from '@/domain/types';
 import { getUnitDef, ROLES, UNIT_FLAGS } from '@/domain/units';
 import { computeWalkingGrid, coordKey, getAttackableTargets, getEquipmentTargets, getSupportTargets, isHumanPlayer } from '../engine';
@@ -33,7 +34,7 @@ export function cameraTargetForTile(tx: number, ty: number): { x: number; y: num
   };
 }
 
-export function screenToTile(
+function screenToTile(
   sx: number, sy: number, cam: Camera, viewportW: number, viewportH: number,
 ): { tx: number; ty: number } {
   const isoX = (sx - viewportW / 2) / cam.zoom - cam.x;

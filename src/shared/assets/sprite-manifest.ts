@@ -1,3 +1,4 @@
+// Central sprite, backdrop, overworld map, and trinket icon asset manifest.
 export interface SpriteAssetEntry {
   readonly url: string;
   readonly width: number;
@@ -62,21 +63,6 @@ export const BIOME_BACKDROPS = {
   13: { url: './assets/bg_13.jpg', width: 640, height: 480, label: 'Desert' },
   14: { url: './assets/bg_14.jpg', width: 640, height: 480, label: 'Snow Tundra' },
 } as const satisfies Record<number, BgAssetEntry>;
-
-const MURAL_WIDTHS: readonly number[] = [
-  257, 257, 256, 257, 257, 257, 257, 256,
-  257, 257, 257, 257, 256, 257, 256, 257,
-];
-
-export const INTRO_MURAL_STRIPS: readonly BgAssetEntry[] = MURAL_WIDTHS.map((width, idx) => {
-  const id = 32 + idx;
-  return {
-    url: `./assets/bg_${id}.jpg`,
-    width,
-    height: 480,
-    label: `Intro Mural Strip ${idx + 1}`,
-  };
-});
 
 export const SPRITE_CATALOG = {
   mainLogo: {

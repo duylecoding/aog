@@ -1,9 +1,9 @@
+// Codex unit model showcase with animated pedestal preview and terrain movement table.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getGodInfo } from '@/domain/gods';
 import { getMoveCost, TERRAIN_NAMES } from '@/domain/terrain';
 import { getUnitDef, ROLE_NAMES, UNITS } from '@/domain/units';
-import { traceDiamond } from '@/features/battle/renderer';
-import { drawUnit } from '@/features/battle/renderer/unit-draw';
+import { drawUnitSprite, traceDiamond } from '@/features/battle/renderer';
 import type { UnitInstance } from '@/domain/types';
 import styles from './ModelViewer.module.css';
 
@@ -100,7 +100,7 @@ export function ModelViewer({ onBack }: ModelViewerProps) {
       };
 
       const lunge = flashRef.current ? Math.max(0, Math.sin(t * 9)) * 12 : 0;
-      drawUnit(ctx, mockUnit, curDef.god >= 0 ? curDef.god : 0, cx + lunge, cy - 6, 78, 38, true, flashRef.current, false, t);
+      drawUnitSprite(ctx, mockUnit, curDef.god >= 0 ? curDef.god : 0, cx + lunge, cy - 6, 78, 38, true, flashRef.current, false, t);
 
       if (flashRef.current) {
         const pulse = (t * 2.2) % 1;

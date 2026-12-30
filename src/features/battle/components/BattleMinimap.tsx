@@ -1,40 +1,15 @@
+// Interactive isometric tactical minimap for panning the battlefield camera.
 import { useEffect, useRef, type PointerEvent } from 'react';
-import { TERRAIN, THEMES } from '@/domain/terrain';
+import { TERRAIN } from '@/domain/terrain';
 import type { BattleState } from '@/domain/types';
 import { areAllies, computeVisibility } from '../engine';
-import { getFactionFlagColor } from '../renderer';
+import { getFactionFlagColor, MINIMAP_TERRAIN_COLORS, MINIMAP_THEME_COLORS } from '../renderer';
 import styles from './BattleMinimap.module.css';
 
 interface BattleMinimapProps {
   state: BattleState;
   onFocusTile: (x: number, y: number) => void;
 }
-
-const THEME_OPEN_COLOR: Record<number, string> = {
-  [THEMES.PLAINS]: '#5a7833',
-  [THEMES.DESERT]: '#bfa062',
-  [THEMES.BURNT]: '#3a3430',
-  [THEMES.SWAMP]: '#465836',
-  [THEMES.ICE]: '#b9cedc',
-};
-
-const TERRAIN_COLORS: Record<number, string> = {
-  [TERRAIN.TRACK]: '#9b917d',
-  [TERRAIN.MOUNTAIN]: '#7b8088',
-  [TERRAIN.FOREST]: '#294c1f',
-  [TERRAIN.RIVER]: '#2b78b5',
-  [TERRAIN.SWAMP]: '#3f5234',
-  [TERRAIN.SEA]: '#1d568a',
-  [TERRAIN.PORTAL]: '#a8adb8',
-  [TERRAIN.VILLAGE]: '#d9b24c',
-  [TERRAIN.TOWER]: '#a4acb8',
-  [TERRAIN.BRIDGE]: '#ae8752',
-  [TERRAIN.TEMP_PORTAL]: '#4fe8d8',
-  [TERRAIN.WALL]: '#5c5850',
-  [TERRAIN.DESTROYED_WALL]: '#7d7567',
-  [TERRAIN.TEMPLE]: '#f5d96e',
-  [TERRAIN.STANDING_STONE]: '#969696',
-};
 
 const PAD = 5;
 
@@ -76,7 +51,7 @@ export function BattleMinimap({ state, onFocusTile }: BattleMinimapProps) {
     ctx.fillStyle = '#0c1017';
     ctx.fillRect(0, 0, canvasW, canvasH);
 
-    const openCol = THEME_OPEN_COLOR[state.theme] ?? '#5a7833';
+    const openCol = MINIMAP_THEME_COLORS[state.theme] ?? '#5a7833';
     const viewerTeam = state.teams?.[state.activePlayer] ?? state.activePlayer;
     const vis = state.fogEnabled ? computeVisibility(state, viewerTeam) : null;
 
@@ -88,7 +63,7 @@ export function BattleMinimap({ state, onFocusTile }: BattleMinimapProps) {
         const cy = PAD + (y - x + state.w) * halfH;
         const tile = state.terrain[i];
 
-        ctx.fillStyle = tile === TERRAIN.OPEN ? openCol : (TERRAIN_COLORS[tile] ?? openCol);
+        ctx.fillStyle = tile === TERRAIN.OPEN ? openCol : (MINIMAP_TERRAIN_COLORS[tile] ?? openCol);
         drawMiniDiamond(ctx, cx, cy, halfW + 0.35, halfH + 0.35);
 
         const own = state.owners[i];

@@ -1,26 +1,19 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import bandosRaw from '../../../../public/data/campaign-bandos.json';
+import { UNIT_ID } from '@/domain/constants';
 import { TERRAIN } from '@/domain/terrain';
-import { executeSpecialAction, getAvailableSpecialAction } from '@/features/battle/engine';
-import { endPlayerTurn } from '@/features/battle/ai';
-import {
-  attackUnit,
-  createBattleState,
-  moveUnit,
-  selectTile,
-  startTurnForPlayer,
-  summonUnitAtPortal,
-  undoLastMove,
-} from '@/features/battle/engine';
-import { previewCombat } from '@/features/battle/engine';
-import { computeVisibility } from '@/features/battle/engine';
-import { areAllies, computeWalkingGrid, coordKey, getAttackableTargets, getSupportTargets } from '@/features/battle/engine';
 import type { BattleState, CampaignData, MissionDef } from '@/domain/types';
+import { getUnitDef, ROLES, UNIT_FLAGS } from '@/domain/units';
+import { endPlayerTurn, executeAiTurnActions, TACTICAL_WEIGHTS } from '../ai';
+import {
+  applySummonRankUp, areAllies, attackUnit, computeVisibility, computeWalkingGrid,
+  coordKey, createBattleState, executeSpecialAction, getAttackableTargets,
+  getAvailableSpecialAction, getAvailableSpecialActions, getSupportTargets,
+  isTileSmoked, moveUnit, previewCombat, selectTile, startTurnForPlayer,
+  summonUnitAtPortal, willSummonRankUp,
+} from './index';
 
-function loadBandos(): CampaignData {
-  return JSON.parse(fs.readFileSync(path.resolve('public/data/campaign-bandos.json'), 'utf8')) as CampaignData;
-}
+const BANDOS = bandosRaw as unknown as CampaignData;
 
 function makeSandboxMission(overrides?: Partial<MissionDef>): MissionDef {
   const w = 10;
@@ -88,9 +81,29 @@ function addTestUnit(
   };
 }
 
-describe('AoG Tactical Parity: Teams, Abilities, Passives, Fog & Undo', () => {
+function makeSandbox(overrides?: Partial<BattleState>): BattleState {
+  const base = createBattleState(BANDOS, BANDOS.missions[0], [0, 8, 16, 32, 58, 59, 62]);
+  return {
+    ...base,
+    w: 14, h: 14,
+    terrain: new Array<number>(196).fill(TERRAIN.OPEN),
+    owners: new Array<number>(196).fill(-1),
+    mods: [], captureHp: {}, bones: [], smokeTiles: {},
+    gold: [500, 500, 500, 500], units: [], nextUid: 10, turn: 1,
+    activePlayer: 0, numPlayers: 2, teams: [0, 1], objective: { kind: 'eliminate_all' },
+    ...overrides,
+  };
+}
+
+function mkUnit(uid: number, defId: number, owner: number, x: number, y: number, hp: number, extra?: Partial<BattleState['units'][number]>) {
+  return {
+    uid, defId, owner, x, y, hp, maxHp: hp, moved: false, acted: false,
+    trinket: -1, flags: 0, blessed: false, cursed: false, abilityCooldown: 0, ...extra,
+  };
+}
+
+describe('Unit Abilities, Passives, Special Actions & Allied Teams', () => {
   it('supports true multi-faction allied teams [0, 1, 0] for combat, pass-through, support, vision & victory', () => {
-    const camp = loadBandos();
     const mission = makeSandboxMission({
       team: [0, 1, 0],
       map: {
@@ -109,7 +122,7 @@ describe('AoG Tactical Parity: Teams, Abilities, Passives, Fog & Undo', () => {
         ],
       },
     });
-    let state = createBattleState(camp, mission);
+    let state = createBattleState(BANDOS, mission);
     expect(state.teams).toEqual([0, 1, 0]);
     expect(areAllies(state, 0, 2)).toBe(true);
     expect(areAllies(state, 0, 1)).toBe(false);
@@ -150,8 +163,7 @@ describe('AoG Tactical Parity: Teams, Abilities, Passives, Fog & Undo', () => {
   });
 
   it('keeps Necromancer (21) passive-only (no active Raise Skeleton or War Curse) so moving finishes its turn', () => {
-    const camp = loadBandos();
-    let state = createBattleState(camp, makeSandboxMission());
+    let state = createBattleState(BANDOS, makeSandboxMission());
     const added = addTestUnit(state, 21, 0, 4, 4, { hp: 10, maxHp: 10 });
     state = added.state;
     const necro = state.units.find((u) => u.uid === added.uid)!;
@@ -162,8 +174,7 @@ describe('AoG Tactical Parity: Teams, Abilities, Passives, Fog & Undo', () => {
   });
 
   it('allows Portal Mage (7) to conjure a Temp Portal and summon units, while fixedArmy blocks summoning', () => {
-    const camp = loadBandos();
-    let state = createBattleState(camp, makeSandboxMission());
+    let state = createBattleState(BANDOS, makeSandboxMission());
     const added = addTestUnit(state, 7, 0, 5, 5, { hp: 5, maxHp: 5 });
     state = added.state;
     const mage = state.units.find((u) => u.uid === added.uid)!;
@@ -179,14 +190,14 @@ describe('AoG Tactical Parity: Teams, Abilities, Passives, Fog & Undo', () => {
     expect(state.units.length).toBe(unitCount + 1);
 
     // Fog-of-war mission (flags & 1) enables fogEnabled/fogOfWar; Fixed army mission (flags & 2) disables portal summoning
-    const slugMire = camp.missions.find((m) => m.name === "The Slug-Lord's Mire")!;
-    const wbState = createBattleState(camp, slugMire);
+    const slugMire = BANDOS.missions.find((m) => m.name === "The Slug-Lord's Mire")!;
+    const wbState = createBattleState(BANDOS, slugMire);
     expect(wbState.fogEnabled).toBe(true);
     expect(wbState.fogOfWar).toBe(true);
     expect(wbState.fixedArmy).toBe(false);
 
-    const eyrie = { ...camp.missions.find((m) => m.name === "Kree'arra's Eyrie")!, flags: 2 };
-    const fixedState = createBattleState(camp, eyrie);
+    const eyrie = { ...BANDOS.missions.find((m) => m.name === "Kree'arra's Eyrie")!, flags: 2 };
+    const fixedState = createBattleState(BANDOS, eyrie);
     expect(fixedState.fixedArmy).toBe(true);
     const pIdx = fixedState.terrain.findIndex((t, i) => t === TERRAIN.PORTAL && fixedState.owners[i] === 0);
     const px = pIdx % fixedState.w;
@@ -195,8 +206,7 @@ describe('AoG Tactical Parity: Teams, Abilities, Passives, Fog & Undo', () => {
   });
 
   it('toggles Dwarf Cannon (34 <-> 75) deploy/pack and switches mobility & artillery range', () => {
-    const camp = loadBandos();
-    let state = createBattleState(camp, makeSandboxMission());
+    let state = createBattleState(BANDOS, makeSandboxMission());
     const cAdded = addTestUnit(state, 34, 0, 2, 2, { hp: 10, maxHp: 10 });
     state = cAdded.state;
     const eAdded = addTestUnit(state, 52, 1, 7, 2, { hp: 5, maxHp: 5 }); // distance 5
@@ -226,8 +236,7 @@ describe('AoG Tactical Parity: Teams, Abilities, Passives, Fog & Undo', () => {
   });
 
   it('breaches Fortress Walls into Destroyed Walls via Siege/Dragon units', () => {
-    const camp = loadBandos();
-    let state = createBattleState(camp, makeSandboxMission());
+    let state = createBattleState(BANDOS, makeSandboxMission());
     state.terrain[4 * 10 + 5] = TERRAIN.WALL;
     const ourg = addTestUnit(state, 62, 0, 4, 4, { hp: 55, maxHp: 55 });
     state = ourg.state;
@@ -241,8 +250,7 @@ describe('AoG Tactical Parity: Teams, Abilities, Passives, Fog & Undo', () => {
   });
 
   it('applies Dharok rage, Guthan life drain, Verac armor pierce, Pyrelord splash, and Temple/Stone God Power', () => {
-    const camp = loadBandos();
-    let state = createBattleState(camp, makeSandboxMission());
+    let state = createBattleState(BANDOS, makeSandboxMission());
     state.terrain[3 * 10 + 3] = TERRAIN.MOUNTAIN;
     state.terrain[0] = TERRAIN.TEMPLE;
     state.terrain[1] = TERRAIN.STANDING_STONE;
@@ -289,45 +297,113 @@ describe('AoG Tactical Parity: Teams, Abilities, Passives, Fog & Undo', () => {
     expect(state.godPower).toBe(Math.min(100, gpBefore + 12));
   });
 
-  it('computes Fog of War vision with Tower/Mountain elevation bonus and supports Undo Move', () => {
-    const camp = loadBandos();
-    let state = createBattleState(camp, makeSandboxMission());
-    state.terrain[5 * 10 + 5] = TERRAIN.TOWER;
-    const added = addTestUnit(state, 52, 0, 5, 5, { hp: 5, maxHp: 5 }); // Goblin vision=5, +2 on tower = 7
-    const enemy = addTestUnit(added.state, 52, 1, 5, 7, { hp: 5, maxHp: 5 }); // keeps battle in 'playing'
-    state = enemy.state;
+  it('implements Ogre Shaman Smoke Cloud, Cyclops Paralyzing Gaze, and Ourg Mountain Flattening', () => {
+    let state = makeSandbox();
+    state.terrain[5 * 14 + 5] = TERRAIN.MOUNTAIN;
+    state.units = [
+      mkUnit(1, UNIT_ID.OURG, 0, 5, 4, 55),
+      mkUnit(2, UNIT_ID.OGRE_SHAMAN, 0, 2, 2, 20),
+      mkUnit(3, UNIT_ID.CYCLOPS, 0, 8, 8, 40),
+      mkUnit(4, UNIT_ID.SARADOMIN_RANGER, 1, 2, 5, 20),
+      mkUnit(5, UNIT_ID.PALADIN, 1, 2, 3, 10),
+      mkUnit(6, UNIT_ID.GOBLIN, 1, 9, 8, 5),
+    ];
 
-    const vis = computeVisibility(state, 0);
-    expect(vis[5 * 10 + 5]).toBe(1);
-    // Manhattan distance 7 from (5,5) -> (5, 9) distance 4 visible, (9, 9) distance 8 shrouded
-    expect(vis[9 * 10 + 5]).toBe(1);
-    expect(vis[9 * 10 + 9]).toBe(0);
+    state = moveUnit(state, 1, 5, 5);
+    expect(state.terrain[5 * 14 + 5]).toBe(TERRAIN.OPEN);
 
-    // Undo Move restores unit position and clears after combat/endTurn
-    state = moveUnit(state, added.uid, 5, 6);
-    expect(state.units.find((u) => u.uid === added.uid)?.x).toBe(5);
-    expect(state.units.find((u) => u.uid === added.uid)?.y).toBe(6);
-    expect(state.lastAction?.type).toBe('move');
+    const shamanActs = getAvailableSpecialActions(state, state.units.find((u) => u.uid === 2)!);
+    expect(shamanActs.some((a) => a.id === 'smoke_cloud')).toBe(true);
+    state = executeSpecialAction(state, 2, 2, 2);
+    expect(isTileSmoked(state, 2, 2)).toBe(true);
+    expect(getAttackableTargets(state, state.units.find((u) => u.uid === 4)!).some((t) => t.uid === 2)).toBe(false);
+    expect(getAttackableTargets(state, state.units.find((u) => u.uid === 5)!).some((t) => t.uid === 2)).toBe(true);
 
-    state = undoLastMove(state);
-    expect(state.units.find((u) => u.uid === added.uid)?.x).toBe(5);
-    expect(state.units.find((u) => u.uid === added.uid)?.y).toBe(5);
-    expect(state.units.find((u) => u.uid === added.uid)?.moved).toBe(false);
-    expect(state.undoSnapshot).toBeNull();
+    state = startTurnForPlayer(state, 1);
+    expect(isTileSmoked(state, 2, 2)).toBe(true);
+    state = startTurnForPlayer(state, 0);
+    expect(isTileSmoked(state, 2, 2)).toBe(true);
+    state = startTurnForPlayer(state, 1);
+    expect(isTileSmoked(state, 2, 2)).toBe(true);
+    state = startTurnForPlayer(state, 0);
+    expect(isTileSmoked(state, 2, 2)).toBe(false);
 
-    // Attacking after a move clears undoSnapshot so combat cannot be undone
-    state = moveUnit(state, added.uid, 5, 6);
-    expect(state.undoSnapshot).not.toBeNull();
-    state = attackUnit(state, added.uid, enemy.uid);
-    expect(state.undoSnapshot).toBeNull();
-    expect(undoLastMove(state)).toBe(state);
+    state = executeSpecialAction(state, 3);
+    expect(state.units.find((u) => u.uid === 6)?.entangledTurns).toBe(1);
+    expect(state.units.find((u) => u.uid === 3)?.abilityCooldown).toBe(2);
+  });
 
-    // Move then End Turn clears undoSnapshot
-    const runner = addTestUnit(state, 52, 0, 2, 2, { hp: 5, maxHp: 5 });
-    const foe2 = addTestUnit(runner.state, 52, 1, 9, 9, { hp: 5, maxHp: 5 });
-    state = moveUnit(foe2.state, runner.uid, 2, 3);
-    state = endPlayerTurn(state);
-    expect(state.undoSnapshot).toBeNull();
-    expect(undoLastMove(state)).toBe(state);
+  it('fixes Dwarf Cannon, Mummy, Necromancer bones, Priest, Songstress, Jade Vine, Shadow Cloak, Sea Slug, Elemental, Dragonfire, skipped ranks & AI priority', () => {
+    expect(getUnitDef(UNIT_ID.DWARF_CANNON_DEPLOYED).role).toBe(ROLES.RANGED);
+    expect(getUnitDef(UNIT_ID.JADE_VINE)).toMatchObject({ role: ROLES.SUPPORT, minRange: 1, maxRange: 2, abilityName: 'Root Snare' });
+    expect(getUnitDef(UNIT_ID.SHADOW_CREATURE).abilityName).toBe('Shadow Cloak');
+    expect(getUnitDef(UNIT_ID.SEA_SLUG).abilityName).toBe('Brainwash');
+    expect(getUnitDef(UNIT_ID.ELEMENTAL_OF_ELIDINIS).abilityName).toBe('Tidal Grace');
+    expect(getUnitDef(66).abilityName).toBe('Desert Swarm');
+
+    let s = makeSandbox({
+      w: 12, h: 12,
+      terrain: Object.assign(new Array<number>(144).fill(TERRAIN.OPEN), {
+        [6 * 12 + 6]: TERRAIN.MOUNTAIN,
+        [10 * 12 + 10]: TERRAIN.RIVER,
+        [1 * 12 + 1]: TERRAIN.TOWER,
+      }),
+      units: [
+        mkUnit(1, UNIT_ID.DWARF_CANNON, 0, 2, 2, 12, { maxHp: 12 }),
+        mkUnit(2, UNIT_ID.MUMMY, 0, 4, 4, 35),
+        mkUnit(3, UNIT_ID.NECROMANCER, 0, 6, 5, 10),
+        mkUnit(4, UNIT_ID.PRIEST, 0, 8, 2, 20),
+        mkUnit(5, UNIT_ID.PALADIN, 0, 9, 2, 6, { maxHp: 10, cursed: true, poisoned: true }),
+        mkUnit(6, UNIT_ID.ELF_SONGSTRESS, 0, 9, 3, 20),
+        mkUnit(7, UNIT_ID.ELEMENTAL_OF_ELIDINIS, 0, 10, 10, 40, { maxHp: 45 }),
+        mkUnit(8, UNIT_ID.JADE_VINE, 0, 3, 5, 5),
+        mkUnit(9, UNIT_ID.SEA_SLUG, 0, 5, 5, 10),
+        mkUnit(10, UNIT_ID.RED_DRAGON, 0, 1, 2, 40),
+        mkUnit(11, UNIT_ID.SHADOW_CREATURE, 0, 1, 0, 25),
+        mkUnit(20, UNIT_ID.ORK, 1, 3, 6, 30),
+        mkUnit(21, UNIT_ID.GOBLIN, 1, 5, 6, 4),
+        mkUnit(22, UNIT_ID.PALADIN, 1, 1, 1, 10),
+        mkUnit(23, UNIT_ID.GOBLIN, 1, 4, 5, 4, { flags: UNIT_FLAGS.OBJECTIVE }), // Boss <=4 HP immune to Brainwash!
+      ],
+      bones: [{ x: 6, y: 6 }],
+    });
+
+    s = executeSpecialAction(s, 1);
+    expect(s.units.find((u) => u.uid === 1)?.maxHp).toBe(22);
+    expect(previewCombat(s, s.units.find((u) => u.uid === 10)!, s.units.find((u) => u.uid === 22)!).terrainDefensePct).toBe(0);
+    expect(previewCombat(s, s.units.find((u) => u.uid === 11)!, s.units.find((u) => u.uid === 22)!).terrainDefensePct).toBe(17);
+
+    s = attackUnit(s, 8, 20);
+    expect(s.units.find((u) => u.uid === 20)?.entangledTurns).toBe(1);
+    s = attackUnit(s, 9, 21);
+    expect(s.units.find((u) => u.uid === 21)?.owner).toBe(0);
+    const sBossTest = attackUnit({ ...s, units: s.units.map((u) => (u.uid === 9 ? { ...u, acted: false } : u)) }, 9, 23);
+    expect(sBossTest.units.find((u) => u.uid === 23)?.owner).toBe(1);
+
+    s = startTurnForPlayer(s, 0);
+    expect(s.units.find((u) => u.uid === 2)?.hp).toBe(34);
+    expect(s.units.some((u) => u.defId === UNIT_ID.SKELETON)).toBe(false);
+    expect(s.units.find((u) => u.uid === 5)).toMatchObject({ hp: 8, cursed: false, poisoned: false, blessed: true });
+    expect(s.units.find((u) => u.uid === 7)?.hp).toBe(43);
+
+    const skipped = { factionRanks: { 0: { 1: 3 } }, playerRoster: [19, 23, 24] };
+    expect(willSummonRankUp(skipped, 0, 23)).toBe(true);
+    expect(applySummonRankUp(skipped.factionRanks, 0, 23, skipped.playerRoster).rankedUpTo).toBe(4);
+
+    // Support/passive Monk acts cleanly before Melee attacks without fake active spells
+    const supOrder: number[] = [];
+    const aiState = makeSandbox({
+      w: 12, h: 12,
+      units: [
+        mkUnit(1, UNIT_ID.PALADIN, 0, 4, 4, 8, { maxHp: 10 }),
+        mkUnit(2, UNIT_ID.MONK, 0, 3, 4, 10),
+        mkUnit(3, UNIT_ID.GOBLIN, 1, 5, 4, 5),
+      ],
+    });
+    executeAiTurnActions(aiState, 0, TACTICAL_WEIGHTS, (step) => {
+      if (step.lastAction?.type === 'attack') supOrder.push(2);
+    });
+    expect(supOrder).toEqual([2]);
+    expect(endPlayerTurn(s, TACTICAL_WEIGHTS).turn).toBe(3);
   });
 });

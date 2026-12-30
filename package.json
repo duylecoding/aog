@@ -12,7 +12,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4173",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "check": "tsc --noEmit && vitest run && node --import ./tools/sim/ts-loader.mjs tools/sim/audit-invariants.ts"
   },
   "dependencies": {
     "react": "^19.1.0",

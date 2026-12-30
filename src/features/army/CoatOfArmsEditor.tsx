@@ -1,3 +1,4 @@
+// Heraldry studio screen for customizing the player's Coat of Arms shield, colors, and motto.
 import { useState } from 'react';
 import { soundEngine } from '@/shared/audio/sound';
 import {
@@ -8,7 +9,7 @@ import {
   type HeraldrySupporter,
   type ShieldShape,
 } from '@/domain/heraldry';
-import { CoatOfArmsCanvas } from '@/features/army/CoatOfArmsCanvas';
+import { CoatOfArmsCanvas } from '@/shared/components/CoatOfArmsCanvas';
 import styles from './CoatOfArmsEditor.module.css';
 
 export interface CoatOfArmsEditorProps {

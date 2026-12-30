@@ -1,5 +1,32 @@
+// Shared terrain, minimap, and faction flag color palettes for the battle renderer and HUD.
 import { GOD_ID } from '@/domain/constants';
-import { THEMES } from '@/domain/terrain';
+import { TERRAIN, THEMES } from '@/domain/terrain';
+
+export const MINIMAP_THEME_COLORS: Record<number, string> = {
+  [THEMES.PLAINS]: '#5a7833',
+  [THEMES.DESERT]: '#bfa062',
+  [THEMES.BURNT]: '#3a3430',
+  [THEMES.SWAMP]: '#465836',
+  [THEMES.ICE]: '#b9cedc',
+};
+
+export const MINIMAP_TERRAIN_COLORS: Record<number, string> = {
+  [TERRAIN.TRACK]: '#9b917d',
+  [TERRAIN.MOUNTAIN]: '#7b8088',
+  [TERRAIN.FOREST]: '#294c1f',
+  [TERRAIN.RIVER]: '#2b78b5',
+  [TERRAIN.SWAMP]: '#3f5234',
+  [TERRAIN.SEA]: '#1d568a',
+  [TERRAIN.PORTAL]: '#a8adb8',
+  [TERRAIN.VILLAGE]: '#d9b24c',
+  [TERRAIN.TOWER]: '#a4acb8',
+  [TERRAIN.BRIDGE]: '#ae8752',
+  [TERRAIN.TEMP_PORTAL]: '#4fe8d8',
+  [TERRAIN.WALL]: '#5c5850',
+  [TERRAIN.DESTROYED_WALL]: '#7d7567',
+  [TERRAIN.TEMPLE]: '#f5d96e',
+  [TERRAIN.STANDING_STONE]: '#969696',
+};
 
 export const BIOME_GROUND_FID: Record<number, number> = {
   [THEMES.PLAINS]: 89,

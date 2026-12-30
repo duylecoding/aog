@@ -1,3 +1,4 @@
+// Skirmish battle map builder for custom armies and multi-faction game modes.
 import { PLAYABLE_GOD_IDS, UNIT_ID } from '@/domain/constants';
 import { getGodInfo } from '@/domain/gods';
 import { getMoveCost, TERRAIN } from '@/domain/terrain';
@@ -8,9 +9,9 @@ import type { CustomArmyConfig } from '@/shared/storage/profile';
 
 export type SkirmishBattleMode = 'standard' | '3way' | '4way' | '2v2';
 
-export interface GodRosterSpec { squad: [number, number, number, number]; fullRoster: number[]; }
+interface GodRosterSpec { squad: [number, number, number, number]; fullRoster: number[]; }
 
-export const GOD_ROSTERS: Record<number, GodRosterSpec> = {
+const GOD_ROSTERS: Record<number, GodRosterSpec> = {
   0: { squad: [0, 8, 16, 10], fullRoster: [0, 3, 8, 9, 10, 12, 16, 11, 13, 15, 14, 17, 18] },
   1: { squad: [0, 19, 25, 21], fullRoster: [0, 3, 19, 20, 21, 23, 25, 22, 26, 24, 28, 29] },
   2: { squad: [0, 31, 36, 32], fullRoster: [0, 3, 31, 32, 30, 33, 36, 34, 38, 35, 37, 40] },
@@ -46,7 +47,7 @@ const IMPASSABLE_LAND = new Set<number>([
 ]);
 
 /** Finds the largest 4-connected component of land-walkable tiles on the map. */
-export function findLargestWalkableComponent(terrain: number[], w: number, h: number): Set<number> {
+function findLargestWalkableComponent(terrain: number[], w: number, h: number): Set<number> {
   const visited = new Uint8Array(w * h);
   let best: number[] = [];
   for (let i = 0; i < w * h; i++) {
@@ -135,7 +136,6 @@ function findSpawnTile(
   }
   return [anchorX, anchorY];
 }
-
 function spawnCustomBatch(
   terrain: number[], w: number, h: number, portal: [number, number, number],
   spawnIds: number[], startIdx: number, rawLen: number, trinketIds: number[], occupied: Set<string>,
@@ -149,7 +149,6 @@ function spawnCustomBatch(
   }
   return out;
 }
-
 export function applyCustomArmy(
   camp: CampaignData, mission: MissionDef, army: CustomArmyConfig, multiFaction = mission.map.numPlayers > 2,
 ): { campaign: CampaignData; mission: MissionDef } {
@@ -218,9 +217,7 @@ export function buildMultiFactionSkirmish(
 
   for (let p = 0; p < slotCount; p++) {
     const [px, py] = anchors[p];
-    terrain[py * w + px] = TERRAIN.PORTAL;
-    owners.push([px, py, p]);
-    occupied.add(`${px},${py}`);
+    terrain[py * w + px] = TERRAIN.PORTAL; owners.push([px, py, p]); occupied.add(`${px},${py}`);
   }
   for (let p = 0; p < slotCount; p++) {
     const gid = slotGods[p] ?? PLAYABLE_GOD_IDS[p % PLAYABLE_GOD_IDS.length];

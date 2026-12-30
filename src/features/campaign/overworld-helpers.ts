@@ -1,3 +1,4 @@
+// Overworld mission graph layout, minimap owner coloring, and reward label helpers.
 import { getTrinket } from '@/domain/trinkets';
 import type { MissionDef } from '@/domain/types';
 import { SPRITE_CATALOG } from '@/shared/assets/sprite-manifest';
@@ -5,8 +6,8 @@ import { SPRITE_CATALOG } from '@/shared/assets/sprite-manifest';
 export interface NodePos { mission: MissionDef; x: number; y: number; }
 export interface EdgeDef { key: string; a: NodePos; b: NodePos; }
 
-export const FACTION_COLORS = ['#4ca2ff', '#e04f4f', '#52c46c', '#e6b84c', '#b774f2'] as const;
-export const ALLIED_NPC_COLOR = '#4fd4e8';
+const FACTION_COLORS = ['#4ca2ff', '#e04f4f', '#52c46c', '#e6b84c', '#b774f2'] as const;
+const ALLIED_NPC_COLOR = '#4fd4e8';
 
 const UNIT_ICON_FALLBACK: Record<number, number> = {
   75: 34,

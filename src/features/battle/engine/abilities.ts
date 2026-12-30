@@ -1,3 +1,4 @@
+// Active unit special abilities: support heal/curse, wall breach, smoke cloud, paralyze, cannon, temp portal.
 import { ABILITY_ID, GAME_RULES, UNIT_ID } from '@/domain/constants';
 import { TERRAIN } from '@/domain/terrain';
 import type { BattleState, FloatingText, UnitInstance } from '@/domain/types';
@@ -25,7 +26,7 @@ export interface SpecialActionInfo {
 
 const ADJ: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
-export function isSiegeUnit(defId: number): boolean {
+function isSiegeUnit(defId: number): boolean {
   const def = getUnitDef(defId);
   return def.role === ROLES.TITAN || defId === UNIT_ID.RED_DRAGON || defId === UNIT_ID.KING_BLACK_DRAGON || defId === UNIT_ID.BLUE_DRAGON || defId === UNIT_ID.DWARF_CANNON_DEPLOYED;
 }

@@ -1,9 +1,10 @@
+// Main menu screen with warlord crest, navigation buttons, and campaign progress summary.
 import { MENU_BG_URL, SPRITE_CATALOG } from '@/shared/assets/sprite-manifest';
 import { DEFAULT_COAT_OF_ARMS, type CoatOfArmsConfig } from '@/domain/heraldry';
 import { UNITS } from '@/domain/units';
 import { getCampaignProgress } from '@/shared/storage/save';
 import type { BattleState, CampaignIndexEntry, SaveStore } from '@/domain/types';
-import { CoatOfArmsCanvas } from '@/features/army/CoatOfArmsCanvas';
+import { CoatOfArmsCanvas } from '@/shared/components/CoatOfArmsCanvas';
 import styles from './MainMenu.module.css';
 
 export interface MainMenuProps {

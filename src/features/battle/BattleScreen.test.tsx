@@ -1,16 +1,17 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { useState } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BattleScreen } from '@/features/battle/BattleScreen';
+import bandosRaw from '../../../public/data/campaign-bandos.json';
+import { UNIT_ID } from '@/domain/constants';
 import { TERRAIN } from '@/domain/terrain';
-import { UNIT_FLAGS } from '@/domain/units';
-import { createBattleState } from '@/features/battle/engine';
-import { DEFAULT_OPTIONS } from '@/shared/storage/profile';
-import { createInitialCamera, tileToScreen } from '@/features/battle/renderer';
 import type { BattleState, CampaignData } from '@/domain/types';
+import { UNIT_FLAGS } from '@/domain/units';
+import { BattleScreen } from '@/features/battle/BattleScreen';
+import { createBattleState, selectTile } from '@/features/battle/engine';
+import { createInitialCamera, pickTileOrUnitAtScreen, tileToScreen } from '@/features/battle/renderer';
+import { DEFAULT_OPTIONS } from '@/shared/storage/profile';
 
+const BANDOS = bandosRaw as unknown as CampaignData;
 const VIEW_W = 1000;
 const VIEW_H = 700;
 
@@ -71,10 +72,6 @@ function createMockCanvasContext(rec: CanvasRecorder): CanvasRenderingContext2D 
     strokeText: noop,
   };
   return ctx as unknown as CanvasRenderingContext2D;
-}
-
-function loadBandos(): CampaignData {
-  return JSON.parse(fs.readFileSync(path.resolve('public/data/campaign-bandos.json'), 'utf8')) as CampaignData;
 }
 
 function BattleHarness({ initial, onState }: { initial: BattleState; onState: (s: BattleState) => void }) {
@@ -170,8 +167,7 @@ describe('Interactive BattleScreen Critical Journeys (Real UI + Canvas)', () => 
   });
 
   it('ranged move-and-shoot: hovering a green tile renders cursor attack range & sightlines, moving keeps unit ready, and clicking fires from afar with combat-triangle + cover preview', () => {
-    const camp = loadBandos();
-    const base = createBattleState(camp, camp.missions[0]);
+    const base = createBattleState(BANDOS, BANDOS.missions[0]);
     const terrain = new Array<number>(base.w * base.h).fill(TERRAIN.OPEN);
     terrain[4 * base.w + 7] = TERRAIN.TOWER; // +35% cover for enemy Mage!
 
@@ -219,8 +215,7 @@ describe('Interactive BattleScreen Critical Journeys (Real UI + Canvas)', () => 
   });
 
   it('portal rank-up & immediate walk: locks Rank 2 until Rank 1 summoned, unlocks Rank 2 after Rank Up, and lets freshly summoned unit walk immediately on the canvas', () => {
-    const camp = loadBandos();
-    const base = createBattleState(camp, camp.missions[0], [0, 8, 16]);
+    const base = createBattleState(BANDOS, BANDOS.missions[0], [0, 8, 16]);
     const terrain = new Array<number>(base.w * base.h).fill(TERRAIN.OPEN);
     const owners = new Array<number>(base.w * base.h).fill(-1);
     terrain[3 * base.w + 3] = TERRAIN.PORTAL;
@@ -270,8 +265,7 @@ describe('Interactive BattleScreen Critical Journeys (Real UI + Canvas)', () => 
   });
 
   it('structure capture increases live HUD Mana/turn and enemy turn locks player controls until YOUR TURN returns', () => {
-    const camp = loadBandos();
-    const base = createBattleState(camp, camp.missions[0]);
+    const base = createBattleState(BANDOS, BANDOS.missions[0]);
     const terrain = new Array<number>(base.w * base.h).fill(TERRAIN.OPEN);
     const owners = new Array<number>(base.w * base.h).fill(-1);
     terrain[4 * base.w + 4] = TERRAIN.VILLAGE; // 10 HP, +25★/turn
@@ -325,8 +319,7 @@ describe('Interactive BattleScreen Critical Journeys (Real UI + Canvas)', () => 
   });
 
   it('shows Move+Attack combat preview on enemy hover and preserves P0 treasury income during Enemy Turn', () => {
-    const camp = loadBandos();
-    const base = createBattleState(camp, camp.missions[0]);
+    const base = createBattleState(BANDOS, BANDOS.missions[0]);
     const terrain = new Array<number>(base.w * base.h).fill(TERRAIN.OPEN);
     const owners = new Array<number>(base.w * base.h).fill(-1);
     terrain[1 * base.w + 1] = TERRAIN.TEMPLE;
@@ -357,8 +350,7 @@ describe('Interactive BattleScreen Critical Journeys (Real UI + Canvas)', () => 
   });
 
   it('clicking an enemy unit previews its next-turn move/attack threat zone and VIP Boss fights back on its turn', () => {
-    const camp = loadBandos();
-    const base = createBattleState(camp, camp.missions[0]);
+    const base = createBattleState(BANDOS, BANDOS.missions[0]);
     const initial: BattleState = {
       ...base,
       terrain: new Array<number>(base.w * base.h).fill(TERRAIN.OPEN),
@@ -390,94 +382,42 @@ describe('Interactive BattleScreen Critical Journeys (Real UI + Canvas)', () => 
     expect(latest.units.find((u) => u.uid === 1)!.hp).toBeLessThan(25);
   });
 
-  it('Equipment Drawer opens from top bar, shows categories/descriptions/turn-locks, casts self-target Mana Burst, targets & casts Strength M and Spiritual Shield, and shows UnitCard Druid buff & multi-faction strip', () => {
-    const camp = loadBandos();
-    const base = createBattleState(camp, camp.missions[0], [8, 52], [9, 15, 25]);
-    const initial: BattleState = {
+  it('reachable blue tile behind another unit is clickable to move, while clicking the other unit tile selects it', () => {
+    const base = createBattleState(BANDOS, BANDOS.missions[0], [UNIT_ID.PALADIN, UNIT_ID.GOBLIN], [29, 9]);
+    const state: BattleState = {
       ...base,
-      turn: 1,
-      numPlayers: 3,
-      teams: [0, 1, 0],
-      factionNames: { 0: 'Bandos', 1: 'Saradomin', 2: 'Allied Goblins' },
-      terrain: new Array<number>(base.w * base.h).fill(TERRAIN.OPEN),
-      owners: new Array<number>(base.w * base.h).fill(-1),
-      gold: [100, 100, 100],
+      w: 10,
+      h: 10,
+      terrain: new Array<number>(100).fill(TERRAIN.OPEN),
+      owners: new Array<number>(100).fill(-1),
+      gold: [300, 300],
+      selectedUid: 1,
       units: [
-        { uid: 1, defId: 8, owner: 0, x: 4, y: 4, hp: 10, maxHp: 10, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
-        { uid: 2, defId: 52, owner: 1, x: 9, y: 9, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
-        { uid: 3, defId: 52, owner: 2, x: 2, y: 2, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        { uid: 1, defId: UNIT_ID.PALADIN, owner: 0, x: 4, y: 4, hp: 10, maxHp: 10, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        { uid: 2, defId: UNIT_ID.MONK, owner: 0, x: 5, y: 4, hp: 10, maxHp: 10, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        { uid: 3, defId: UNIT_ID.GOBLIN, owner: 1, x: 9, y: 9, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
       ],
     };
-    let latest = initial;
-    render(<BattleHarness initial={initial} onState={(s) => { latest = s; }} />);
-    const canvas = screen.getByLabelText('Armies of Gielinor tactical battlefield') as HTMLCanvasElement;
+    const cam = createInitialCamera(state.w, state.h, VIEW_W, VIEW_H, { x: 5, y: 4 });
+    // Empty reachable tile (6,3) directly behind the Monk at (5,4) -> not blocked by Monk's sprite
+    const behindPt = tileToScreen(6, 3, cam, VIEW_W, VIEW_H);
+    const pickedBehind = pickTileOrUnitAtScreen(state, behindPt.sx, behindPt.sy, cam, VIEW_W, VIEW_H);
+    expect(pickedBehind).toEqual({ tx: 6, ty: 3 });
 
-    // Multi-faction strip shows all 3 factions + ALLY badge for P2
-    expect(screen.getByRole('region', { name: 'Factions' })).toBeInTheDocument();
-    expect(screen.getByText('ALLY')).toBeInTheDocument();
+    // Clicking the Monk's own tile (5,4) selects the Monk without moving the Paladin
+    const monkPt = tileToScreen(5, 4, cam, VIEW_W, VIEW_H);
+    const pickedAlly = pickTileOrUnitAtScreen(state, monkPt.sx, monkPt.sy, cam, VIEW_W, VIEW_H);
+    expect(pickedAlly).toEqual({ tx: 5, ty: 4 });
+    const afterAllyClick = selectTile(state, pickedAlly.tx, pickedAlly.ty);
+    expect(afterAllyClick.selectedUid).toBe(2);
+    expect(afterAllyClick.units.find((u) => u.uid === 1)?.moved).toBe(false);
 
-    // Drawer is closed by default; clicking Equipment toggle opens it
-    expect(screen.queryByRole('dialog', { name: /Tactical Equipment/i })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Equipment/i }));
-    expect(screen.getByRole('dialog', { name: /Tactical Equipment/i })).toBeInTheDocument();
-    expect(screen.getByText('0 ready / 3 total')).toBeInTheDocument();
-
-    // Verify full readable descriptions, Turn 2+ lock pills, and category filtering
-    expect(screen.getByText(/Channel \+200★ Mana immediately\./i)).toBeInTheDocument();
-    expect(screen.getByText(/Grants \+5 bonus strength/i)).toBeInTheDocument();
-    expect(screen.getAllByText('Turn 2+')).toHaveLength(3);
-    expect(screen.getByRole('button', { name: /Mana Burst/i })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /Strength M/i })).toBeDisabled();
-
-    fireEvent.click(screen.getByRole('tab', { name: /Potions/i }));
-    expect(screen.queryByRole('button', { name: /Mana Burst/i })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Strength M/i })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', { name: /All/i }));
-
-    // Escape closes the drawer
-    fireEvent.keyDown(window, { key: 'Escape' });
-    expect(screen.queryByRole('dialog', { name: /Tactical Equipment/i })).not.toBeInTheDocument();
-
-    // Advance to Turn 2 -> Equipment toggle shows 3 ready & items unlock!
-    fireEvent.click(screen.getByRole('button', { name: /END TURN/i }));
-    act(() => { vi.advanceTimersByTime(5000); });
-    expect(latest.turn).toBe(2);
-    expect(screen.getByRole('button', { name: /Equipment\s*3/i })).toBeInTheDocument();
-
-    // Open drawer and cast self-target Mana Burst -> channels +200 Mana, marks Used, and auto-closes drawer!
-    fireEvent.click(screen.getByRole('button', { name: /Equipment/i }));
-    const goldBefore = latest.gold[0];
-    fireEvent.click(screen.getByRole('button', { name: /Mana Burst/i }));
-    expect(latest.gold[0]).toBe(goldBefore + 200);
-    expect(latest.usedEquipment).toContain(9);
-    expect(screen.queryByRole('dialog', { name: /Tactical Equipment/i })).not.toBeInTheDocument();
-
-    // Re-open drawer -> Mana Burst is Used & disabled; clicking Strength M auto-closes & enters targeting mode
-    fireEvent.click(screen.getByRole('button', { name: /Equipment/i }));
-    expect(screen.getByRole('button', { name: /Mana Burst/i })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: /Strength M/i }));
-    expect(screen.queryByRole('dialog', { name: /Tactical Equipment/i })).not.toBeInTheDocument();
-    expect(latest.selectedEquipmentId).toBe(15);
-    expect(screen.getByText(/Casting/i)).toBeInTheDocument();
-    fireEvent.keyDown(window, { key: 'Escape' });
-    expect(latest.selectedEquipmentId).toBeNull();
-
-    // Re-open drawer, select Strength M, and cast onto Paladin at (4,4) -> +5 Druid buff!
-    fireEvent.click(screen.getByRole('button', { name: /Equipment/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Strength M/i }));
-    clickTile(canvas, initial, 4, 4);
-    expect(latest.usedEquipment).toContain(15);
-    expect(latest.units.find((u) => u.uid === 1)?.druidBuff).toBe(5);
-
-    // Re-open drawer, select Spiritual Shield, and cast onto Paladin at (4,4) -> Shielded!
-    fireEvent.click(screen.getByRole('button', { name: /Equipment/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Spiritual Shield/i }));
-    clickTile(canvas, initial, 4, 4);
-    expect(latest.units.find((u) => u.uid === 1)?.shielded).toBe(true);
-
-    clickTile(canvas, initial, 4, 4);
-    expect(screen.getByText(/Strength: 10\/10/i)).toBeInTheDocument();
-    expect(screen.getByText(/\(\+5 Druid\)/i)).toBeInTheDocument();
-    expect(screen.getByText('Shielded')).toBeInTheDocument();
+    // Clicking the selected Paladin's own tile (4,4) deselects it without moving
+    const palPt = tileToScreen(4, 4, cam, VIEW_W, VIEW_H);
+    const pickedSelf = pickTileOrUnitAtScreen(state, palPt.sx, palPt.sy, cam, VIEW_W, VIEW_H);
+    expect(pickedSelf).toEqual({ tx: 4, ty: 4 });
+    const afterSelfClick = selectTile(state, pickedSelf.tx, pickedSelf.ty);
+    expect(afterSelfClick.selectedUid).toBeNull();
+    expect(afterSelfClick.units.find((u) => u.uid === 1)?.moved).toBe(false);
   });
 });

@@ -1,22 +1,19 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import bandosRaw from '../../../../public/data/campaign-bandos.json';
 import { UNIT_ID } from '@/domain/constants';
 import { TERRAIN } from '@/domain/terrain';
 import type { BattleState, CampaignData, UnitInstance } from '@/domain/types';
 import { UNIT_FLAGS } from '@/domain/units';
 import { createBattleState } from '@/features/battle/engine';
+import { executeAiTurnActions } from './ai';
 import {
   buildEnemyStrikeEnvelopes,
-  executeAiTurnActions,
   findThreatenedStructures,
   predictNextTurnDamage,
-  TRAINED_WEIGHTS,
-} from '@/features/battle/ai';
+} from './predictor';
+import { TRAINED_WEIGHTS } from './weights';
 
-const BANDOS = JSON.parse(
-  fs.readFileSync(path.resolve('public/data/campaign-bandos.json'), 'utf8'),
-) as CampaignData;
+const BANDOS = bandosRaw as unknown as CampaignData;
 
 function makeUnit(
   uid: number, defId: number, owner: number, x: number, y: number, hp: number, flags = 0,

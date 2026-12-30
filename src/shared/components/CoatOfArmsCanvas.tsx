@@ -1,3 +1,4 @@
+// Shared canvas component rendering a player's custom Coat of Arms heraldic shield.
 import { useEffect, useRef } from 'react';
 import { drawCoatOfArms, type CoatOfArmsConfig } from '@/domain/heraldry';
 

@@ -1,10 +1,22 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import bandosRaw from '../../../public/data/campaign-bandos.json';
 import saradominRaw from '../../../public/data/campaign-saradomin.json';
 import zamorakRaw from '../../../public/data/campaign-zamorak.json';
 import { UNIT_ID } from '@/domain/constants';
 import type { CampaignData, CampaignProgress } from '@/domain/types';
-import { getEffectiveMissionUnlocks, isMissionUnlocked } from './save';
+import { createBattleState } from '@/features/battle/engine';
+import { loadProfile, resetAllProgress, saveProfile } from './profile';
+import {
+  getCampaignProgress,
+  getEffectiveMissionUnlocks,
+  isMissionUnlocked,
+  loadProgressStore,
+  loadQuickBattle,
+  recordMissionVictory,
+  saveQuickBattle,
+} from './save';
 
+const BANDOS = bandosRaw as unknown as CampaignData;
 const ZAMORAK = zamorakRaw as unknown as CampaignData;
 const SARADOMIN = saradominRaw as unknown as CampaignData;
 
@@ -72,5 +84,56 @@ describe('Campaign skip-ahead minimum viable unlocks', () => {
     expect(flightSkip.isSkipped).toBe(true);
     expect(flightSkip.unlockedUnits).toContain(UNIT_ID.PALADIN);
     expect(flightSkip.unlockedTrinkets.length).toBeGreaterThan(0);
+  });
+});
+
+describe('save.ts and profile.ts persistence', () => {
+  beforeEach(() => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => { store.set(k, String(v)); },
+      removeItem: (k: string) => { store.delete(k); },
+      clear: () => { store.clear(); },
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('save.ts and profile.ts persist quicksaves, award medals, recover from corrupt JSON, and reset cleanly', () => {
+    localStorage.setItem('aog_progress_v2', '{corrupt-json');
+    localStorage.setItem('aog_profile_v2', '{corrupt-json');
+    expect(loadProgressStore()).toEqual({});
+    expect(loadProfile().commanderName).toBe('Commander');
+
+    const camp = BANDOS;
+    const mission = camp.missions[0];
+    const battle = createBattleState(camp, mission);
+    saveQuickBattle(battle);
+    expect(loadQuickBattle()?.missionName).toBe(mission.name);
+
+    const store = recordMissionVictory(camp, mission, { ...battle, turn: 2, damageTaken: 0, status: 'victory' });
+    const prog = getCampaignProgress(store, camp.id, camp.godId, camp.missions);
+    expect(prog.completedMissionIds).toContain(mission.id);
+    expect(prog.medals[mission.id]).toBe('gold');
+
+    // Stale/unearned trinkets injected in localStorage must NOT leak into campaign progress
+    const pollutedStore = {
+      ...store,
+      [camp.id]: { ...store[camp.id], unlockedTrinketIds: [114, 52, mission.trinket] },
+    };
+    const cleaned = getCampaignProgress(pollutedStore, camp.id, camp.godId, camp.missions);
+    expect(cleaned.unlockedTrinketIds).toEqual(mission.trinket >= 0 ? [mission.trinket] : []);
+
+    const custom = { ...loadProfile(), commanderName: 'Graardor' };
+    saveProfile(custom);
+    expect(loadProfile().commanderName).toBe('Graardor');
+
+    const fresh = resetAllProgress();
+    expect(fresh.commanderName).toBe('Commander');
+    expect(loadProgressStore()).toEqual({});
+    expect(loadQuickBattle()).toBeNull();
   });
 });

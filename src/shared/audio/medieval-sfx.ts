@@ -1,4 +1,5 @@
-import type { SfxName } from './sound';
+// Procedural Web Audio API synthesizer for medieval UI and combat sound effects.
+import type { SfxName } from './sfx-types';
 
 function makeNoiseBuffer(ctx: AudioContext, durationSec: number): AudioBuffer {
   const len = Math.max(1, Math.floor(ctx.sampleRate * durationSec));

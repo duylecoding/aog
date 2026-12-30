@@ -1,0 +1,147 @@
+.centerHub {
+  position: relative;
+  width: 41%;
+  height: 41%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, rgba(28, 36, 54, 0.97) 0%, rgba(12, 15, 22, 0.99) 85%);
+  border: 2px solid var(--border-gold);
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.85), inset 0 0 22px rgba(76, 175, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.8rem;
+  z-index: 1;
+}
+
+.hubIdle,
+.hubDetail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  width: 100%;
+}
+
+.portalOrb {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #b2f0ff 0%, #3a8ee6 54%, #19305e 100%);
+  border: 1.5px solid var(--border-gold-bright);
+  box-shadow: 0 0 16px rgba(76, 175, 255, 0.65);
+  margin-bottom: 0.15rem;
+}
+
+.hubTitle {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-gold);
+  letter-spacing: 0.04em;
+}
+
+.hubGold {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #ffe28a;
+}
+
+.hubRank {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.hubHint {
+  font-size: 0.66rem;
+  color: var(--text-secondary);
+  opacity: 0.85;
+  margin-top: 0.15rem;
+}
+
+.hubWarn {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #ff9c9c;
+  margin-top: 0.15rem;
+}
+
+.hubFaction {
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.hubName {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.hubCost {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-gold);
+}
+
+.costShort {
+  color: var(--accent-crimson);
+  border-color: rgba(224, 79, 79, 0.65);
+}
+
+.hubStats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.28rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.hubBadges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.24rem;
+  margin-top: 0.1rem;
+}
+
+.capChip,
+.rankUpChip,
+.lockChip {
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 0.08rem 0.36rem;
+  border-radius: 999px;
+}
+
+.capChip {
+  background: rgba(245, 184, 61, 0.2);
+  color: #ffd875;
+  border: 1px solid rgba(245, 184, 61, 0.4);
+}
+
+.rankUpChip {
+  background: rgba(60, 212, 120, 0.18);
+  color: var(--accent-emerald);
+  border: 1px solid rgba(60, 212, 120, 0.45);
+}
+
+.lockChip {
+  background: rgba(224, 79, 79, 0.18);
+  color: #ff9c9c;
+  border: 1px solid rgba(224, 79, 79, 0.45);
+}
+
+.hubAbility {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--accent-sky);
+  margin-top: 0.1rem;
+}
