@@ -49,7 +49,7 @@ export const TERRAIN_NAMES: Record<number, string> = {
 
 // Lower = stronger defense (Villages/Portals +25% def, Watchtowers/Temples +35% def, Mountains +40% def)
 export const TERRAIN_DAMAGE_PCT = [
-  100, 100, 60, 80, 90, 90, 100, 75, 75, 65, 100, 85, 90, 100, 65, 90,
+  100, 100, 60, 80, 90, 90, 100, 75, 75, 65, 100, 85, 100, 100, 65, 90,
 ];
 
 // Movement cost per tile (budget = unit.speed * 3); -1 = impassable

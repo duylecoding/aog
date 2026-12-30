@@ -25,6 +25,12 @@ export function validateMap(map, mission = {}) {
       if (t.own === 0) { player0Portals++; startSeeds.push([x, y]); }
       else if (t.own > 0) { enemyPortals++; enemyTargets.push([x, y]); }
     }
+    if (t.type === TERRAIN.TOWER && x + 1 < map.w && y - 1 >= 0) {
+      const behind = map.tiles[(y - 1) * map.w + (x + 1)].type;
+      if (behind === TERRAIN.WALL || behind === TERRAIN.DESTROYED_WALL) {
+        errors.push(`Watchtower at (${x},${y}) sits directly in front of Wall at (${x + 1},${y - 1}) in isometric projection`);
+      }
+    }
     if (t.unit) {
       if (t.unit.x !== x || t.unit.y !== y) {
         errors.push(`Unit at tile (${x},${y}) has mismatched unit coords (${t.unit.x},${t.unit.y})`);

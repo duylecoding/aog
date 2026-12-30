@@ -109,15 +109,15 @@ export function buildAct3Missions() {
       [30, 7, 'P'],  // Zamorakian Citadel Portal
       [26, 6, 'A'],  // Forinthry Citadel
       [13, 16, '='], [25, 17, '='],
-      [18, 13, 'O'], [25, 13, 'O'], [21, 18, 'O'],
+      [18, 14, 'O'], [25, 14, 'O'], [21, 18, 'O'],
       [7, 23, 'V'], [15, 23, 'V'], [18, 21, 'V'], [26, 21, 'V'],
       [9, 19, 'V'], [11, 11, 'V'], [20, 8, 'V'], [28, 9, 'V'],
       [23, 5, 'V'], [32, 14, 'V'],
     ]);
     drawRoad(c, [[7, 23], [10, 22], [15, 23], [18, 21], [26, 21]]);
     drawRoad(c, [[10, 22], [9, 19], [13, 16], [11, 11], [13, 8], [16, 8], [20, 8], [26, 6], [30, 7]]);
-    drawRoad(c, [[18, 21], [21, 18], [25, 17], [25, 13], [27, 12], [28, 9], [30, 7]]);
-    drawRoad(c, [[18, 13], [20, 12], [20, 8]]);
+    drawRoad(c, [[18, 21], [21, 18], [25, 17], [25, 14], [27, 12], [28, 9], [30, 7]]);
+    drawRoad(c, [[18, 14], [20, 12], [20, 8]]);
     return {
       meta: {
         id: 4, mid: 4, name: 'The Sundered Wall', df: 4, w: 38, h: 26, mpt: THEMES.BURNT, mpsz: 0, pos: 0, flg: 0,
@@ -152,8 +152,8 @@ export function buildAct3Missions() {
           { x: 29, y: 7,  c: UNIT.NECROMANCER, o: 1 },
           { x: 18, y: 9,  c: UNIT.BLACK_DEMON, o: 1, guard: true },
           { x: 19, y: 6,  c: UNIT.VYREWATCH, o: 1 },
-          { x: 18, y: 13, c: UNIT.ZAM_MAGE, o: 1, guard: true },
-          { x: 25, y: 13, c: UNIT.ZAM_MAGE, o: 1, guard: true },
+          { x: 18, y: 14, c: UNIT.ZAM_MAGE, o: 1, guard: true },
+          { x: 25, y: 14, c: UNIT.ZAM_MAGE, o: 1, guard: true },
           { x: 21, y: 18, c: UNIT.ZAM_RANGER, o: 1, guard: true },
           { x: 20, y: 11, c: UNIT.ZAM_RANGER, o: 1, guard: true },
           { x: 17, y: 8,  c: UNIT.BLACK_KNIGHT, o: 1, guard: true },
@@ -383,7 +383,7 @@ export function buildAct3Missions() {
       [20, 29, 'A'], // South Vault (Pyrelord)
       // Bridges & Arena Watchtowers
       [11, 14, '='], [28, 14, '='],
-      [15, 13, 'O'], [25, 13, 'O'], [15, 20, 'O'], [25, 20, 'O'],
+      [15, 13, 'O'], [25, 13, 'O'], [14, 21, 'O'], [25, 20, 'O'],
       // Valley & road Villages
       [5, 25, 'V'], [11, 29, 'V'], [13, 25, 'V'],
       [5, 8, 'V'],  [11, 4, 'V'],  [13, 8, 'V'],
@@ -391,7 +391,7 @@ export function buildAct3Missions() {
       [34, 25, 'V'], [28, 29, 'V'], [26, 25, 'V'],
       [13, 17, 'V'], [27, 17, 'V'], [20, 10, 'V'], [20, 23, 'V'],
     ]);
-    drawRoad(c, [[8, 27], [13, 25], [15, 20], [16, 16], [20, 16]]);
+    drawRoad(c, [[8, 27], [13, 25], [14, 21], [16, 16], [20, 16]]);
     drawRoad(c, [[8, 6], [13, 8], [15, 13], [16, 16]]);
     drawRoad(c, [[31, 6], [26, 8], [25, 13], [24, 17], [20, 16]]);
     drawRoad(c, [[31, 27], [26, 25], [25, 20], [24, 17]]);

@@ -1,5 +1,5 @@
 // Board ground pass (border slabs + isometric ground tiles) and Pass 4 structure/smoke overlays.
-import { getStructureMaxHp } from '@/domain/terrain';
+import { getStructureMaxHp, TERRAIN } from '@/domain/terrain';
 import type { BattleState } from '@/domain/types';
 import { areAllies, getObjectiveStructureTiles, isUnitOccupyingCapturable } from '../engine';
 import { tileToScreen, traceDiamond, type Camera } from './iso';
@@ -92,19 +92,23 @@ export function drawStructurePass4Overlays(
       );
     }
   }
+  const occupiedTiles = new Set(state.units.filter((u) => u.hp > 0).map((u) => u.y * state.w + u.x));
   for (const idx of getObjectiveStructureTiles(state)) {
     if (visibility && visibility[idx] === 0) continue;
     const { sx, sy } = tileToScreen(idx % state.w, Math.floor(idx / state.w), cam, width, height);
     const bob = Math.sin(timeSec * 4.5 + idx) * 3 * cam.zoom;
+    const isTower = state.terrain[idx] === TERRAIN.TOWER;
+    const isOccupied = occupiedTiles.has(idx);
+    const starLift = isTower ? (isOccupied ? 4.45 : 2.85) : (isOccupied ? 3.15 : 2.15);
     ctx.save();
     ctx.font = `800 ${Math.max(12, Math.round(14 * cam.zoom))}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
     ctx.strokeStyle = 'rgba(0,0,0,0.9)';
     ctx.lineWidth = 3;
-    ctx.strokeText('★', sx, sy - hh * 2.15 + bob);
+    ctx.strokeText('★', sx, sy - hh * starLift + bob);
     ctx.fillStyle = '#ffe066';
-    ctx.fillText('★', sx, sy - hh * 2.15 + bob);
+    ctx.fillText('★', sx, sy - hh * starLift + bob);
     ctx.restore();
   }
   const drawnCaptureIdx = new Set<number>();

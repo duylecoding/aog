@@ -52,7 +52,7 @@ const UNIT_SPRITE_TUNE: Record<number, { scale: number; footDrop: number }> = {
 };
 
 export function getTerrainStandOffset(terrainType: number, hh: number): number {
-  return terrainType === TERRAIN.TOWER ? -hh * 1.78 : 0;
+  return terrainType === TERRAIN.TOWER ? -hh * 1.56 : 0;
 }
 
 export function getUnitSpriteSizeScale(defId: number, defSize: number, isBoss: boolean): number {

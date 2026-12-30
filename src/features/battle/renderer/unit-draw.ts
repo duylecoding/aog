@@ -79,7 +79,7 @@ export function drawUnit(
   // Keep spent units clearly readable (never ghosted out), and keep actively capturing units crisp!
   if (isSpent) ctx.globalAlpha = isCapturing ? 0.96 : 0.84;
 
-  const towerShadowScale = onTower ? 0.84 : 1;
+  const towerShadowScale = onTower ? 0.66 : 1;
   const shadowScale = (isFlying ? 0.82 - (hoverLift / Math.max(1, hh)) * 0.15 : 1) * towerShadowScale;
   ctx.beginPath();
   ctx.ellipse(cx + lungeX * 0.5, footY + lungeY * 0.5, baseR * 1.16 * shadowScale, baseR * 0.52 * shadowScale, 0, 0, Math.PI * 2);

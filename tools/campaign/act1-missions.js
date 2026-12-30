@@ -302,20 +302,20 @@ export function buildAct1Missions() {
     // Wooded glade pockets inside the crescent
     c.blob(12, 7, 2.5, 1.5, 'T').blob(13, 13, 2.5, 1.5, 'T').blob(25, 8, 2, 1.5, 'T').blob(26, 14, 2, 1.5, 'T');
 
-    // Curved Elven timber-and-stone barricade at x=21 with 3 gated lanes
+    // Curved Elven timber-and-stone barricade at x=21 with 3 wide road gates
     for (let y = 0; y < 22; y++) {
       if (c.get(21, y) !== '^') c.set(21, y, '#');
     }
     stampTiles(c, [
-      [21, 7, 'x'], [21, 10, ':'], [21, 11, ':'], [21, 14, 'x'],
+      [21, 6, ':'], [21, 7, ':'], [21, 10, ':'], [21, 11, ':'], [21, 14, ':'], [21, 15, ':'],
       [3, 12, 'P'], [30, 12, 'P'],
-      [20, 7, 'O'], [22, 10, 'O'], [20, 14, 'O'],
+      [18, 7, 'O'], [23, 10, 'O'], [18, 14, 'O'],
       [5, 10, 'V'], [6, 15, 'V'], [10, 9, 'V'], [11, 13, 'V'],
-      [16, 7, 'V'], [16, 13, 'V'], [26, 10, 'V'], [27, 14, 'V'],
+      [15, 7, 'V'], [15, 13, 'V'], [26, 10, 'V'], [27, 14, 'V'],
     ]);
-    drawRoad(c, [[3, 12], [5, 10], [10, 9], [16, 7], [20, 7], [21, 7], [26, 10], [30, 12]]);
-    drawRoad(c, [[3, 12], [11, 13], [21, 10], [22, 10], [26, 10]]);
-    drawRoad(c, [[6, 15], [11, 13], [16, 13], [20, 14], [21, 14], [27, 14], [30, 12]]);
+    drawRoad(c, [[3, 12], [5, 10], [10, 9], [15, 7], [18, 7], [21, 7], [26, 10], [30, 12]]);
+    drawRoad(c, [[3, 12], [11, 13], [21, 10], [23, 10], [26, 10]]);
+    drawRoad(c, [[6, 15], [11, 13], [15, 13], [18, 14], [21, 14], [27, 14], [30, 12]]);
 
     return {
       meta: {
@@ -328,12 +328,12 @@ export function buildAct1Missions() {
         name: 'Volley of the Glade', w: 34, h: 22, theme: THEMES.PLAINS, rows: c.rows(),
         owners: [
           { x: 3, y: 12, own: 0 }, { x: 5, y: 10, own: 0 }, { x: 6, y: 15, own: 0 },
-          { x: 30, y: 12, own: 1 }, { x: 22, y: 10, own: 1 },
+          { x: 30, y: 12, own: 1 }, { x: 23, y: 10, own: 1 },
         ],
         mods: [
-          { x: 20, y: 7, name: 'North Glade Tower', ownr: -1, objective: true },
-          { x: 22, y: 10, name: 'Center Gate Tower', ownr: 1, objective: true },
-          { x: 20, y: 14, name: 'South Glade Tower', ownr: -1, objective: true },
+          { x: 18, y: 7, name: 'North Glade Tower', ownr: -1, objective: true },
+          { x: 23, y: 10, name: 'Center Gate Tower', ownr: 1, objective: true },
+          { x: 18, y: 14, name: 'South Glade Tower', ownr: -1, objective: true },
         ],
         units: [
           // Wounded frontline Jogre/Ogre near glade treeline + 2 Ogre Shamans + 1 Barbarian (5 units)
@@ -343,9 +343,9 @@ export function buildAct1Missions() {
           { x: 8,  y: 12, c: UNIT.OGRE_SHAMAN, o: 0 },
           { x: 7,  y: 13, c: UNIT.BARBARIAN, o: 0 },
           // GUARD Elven Archers + Falcon + Pikemen + Barbarian (6 units)
-          { x: 20, y: 7,  c: UNIT.ELF_ARCHER, o: 1, guard: true },
-          { x: 22, y: 10, c: UNIT.ELF_ARCHER, o: 1, nm: 'Captain Arianwyn', str: 24, guard: true },
-          { x: 20, y: 14, c: UNIT.ELF_ARCHER, o: 1, guard: true },
+          { x: 18, y: 7,  c: UNIT.ELF_ARCHER, o: 1, guard: true },
+          { x: 23, y: 10, c: UNIT.ELF_ARCHER, o: 1, nm: 'Captain Arianwyn', str: 24, guard: true },
+          { x: 18, y: 14, c: UNIT.ELF_ARCHER, o: 1, guard: true },
           { x: 15, y: 8,  c: UNIT.FALCON, o: 1 },
           { x: 21, y: 11, c: UNIT.ELF_PIKEMEN, o: 1 },
           { x: 26, y: 12, c: UNIT.BARBARIAN, o: 1 },

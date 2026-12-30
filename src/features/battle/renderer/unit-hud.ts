@@ -73,7 +73,7 @@ export function drawUnitHud(
     ctx.font = `700 ${Math.max(9, Math.round(hw * 0.34))}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
-    ctx.fillText('🛡', cx + baseR * 0.72, topMarkerY + hh * 0.6);
+    ctx.fillText('🛡', cx + baseR * 0.52, topMarkerY + hh * 0.25);
   }
 
   const barW = Math.max(24, hw * 0.88);
