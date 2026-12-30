@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { TERRAIN } from '@/domain/terrain';
+import { getUnitDef, ROLES } from '@/domain/units';
 import { createBattleState, selectTile } from '@/features/battle/engine';
 import { computeWalkingGrid, coordKey, manhattan, reconstructPath } from '@/features/battle/engine';
 import type { CampaignData } from '@/domain/types';
@@ -17,30 +18,30 @@ describe('Walking Grid & Pathfinding', () => {
     const tribal = camp.missions.find((m) => m.name === 'Tribal Reckoning')!;
     const state = createBattleState(camp, tribal);
 
-    const hob = state.units.find((u) => u.owner === 0 && u.defId === 57)!;
-    expect(hob.x).toBeGreaterThan(0);
-    expect(hob.y).toBeGreaterThan(10);
+    const meleeUnit = state.units.find((u) => u.owner === 0 && getUnitDef(u.defId).role === ROLES.MELEE)!;
+    expect(meleeUnit.x).toBeGreaterThan(0);
+    expect(meleeUnit.y).toBeGreaterThan(10);
 
-    const selected = selectTile(state, hob.x, hob.y);
-    expect(selected.selectedUid).toBe(hob.uid);
+    const selected = selectTile(state, meleeUnit.x, meleeUnit.y);
+    expect(selected.selectedUid).toBe(meleeUnit.uid);
 
-    const grid = computeWalkingGrid(selected, hob);
-    expect(grid.costs.size).toBeGreaterThan(10);
+    const grid = computeWalkingGrid(selected, meleeUnit);
+    expect(grid.costs.size).toBeGreaterThan(8);
 
     // Every tile in the walking grid must be within speed range of the unit's OWN position, NOT (0,0)!
     for (const key of grid.costs.keys()) {
       const [x, y] = key.split(',').map(Number);
-      expect(manhattan(hob.x, hob.y, x, y)).toBeLessThanOrEqual(8);
-      expect(manhattan(hob.x, hob.y, x, y)).toBeGreaterThan(0);
+      expect(manhattan(meleeUnit.x, meleeUnit.y, x, y)).toBeLessThanOrEqual(8);
+      expect(manhattan(meleeUnit.x, meleeUnit.y, x, y)).toBeGreaterThan(0);
     }
     expect(grid.costs.has(coordKey(0, 0))).toBe(false);
-    expect(grid.costs.has(coordKey(hob.x, hob.y))).toBe(false);
+    expect(grid.costs.has(coordKey(meleeUnit.x, meleeUnit.y))).toBe(false);
 
     // Reconstructed path starts at unit position and ends at destination
     const [destKey] = [...grid.costs.keys()];
     const [dx, dy] = destKey.split(',').map(Number);
     const route = reconstructPath(grid, dx, dy);
-    expect(route[0]).toEqual({ x: hob.x, y: hob.y });
+    expect(route[0]).toEqual({ x: meleeUnit.x, y: meleeUnit.y });
     expect(route[route.length - 1]).toEqual({ x: dx, y: dy });
   });
 
@@ -69,14 +70,14 @@ describe('Walking Grid & Pathfinding', () => {
     expect(bridge).not.toBeNull();
     expect(river).not.toBeNull();
 
-    const hob = state.units.find((u) => u.owner === 0 && u.defId === 57)!;
+    const meleeUnit = state.units.find((u) => u.owner === 0 && getUnitDef(u.defId).role === ROLES.MELEE)!;
     const positioned = {
       ...state,
-      units: state.units.map((u) => (u.uid === hob.uid ? { ...u, x: stand!.x, y: stand!.y } : u)),
+      units: state.units.map((u) => (u.uid === meleeUnit.uid ? { ...u, x: stand!.x, y: stand!.y } : u)),
     };
-    const updatedHob = positioned.units.find((u) => u.uid === hob.uid)!;
+    const updatedUnit = positioned.units.find((u) => u.uid === meleeUnit.uid)!;
 
-    const grid = computeWalkingGrid(positioned, updatedHob);
+    const grid = computeWalkingGrid(positioned, updatedUnit);
     expect(grid.costs.has(coordKey(bridge!.x, bridge!.y))).toBe(true); // bridge walkable
     expect(grid.costs.has(coordKey(river!.x, river!.y))).toBe(false);  // river blocked
   });

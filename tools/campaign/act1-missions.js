@@ -62,20 +62,18 @@ export function buildAct1Missions() {
           { x: 24, y: 3, name: 'Rebel Camp', ownr: 1 },
         ],
         units: [
-          // Wounded frontline Goblins holding the forward ridge + support & raiders (8 units)
+          // 3 wounded frontline Goblins on the mid-ridge + High Priest on road + 2 Barbarians at southern road forks (6 units)
           { x: 9,  y: 12, c: UNIT.GOBLIN, o: 0, str: 3, max: 5 },
           { x: 10, y: 13, c: UNIT.GOBLIN, o: 0, str: 4, max: 5 },
           { x: 8,  y: 14, c: UNIT.GOBLIN, o: 0, str: 3, max: 5 },
-          { x: 7,  y: 14, c: UNIT.GOBLIN_PRIEST, o: 0 },
-          { x: 6,  y: 16, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 4,  y: 16, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 5,  y: 15, c: UNIT.BARBARIAN, o: 0 },
-          { x: 4,  y: 17, c: UNIT.BARBARIAN, o: 0 },
-          // Wartface & Bentnoze's entrenched rebels (6 units)
-          { x: 12, y: 7,  c: UNIT.OGRE, o: 1, nm: 'General Wartface', str: 20, guard: true },
-          { x: 22, y: 4,  c: UNIT.HOBGOBLIN, o: 1, nm: 'General Bentnoze', str: 16 },
-          { x: 18, y: 7,  c: UNIT.HOBGOBLIN, o: 1, guard: true },
-          { x: 15, y: 6,  c: UNIT.HOBGOBLIN, o: 1 },
+          { x: 6,  y: 16, c: UNIT.GOBLIN_PRIEST, o: 0 },
+          { x: 3,  y: 15, c: UNIT.BARBARIAN, o: 0 },
+          { x: 7,  y: 16, c: UNIT.BARBARIAN, o: 0 },
+          // Wartface & Bentnoze's entrenched goblin rebels (6 units)
+          { x: 12, y: 7,  c: UNIT.GOBLIN, o: 1, nm: 'General Wartface', str: 8, guard: true },
+          { x: 22, y: 4,  c: UNIT.GOBLIN, o: 1, nm: 'General Bentnoze', str: 10 },
+          { x: 15, y: 6,  c: UNIT.BARBARIAN, o: 1 },
+          { x: 18, y: 7,  c: UNIT.GOBLIN, o: 1, guard: true },
           { x: 16, y: 9,  c: UNIT.GOBLIN, o: 1 },
           { x: 21, y: 7,  c: UNIT.GOBLIN, o: 1 },
         ],
@@ -130,21 +128,17 @@ export function buildAct1Missions() {
           { x: 14, y: 14, name: 'South Marsh Ford', ownr: -1 },
         ],
         units: [
-          // 6 mobile Bandos raiders
-          { x: 22, y: 17, c: UNIT.OGRE, o: 0 },
-          { x: 21, y: 18, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 22, y: 18, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 20, y: 17, c: UNIT.BARBARIAN, o: 0 },
-          { x: 23, y: 16, c: UNIT.BARBARIAN, o: 0 },
-          { x: 22, y: 19, c: UNIT.GOBLIN_PRIEST, o: 0 },
-          // 7 entrenched swamp defenders
+          // 4 lean Bandos vanguard units staged toward both crossings
+          { x: 18, y: 17, c: UNIT.BARBARIAN, o: 0 },
+          { x: 16, y: 16, c: UNIT.BARBARIAN, o: 0 },
+          { x: 17, y: 13, c: UNIT.HOBGOBLIN, o: 0 },
+          { x: 19, y: 16, c: UNIT.GOBLIN, o: 0 },
+          // 5 entrenched swamp defenders
           { x: 5,  y: 5,  c: UNIT.JOGRE, o: 1, nm: 'Chieftain Grish', str: 24 },
           { x: 12, y: 6,  c: UNIT.OGRE, o: 1, guard: true },
           { x: 10, y: 12, c: UNIT.OGRE, o: 1, guard: true },
           { x: 11, y: 8,  c: UNIT.HOBGOBLIN, o: 1 },
-          { x: 9,  y: 11, c: UNIT.HOBGOBLIN, o: 1 },
           { x: 7,  y: 5,  c: UNIT.GOBLIN, o: 1 },
-          { x: 8,  y: 8,  c: UNIT.GOBLIN, o: 1 },
         ],
       }),
     };
@@ -195,24 +189,18 @@ export function buildAct1Missions() {
           { x: 15, y: 10, name: 'Gorge Switchback', ownr: -1 },
         ],
         units: [
-          // Bandos canyon assault squad: Hobgoblins + Barbarians + Ogre + Priest
-          { x: 25, y: 19, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 26, y: 19, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 25, y: 20, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 24, y: 19, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 26, y: 21, c: UNIT.BARBARIAN, o: 0 },
-          { x: 28, y: 19, c: UNIT.BARBARIAN, o: 0 },
-          { x: 27, y: 18, c: UNIT.OGRE, o: 0 },
-          { x: 26, y: 20, c: UNIT.GOBLIN_PRIEST, o: 0 },
-          // Cliff-perched Flyers + canyon defenders
+          // Lean Bandos canyon squad: 2 anti-air Hobgoblins + Priest behind cover + Barbarian near neutral village
+          { x: 18, y: 20, c: UNIT.HOBGOBLIN, o: 0 },
+          { x: 19, y: 19, c: UNIT.HOBGOBLIN, o: 0 },
+          { x: 23, y: 20, c: UNIT.GOBLIN_PRIEST, o: 0 },
+          { x: 21, y: 19, c: UNIT.BARBARIAN, o: 0 },
+          // Cliff-perched Flyers + fort guards & canyon Barbarian (7 units)
           { x: 8,  y: 2,  c: UNIT.AVIANSIE, o: 1, nm: 'Sky-Captain Kael', str: 28, objective: true },
           { x: 11, y: 9,  c: UNIT.AVIANSIE, o: 1 },
+          { x: 22, y: 8,  c: UNIT.AVIANSIE, o: 1 },
           { x: 20, y: 14, c: UNIT.OWL, o: 1 },
-          { x: 22, y: 8,  c: UNIT.OWL, o: 1 },
           { x: 14, y: 5,  c: UNIT.SARA_RANGER, o: 1, guard: true },
-          { x: 6,  y: 5,  c: UNIT.PALADIN, o: 1 },
-          { x: 9,  y: 5,  c: UNIT.PALADIN, o: 1 },
-          { x: 14, y: 12, c: UNIT.BARBARIAN, o: 1 },
+          { x: 6,  y: 5,  c: UNIT.PALADIN, o: 1, guard: true },
           { x: 15, y: 17, c: UNIT.BARBARIAN, o: 1 },
         ],
       }),
@@ -278,15 +266,13 @@ export function buildAct1Missions() {
           { x: 27, y: 4, name: 'Slug-Lord Sanctum', ownr: 1 },
         ],
         units: [
-          // Bold asymmetric start: 3 Sea Slugs + 4 Bandos ambushers (7 units, NO starting portal)
-          { x: 6, y: 19, c: UNIT.SEA_SLUG, o: 0 },
-          { x: 7, y: 20, c: UNIT.SEA_SLUG, o: 0 },
+          // Bold asymmetric start: 3 Sea Slugs + Jogre + Barbarian (5 focused commando units, NO starting portal)
           { x: 5, y: 21, c: UNIT.SEA_SLUG, o: 0 },
+          { x: 7, y: 21, c: UNIT.SEA_SLUG, o: 0 },
+          { x: 5, y: 18, c: UNIT.SEA_SLUG, o: 0 },
           { x: 7, y: 19, c: UNIT.JOGRE, o: 0 },
-          { x: 5, y: 19, c: UNIT.OGRE, o: 0 },
-          { x: 6, y: 18, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 4, y: 20, c: UNIT.GOBLIN_PRIEST, o: 0 },
-          // 12 entrenched Zamorakians (GUARD on inner sanctum & tower guards)
+          { x: 8, y: 19, c: UNIT.BARBARIAN, o: 0 },
+          // 9 entrenched Zamorakians (GUARD on inner sanctum & tower guards)
           { x: 26, y: 5,  c: UNIT.SEA_SLUG, o: 1, nm: 'Slug Matriarch', str: 16, guard: true },
           { x: 24, y: 5,  c: UNIT.ZAM_RANGER, o: 1, guard: true },
           { x: 28, y: 5,  c: UNIT.NECROMANCER, o: 1, guard: true },
@@ -294,10 +280,7 @@ export function buildAct1Missions() {
           { x: 16, y: 11, c: UNIT.ZAM_RANGER, o: 1, guard: true },
           { x: 25, y: 12, c: UNIT.ZAM_RANGER, o: 1, guard: true },
           { x: 14, y: 12, c: UNIT.SEA_SLUG, o: 1, nm: 'Brood Slug' },
-          { x: 20, y: 13, c: UNIT.SEA_SLUG, o: 1 },
           { x: 7,  y: 11, c: UNIT.WEREWOLF, o: 1 },
-          { x: 18, y: 10, c: UNIT.WEREWOLF, o: 1 },
-          { x: 23, y: 5,  c: UNIT.WEREWOLF, o: 1 },
           { x: 10, y: 5,  c: UNIT.SKELETON, o: 1 },
         ],
       }),
@@ -353,24 +336,19 @@ export function buildAct1Missions() {
           { x: 20, y: 14, name: 'South Glade Tower', ownr: -1, objective: true },
         ],
         units: [
-          // Wounded frontline Ogres/Jogres + 2 Ogre Shamans + Hobgoblins + 2 Barbarians
-          { x: 10, y: 10, c: UNIT.JOGRE, o: 0, str: 16, max: 25 },
-          { x: 9,  y: 12, c: UNIT.OGRE, o: 0, str: 13, max: 20 },
-          { x: 7,  y: 11, c: UNIT.OGRE_SHAMAN, o: 0 },
-          { x: 6,  y: 13, c: UNIT.OGRE_SHAMAN, o: 0 },
-          { x: 8,  y: 10, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 7,  y: 13, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 5,  y: 12, c: UNIT.BARBARIAN, o: 0 },
-          { x: 4,  y: 14, c: UNIT.BARBARIAN, o: 0 },
-          // GUARD Elven Archers + Falcons + barricade defenders
+          // Wounded frontline Jogre/Ogre near glade treeline + 2 Ogre Shamans + 1 Barbarian (5 units)
+          { x: 11, y: 8,  c: UNIT.JOGRE, o: 0, str: 16, max: 25 },
+          { x: 11, y: 12, c: UNIT.OGRE, o: 0, str: 13, max: 20 },
+          { x: 9,  y: 10, c: UNIT.OGRE_SHAMAN, o: 0 },
+          { x: 8,  y: 12, c: UNIT.OGRE_SHAMAN, o: 0 },
+          { x: 7,  y: 13, c: UNIT.BARBARIAN, o: 0 },
+          // GUARD Elven Archers + Falcon + Pikemen + Barbarian (6 units)
           { x: 20, y: 7,  c: UNIT.ELF_ARCHER, o: 1, guard: true },
           { x: 22, y: 10, c: UNIT.ELF_ARCHER, o: 1, nm: 'Captain Arianwyn', str: 24, guard: true },
           { x: 20, y: 14, c: UNIT.ELF_ARCHER, o: 1, guard: true },
           { x: 15, y: 8,  c: UNIT.FALCON, o: 1 },
-          { x: 17, y: 12, c: UNIT.FALCON, o: 1 },
           { x: 21, y: 11, c: UNIT.ELF_PIKEMEN, o: 1 },
-          { x: 22, y: 8,  c: UNIT.ELF_SHIELDMAIDEN, o: 1 },
-          { x: 26, y: 12, c: UNIT.DIRE_WOLF, o: 1 },
+          { x: 26, y: 12, c: UNIT.BARBARIAN, o: 1 },
         ],
       }),
     };
@@ -429,25 +407,20 @@ export function buildAct1Missions() {
           { x: 19, y: 8, name: 'Cannon Foundry', ownr: -1 },
         ],
         units: [
-          { x: 11, y: 28, c: UNIT.OGRE_SHAMAN, o: 0 },
-          { x: 12, y: 28, c: UNIT.JOGRE, o: 0 },
-          { x: 13, y: 28, c: UNIT.JOGRE, o: 0 },
-          { x: 14, y: 29, c: UNIT.OGRESS, o: 0 },
-          { x: 15, y: 28, c: UNIT.OGRESS, o: 0 },
-          { x: 10, y: 29, c: UNIT.OGRE, o: 0 },
-          { x: 10, y: 28, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 13, y: 29, c: UNIT.GOBLIN_PRIEST, o: 0 },
-          { x: 14, y: 30, c: UNIT.BARBARIAN, o: 0 },
-          // Main bridge choke: Deployed Cannon + Captain Veldaban (mf = 28) + Cannon Foundry undeployed Cannon
+          // 5 focused Bandos units: 2 Ogres near east pass + Priest & Barbarian at bridge + Barbarian west
+          { x: 19, y: 21, c: UNIT.OGRE, o: 0 },
+          { x: 17, y: 23, c: UNIT.OGRE, o: 0 },
+          { x: 11, y: 24, c: UNIT.BARBARIAN, o: 0 },
+          { x: 11, y: 26, c: UNIT.GOBLIN_PRIEST, o: 0 },
+          { x: 8,  y: 27, c: UNIT.BARBARIAN, o: 0 },
+          // Main bridge choke: Deployed Cannon + Captain Veldaban + Foundry Cannon + Black Guard + Ranger + Barbarian (7 units)
           { x: 10, y: 15, c: UNIT.CANNON_DEPLOYED, o: 1, guard: true },
           { x: 19, y: 8,  c: UNIT.CANNON, o: 1 },
           { x: 12, y: 16, c: UNIT.DWARF, o: 1, nm: 'Captain Veldaban', str: 22, guard: true },
           { x: 12, y: 14, c: UNIT.DWARF, o: 1 },
           { x: 19, y: 15, c: UNIT.DWARF, o: 1 },
-          { x: 12, y: 10, c: UNIT.VOID_KNIGHT, o: 1 },
-          { x: 16, y: 9,  c: UNIT.DWARF, o: 1 },
-          { x: 10, y: 6,  c: UNIT.GLIDER_GNOME, o: 1 },
           { x: 14, y: 6,  c: UNIT.SARA_RANGER, o: 1 },
+          { x: 12, y: 10, c: UNIT.BARBARIAN, o: 1 },
         ],
       }),
     };

@@ -15,7 +15,7 @@ export function buildAct3Missions() {
   const makeCanvas = (w, h, fill = '.') => Object.assign(createCanvas(w, h, fill), { w, h });
 
   // 13. [id=14] Mountain of Fire (36x26 Burnt, 4★ — Craggy Volcanic Dragon Ridge!)
-  // Asymmetric dragon-hunt: 7 elite Bandos dragon-slayers hunting King Black Dragon + Elvarg & Vorkath across high volcanic spires.
+  // Asymmetric dragon-hunt: 4 Bandos dragon-hunter vanguards hunting King Black Dragon + Elvarg & Vorkath across high volcanic spires.
   const m14 = (() => {
     const c = makeCanvas(36, 26, '.');
     // Carve voids FIRST: ~35% magma sea 'W' & jagged volcanic ridges '^' carving 3 cliff corridors
@@ -52,7 +52,7 @@ export function buildAct3Missions() {
         id: 14, mid: 14, name: 'Mountain of Fire', df: 4, w: 36, h: 26, mpt: THEMES.BURNT, mpsz: 0, pos: 0, flg: 0,
         ngb: [11], ptc: [-1, 14], rwd: [UNIT.RED_DRAGON, UNIT.PORTAL_MAGE], tr: TRINKET.DRACONIC_CHANT, mbr: 4, gt: 24, gd: 500, ach: -1, song: 6,
         objective: { kind: 'eliminate_all' },
-        dsc: 'King Black Dragon, Elvarg, and Vorkath nest across craggy volcanic spires above a churning magma ridge! Lead 7 elite Bandos dragon-slayers—Cyclops, Hobgoblins, Spearwomen, Ogre Shaman, and Ork—up the cliff corridors to wipe out the Dragonflight.',
+        dsc: 'King Black Dragon, Elvarg, and Vorkath nest across craggy volcanic spires above a churning magma ridge! Lead 4 Bandos dragon-hunter vanguards—2 Barbarian Spearwomen, Hobgoblin, and Ogre Shaman—up the cliff corridors, ramp from your staging portal, and wipe out the Dragonflight.',
       },
       map: buildMapFromSpec({
         name: 'Mountain of Fire', w: 36, h: 26, theme: THEMES.BURNT, rows: c.rows(),
@@ -67,14 +67,11 @@ export function buildAct3Missions() {
           { x: 26, y: 11, name: 'East Magma Spire', ownr: -1 },
         ],
         units: [
-          // 7 elite Bandos dragon-slayers
-          { x: 10, y: 21, c: UNIT.CYCLOPS, o: 0 },
-          { x: 9,  y: 21, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 11, y: 22, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 8,  y: 21, c: UNIT.SPEARWOMAN, o: 0 },
-          { x: 12, y: 22, c: UNIT.SPEARWOMAN, o: 0 },
-          { x: 10, y: 23, c: UNIT.OGRE_SHAMAN, o: 0 },
-          { x: 11, y: 21, c: UNIT.ORK, o: 0 },
+          // 4 Bandos dragon-hunter vanguards staged along the lower ridge & cliff roads
+          { x: 7,  y: 19, c: UNIT.SPEARWOMAN, o: 0 },
+          { x: 15, y: 21, c: UNIT.SPEARWOMAN, o: 0 },
+          { x: 14, y: 18, c: UNIT.HOBGOBLIN, o: 0 },
+          { x: 14, y: 22, c: UNIT.OGRE_SHAMAN, o: 0 },
           // Dragonflight & volcanic spire guardians
           { x: 25, y: 6,  c: UNIT.KBD, o: 1, nm: 'King Black Dragon', str: 60, tnk: TRINKET.DRACONIC_CHANT },
           { x: 19, y: 8,  c: UNIT.RED_DRAGON, o: 1, nm: 'Elvarg', str: 40, tnk: TRINKET.HEAVY_DHIDE },
@@ -82,8 +79,6 @@ export function buildAct3Missions() {
           { x: 11, y: 12, c: UNIT.ZAM_MAGE, o: 1, guard: true },
           { x: 19, y: 12, c: UNIT.ZAM_RANGER, o: 1, guard: true },
           { x: 26, y: 11, c: UNIT.VYREWATCH, o: 1 },
-          { x: 17, y: 10, c: UNIT.HELLHOUND, o: 1 },
-          { x: 23, y: 7,  c: UNIT.HELLHOUND, o: 1 },
           { x: 22, y: 6,  c: UNIT.BLACK_DEMON, o: 1, guard: true },
         ],
       }),
@@ -91,7 +86,7 @@ export function buildAct3Missions() {
   })();
 
   // 14. [id=4] The Sundered Wall (38x26 Burnt, 4★ — Curved Coastal Fortress Breach!)
-  // Asymmetric siege: 1 beachhead portal + 9 Bandos raiders assaulting a 14-unit GUARD Zamorakian wall with 14 Bones & contested West Breach Portal.
+  // Asymmetric siege: 1 beachhead portal + 4 Bandos siege pioneers assaulting an 11-unit GUARD Zamorakian wall with 14 Bones & contested West Breach Portal.
   const m4 = (() => {
     const c = makeCanvas(38, 26, '.');
     // Carve voids FIRST: ~30% Deep Sea 'W' along west/north cliffs + SE craggy headland '^'
@@ -128,7 +123,7 @@ export function buildAct3Missions() {
         id: 4, mid: 4, name: 'The Sundered Wall', df: 4, w: 38, h: 26, mpt: THEMES.BURNT, mpsz: 0, pos: 0, flg: 0,
         ngb: [3, 0, 10, 8], ptc: [-1, 15], rwd: [UNIT.OURG], tr: TRINKET.FIRE_RAIN, mbr: 5, gt: 26, gd: 560, ach: -1, song: 7,
         objective: { kind: 'capture_portal' },
-        dsc: 'Zemouregal’s coastal fortress wall bars the Forinthry cliffs! From a single beachhead portal, lead 9 Bandos raiders across the sea-moat, seize the contested West Breach Portal, and smash through a 14-unit GUARD Zamorakian wall littered with battlefield bones.',
+        dsc: 'Zemouregal’s coastal fortress wall bars the Forinthry cliffs! From a single beachhead portal, lead 4 Bandos siege pioneers—Barbarian, Spearwoman, Dwarf Cannon, and Ork—across the sea-moat, seize the contested West Breach Portal, and ramp up to smash through a fortified Zamorakian wall littered with battlefield bones.',
       },
       map: buildMapFromSpec({
         name: 'The Sundered Wall', w: 38, h: 26, theme: THEMES.BURNT, rows: c.rows(),
@@ -146,31 +141,23 @@ export function buildAct3Missions() {
           { x: 22, y: 13, mf: 8 }, { x: 27, y: 13, mf: 8 },
         ],
         units: [
-          // 9 Bandos raiders (including Barbarian + Spearwoman)
-          { x: 9,  y: 21, c: UNIT.OURG, o: 0, nm: 'General Graardor' },
-          { x: 11, y: 21, c: UNIT.CYCLOPS, o: 0 },
-          { x: 12, y: 22, c: UNIT.ORK, o: 0 },
-          { x: 10, y: 20, c: UNIT.TZHAAR_KET, o: 0 },
-          { x: 13, y: 22, c: UNIT.CANNON, o: 0 },
-          { x: 8,  y: 22, c: UNIT.OGRE_SHAMAN, o: 0 },
-          { x: 11, y: 22, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 9,  y: 22, c: UNIT.BARBARIAN, o: 0 },
-          { x: 12, y: 21, c: UNIT.SPEARWOMAN, o: 0 },
-          // 14-unit fortified GUARD Zamorakian wall
+          // 4 Bandos siege pioneers staged along the beachhead roads & firing ridge
+          { x: 9,  y: 20, c: UNIT.BARBARIAN, o: 0 },
+          { x: 11, y: 18, c: UNIT.SPEARWOMAN, o: 0 },
+          { x: 18, y: 19, c: UNIT.CANNON, o: 0 },
+          { x: 17, y: 21, c: UNIT.ORK, o: 0 },
+          // 11-unit fortified GUARD Zamorakian wall
           { x: 26, y: 6,  c: UNIT.ZEMOUREGAL, o: 1, nm: 'Zemouregal', str: 36 },
           { x: 22, y: 7,  c: UNIT.NECROMANCER, o: 1 },
           { x: 29, y: 7,  c: UNIT.NECROMANCER, o: 1 },
           { x: 18, y: 9,  c: UNIT.BLACK_DEMON, o: 1, guard: true },
-          { x: 27, y: 10, c: UNIT.BLACK_DEMON, o: 1, guard: true },
           { x: 19, y: 6,  c: UNIT.VYREWATCH, o: 1 },
-          { x: 31, y: 9,  c: UNIT.VYREWATCH, o: 1 },
           { x: 18, y: 13, c: UNIT.ZAM_MAGE, o: 1, guard: true },
           { x: 25, y: 13, c: UNIT.ZAM_MAGE, o: 1, guard: true },
           { x: 21, y: 18, c: UNIT.ZAM_RANGER, o: 1, guard: true },
           { x: 20, y: 11, c: UNIT.ZAM_RANGER, o: 1, guard: true },
           { x: 17, y: 8,  c: UNIT.BLACK_KNIGHT, o: 1, guard: true },
           { x: 24, y: 11, c: UNIT.BLACK_KNIGHT, o: 1, guard: true },
-          { x: 28, y: 11, c: UNIT.BLACK_KNIGHT, o: 1, guard: true },
         ],
       }),
     };
@@ -233,7 +220,7 @@ export function buildAct3Missions() {
         id: 0, mid: 0, name: "Kree'arra's Eyrie", df: 5, w: 36, h: 28, mpt: THEMES.ICE, mpsz: 0, pos: 0, flg: 0,
         ngb: [3, 4], ptc: [-1, 16], rwd: [UNIT.BLUE_DRAGON], tr: TRINKET.RAZORED_TALONS, mbr: 5, gt: 26, gd: 600, ach: -1, song: 8,
         objective: { kind: 'defeat_boss' },
-        dsc: '5★ SKY-CLIFF ARCHIPELAGO! Narrow bridges span a sheer abyss between perched sky-islands. Anchor Hobgoblins, Spearwomen & Dagannoth with your Ourg, Dwarf Cannon & Ogre Shaman against Kree’arra’s diving flock, contest the outer Sky-Staging Portal, and slay General Kree’arra or capture the inner Eyrie Portal!',
+        dsc: '5★ SKY-CLIFF ARCHIPELAGO! Narrow bridges span a sheer abyss between perched sky-islands. Stage 4 anti-air beachhead units—2 Spearwomen, Hobgoblin & Ogre Shaman—near the first sky-bridges against Kree’arra’s diving flock, capture the outer Sky-Staging Portal to earn heavy hitters, and slay General Kree’arra or capture the inner Eyrie Portal!',
       },
       map: buildMapFromSpec({
         name: "Kree'arra's Eyrie", w: 36, h: 28, theme: THEMES.ICE, rows: c.rows(),
@@ -247,25 +234,18 @@ export function buildAct3Missions() {
           { x: 18, y: 16, name: 'Sky-Staging Portal', ownr: -1 },
         ],
         units: [
-          // P0: Bandos Strike Force (Ourg, 2 Hobgoblins, 2 Spearwomen, Dwarf Cannon, Dagannoths, Ogre Shaman)
-          { x: 7,  y: 21, c: UNIT.OURG, o: 0 },
-          { x: 8,  y: 21, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 9,  y: 22, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 6,  y: 22, c: UNIT.SPEARWOMAN, o: 0 },
-          { x: 10, y: 22, c: UNIT.SPEARWOMAN, o: 0 },
-          { x: 8,  y: 23, c: UNIT.CANNON, o: 0 },
-          { x: 5,  y: 22, c: UNIT.DAGANNOTH, o: 0 },
-          { x: 9,  y: 23, c: UNIT.DAGANNOTH, o: 0 },
-          { x: 7,  y: 22, c: UNIT.OGRE_SHAMAN, o: 0 },
-          // P1: Kree'arra's flying flock & Eyrie citadel guards
+          // P0: 4 anti-air beachhead units staged near the first sky-bridges
+          { x: 7,  y: 19, c: UNIT.SPEARWOMAN, o: 0 },
+          { x: 11, y: 19, c: UNIT.SPEARWOMAN, o: 0 },
+          { x: 11, y: 20, c: UNIT.HOBGOBLIN, o: 0 },
+          { x: 7,  y: 21, c: UNIT.OGRE_SHAMAN, o: 0 },
+          // P1: Kree'arra's flying flock & Eyrie citadel guards (10 units)
           { x: 28, y: 5,  c: UNIT.ICYENE, o: 1, nm: "General Kree'arra", str: 44, objective: true, tnk: TRINKET.RAZORED_TALONS },
           { x: 25, y: 4,  c: UNIT.AVIANSIE, o: 1, nm: 'Wingman Skree', str: 26 },
           { x: 29, y: 7,  c: UNIT.AVIANSIE, o: 1, nm: 'Flockleader Geerin', str: 24 },
-          { x: 26, y: 7,  c: UNIT.BLUE_DRAGON, o: 1, nm: 'Glacial Wyrm', str: 36 },
           { x: 15, y: 15, c: UNIT.AVIANSIE, o: 1 },
           { x: 27, y: 19, c: UNIT.AVIANSIE, o: 1 },
           { x: 8,  y: 10, c: UNIT.OWL, o: 1 },
-          { x: 18, y: 13, c: UNIT.OWL, o: 1 },
           { x: 22, y: 6,  c: UNIT.CENTAUR, o: 1, guard: true },
           { x: 26, y: 9,  c: UNIT.CENTAUR, o: 1, guard: true },
           { x: 23, y: 6,  c: UNIT.SARA_RANGER, o: 1, guard: true },
@@ -276,7 +256,7 @@ export function buildAct3Missions() {
   })();
 
   // 16. [id=13] Saradomin's Bastion (38x28 Plains, 5★ — 3-Layer Coastal Citadel!)
-  // Conquest of Hallowvale-inspired asymmetric siege: compact 5-unit Bandos vanguard + 1 Portal racing outer towers vs roving Owls/Unicorn scouts before breaking the mid-wall for Citadel Temple.
+  // Conquest of Hallowvale-inspired asymmetric siege: lean 3-unit Bandos vanguard + 1 Portal racing outer towers vs roving Owls/Unicorn scouts before breaking the mid-wall for Citadel Temple.
   const m13 = (() => {
     const c = makeCanvas(38, 28, '.');
     // Carve voids FIRST: ~28% Deep Sea 'W' & coastal cliffs '^'
@@ -313,7 +293,7 @@ export function buildAct3Missions() {
         id: 13, mid: 13, name: "Saradomin's Bastion", df: 5, w: 38, h: 28, mpt: THEMES.PLAINS, mpsz: 0, pos: 0, flg: 0,
         ngb: [12], ptc: [-1, 17], rwd: [UNIT.KBD], tr: TRINKET.PLATE_RUNE, mbr: 5, gt: 28, gd: 650, ach: -1, song: 9,
         objective: { kind: 'capture_structures', terrain: TERRAIN.TEMPLE, count: 1, label: "Saradomin's Citadel Temple" },
-        dsc: '5★ 3-LAYER COASTAL CITADEL! From a compact 5-unit beachhead vanguard, race your Barbarians to seize outer coastal towers while fending off roving Owls and Unicorn scouts—then crack the White Knight & Monk curtain wall to claim Commander Zilyana’s Citadel Temple!',
+        dsc: '5★ 3-LAYER COASTAL CITADEL! From a lean 3-unit beachhead vanguard, split your 2 Barbarians to seize outer villages and coastal towers while your Hobgoblin screens roving Owls and Unicorn scouts—then crack the White Knight & Monk curtain wall to claim Commander Zilyana’s Citadel Temple!',
       },
       map: buildMapFromSpec({
         name: "Saradomin's Bastion", w: 38, h: 28, theme: THEMES.PLAINS, rows: c.rows(),
@@ -327,29 +307,24 @@ export function buildAct3Missions() {
           { x: 19, y: 23, name: 'South Cove Tower', ownr: -1 },
         ],
         units: [
-          // P0: Compact 5-unit beachhead vanguard (2 Barbarians, Ork, Hobgoblin, Ogre Shaman)
-          { x: 6, y: 22, c: UNIT.BARBARIAN, o: 0 },
-          { x: 7, y: 23, c: UNIT.BARBARIAN, o: 0 },
-          { x: 6, y: 24, c: UNIT.ORK, o: 0 },
-          { x: 5, y: 22, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 4, y: 23, c: UNIT.OGRE_SHAMAN, o: 0 },
+          // P0: Lean 3-unit beachhead vanguard (2 Barbarians split toward outer villages/towers + 1 Hobgoblin scout)
+          { x: 6,  y: 18, c: UNIT.BARBARIAN, o: 0 },
+          { x: 12, y: 24, c: UNIT.BARBARIAN, o: 0 },
+          { x: 10, y: 21, c: UNIT.HOBGOBLIN, o: 0 },
           // P1 Layer 1: Roving Saradomin Owls & Unicorn scouts
           { x: 12, y: 20, c: UNIT.OWL, o: 1 },
           { x: 14, y: 14, c: UNIT.OWL, o: 1 },
           { x: 19, y: 23, c: UNIT.UNICORN, o: 1 },
-          { x: 15, y: 18, c: UNIT.UNICORN, o: 1 },
-          // P1 Layer 2: Mid-wall White Knights, Monks, Rangers & Centaur
+          // P1 Layer 2: Mid-wall White Knights, Monk, Ranger & Centaur
           { x: 20, y: 10, c: UNIT.WHITE_KNIGHT, o: 1, guard: true },
           { x: 25, y: 15, c: UNIT.WHITE_KNIGHT, o: 1, guard: true },
           { x: 22, y: 13, c: UNIT.MONK, o: 1, guard: true },
-          { x: 26, y: 14, c: UNIT.MONK, o: 1 },
           { x: 23, y: 9,  c: UNIT.SARA_RANGER, o: 1, guard: true },
           { x: 21, y: 7,  c: UNIT.CENTAUR, o: 1, guard: true },
           // P1 Layer 3: Inner Citadel Keep led by Commander Zilyana
           { x: 30, y: 6,  c: UNIT.ICYENE, o: 1, nm: 'Commander Zilyana', str: 46, guard: true },
           { x: 28, y: 9,  c: UNIT.SARA_MAGE, o: 1, guard: true },
           { x: 31, y: 7,  c: UNIT.PRIEST, o: 1, guard: true },
-          { x: 29, y: 8,  c: UNIT.WHITE_KNIGHT, o: 1, guard: true },
         ],
       }),
     };
@@ -449,51 +424,29 @@ export function buildAct3Missions() {
           { x: 20, y: 29, name: 'South Ember Vault', ownr: -1 },
         ],
         units: [
-          // P0: Bandos Warband (SW)
-          { x: 9,  y: 26, c: UNIT.OURG, o: 0, nm: 'General Graardor' },
-          { x: 10, y: 27, c: UNIT.CYCLOPS, o: 0 },
-          { x: 8,  y: 25, c: UNIT.ORK, o: 0 },
-          { x: 11, y: 26, c: UNIT.TZHAAR_KET, o: 0 },
-          { x: 9,  y: 28, c: UNIT.CANNON, o: 0 },
-          { x: 7,  y: 26, c: UNIT.OGRE_SHAMAN, o: 0 },
-          { x: 7,  y: 28, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 10, y: 28, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 6,  y: 27, c: UNIT.PORTAL_MAGE, o: 0 },
-          { x: 12, y: 25, c: UNIT.GOBLIN_PRIEST, o: 0 },
-          { x: 12, y: 26, c: UNIT.BARBARIAN, o: 0 },
-          // P1: Zamorak God Wars (NE)
-          { x: 30, y: 7,  c: UNIT.PYRELORD, o: 1, nm: "K'ril Tsutsaroth", str: 50 },
-          { x: 29, y: 6,  c: UNIT.BLACK_DEMON, o: 1 },
-          { x: 31, y: 8,  c: UNIT.BLACK_DEMON, o: 1 },
-          { x: 28, y: 7,  c: UNIT.VYREWATCH, o: 1 },
-          { x: 29, y: 8,  c: UNIT.VYREWATCH, o: 1 },
-          { x: 30, y: 9,  c: UNIT.ZAM_MAGE, o: 1 },
-          { x: 32, y: 6,  c: UNIT.BLACK_KNIGHT, o: 1 },
-          { x: 32, y: 8,  c: UNIT.BLACK_KNIGHT, o: 1 },
-          { x: 27, y: 6,  c: UNIT.HELLHOUND, o: 1 },
-          { x: 28, y: 9,  c: UNIT.BARBARIAN, o: 1 },
-          // P2: Saradomin Citadel (NW)
-          { x: 9,  y: 7,  c: UNIT.ICYENE, o: 2, nm: 'Commander Zilyana', str: 46 },
-          { x: 10, y: 6,  c: UNIT.LION, o: 2 },
-          { x: 8,  y: 8,  c: UNIT.LION, o: 2 },
-          { x: 11, y: 7,  c: UNIT.CENTAUR, o: 2 },
-          { x: 10, y: 8,  c: UNIT.SARA_MAGE, o: 2 },
-          { x: 9,  y: 9,  c: UNIT.PRIEST, o: 2 },
-          { x: 7,  y: 6,  c: UNIT.WHITE_KNIGHT, o: 2 },
-          { x: 7,  y: 8,  c: UNIT.WHITE_KNIGHT, o: 2 },
-          { x: 12, y: 6,  c: UNIT.CENTAUR, o: 2 },
-          { x: 11, y: 9,  c: UNIT.BARBARIAN, o: 2 },
-          // P3: Armadyl Eyrie (SE)
-          { x: 30, y: 26, c: UNIT.ICYENE, o: 3, nm: "General Kree'arra", str: 46 },
-          { x: 29, y: 27, c: UNIT.BLUE_DRAGON, o: 3 },
-          { x: 31, y: 25, c: UNIT.AVIANSIE, o: 3 },
-          { x: 28, y: 26, c: UNIT.AVIANSIE, o: 3 },
-          { x: 29, y: 25, c: UNIT.AVIANSIE, o: 3 },
-          { x: 30, y: 24, c: UNIT.CENTAUR, o: 3 },
-          { x: 32, y: 27, c: UNIT.SARA_RANGER, o: 3 },
-          { x: 32, y: 25, c: UNIT.SARA_RANGER, o: 3 },
-          { x: 27, y: 27, c: UNIT.AVIANSIE, o: 3 },
-          { x: 28, y: 24, c: UNIT.BARBARIAN, o: 3 },
+          // P0: Bandos Warband (SW — 4 units placed at valley exits)
+          { x: 15, y: 21, c: UNIT.BARBARIAN, o: 0 },
+          { x: 16, y: 24, c: UNIT.BARBARIAN, o: 0 },
+          { x: 10, y: 23, c: UNIT.HOBGOBLIN, o: 0 },
+          { x: 14, y: 24, c: UNIT.OGRE_SHAMAN, o: 0 },
+          // P1: Zamorak God Wars (NE — 5 units placed along valley exits)
+          { x: 26, y: 9,  c: UNIT.PYRELORD, o: 1, nm: "K'ril Tsutsaroth", str: 50 },
+          { x: 24, y: 11, c: UNIT.BARBARIAN, o: 1 },
+          { x: 23, y: 9,  c: UNIT.HELLHOUND, o: 1 },
+          { x: 29, y: 10, c: UNIT.WEREWOLF, o: 1 },
+          { x: 25, y: 11, c: UNIT.ZAM_RANGER, o: 1 },
+          // P2: Saradomin Citadel (NW — 5 units placed along valley exits)
+          { x: 13, y: 9,  c: UNIT.ICYENE, o: 2, nm: 'Commander Zilyana', str: 46 },
+          { x: 14, y: 11, c: UNIT.BARBARIAN, o: 2 },
+          { x: 16, y: 10, c: UNIT.OWL, o: 2 },
+          { x: 10, y: 10, c: UNIT.UNICORN, o: 2 },
+          { x: 15, y: 10, c: UNIT.SARA_RANGER, o: 2 },
+          // P3: Armadyl Eyrie (SE — 5 units placed along valley exits)
+          { x: 26, y: 23, c: UNIT.ICYENE, o: 3, nm: "General Kree'arra", str: 46 },
+          { x: 25, y: 22, c: UNIT.BARBARIAN, o: 3 },
+          { x: 24, y: 21, c: UNIT.AVIANSIE, o: 3 },
+          { x: 23, y: 24, c: UNIT.OWL, o: 3 },
+          { x: 29, y: 22, c: UNIT.SARA_RANGER, o: 3 },
           // P4: 3 Optional Neutral Guardians (cliff-rimmed side vaults)
           { x: 20, y: 4,  c: UNIT.KBD, o: 4, nm: 'King Black Dragon', str: 55, guard: true, guardian: true },
           { x: 6,  y: 17, c: UNIT.ENT, o: 4, nm: 'Ancient Ent', str: 44, guard: true, guardian: true },

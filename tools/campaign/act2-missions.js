@@ -87,38 +87,30 @@ export function buildAct2Missions() {
           { x: 16, y: 4, name: 'Waterbirth Keep', ownr: 1 },
         ],
         units: [
-          // P0: Bandos Amphibious Beachhead (NO starting portal!)
-          { x: 14, y: 22, c: UNIT.MOGRE, o: 0 },
-          { x: 17, y: 22, c: UNIT.MOGRE, o: 0 },
-          { x: 12, y: 23, c: UNIT.MOGRE, o: 0 },
-          { x: 15, y: 22, c: UNIT.DAGANNOTH, o: 0 },
-          { x: 18, y: 22, c: UNIT.DAGANNOTH, o: 0 },
-          { x: 15, y: 23, c: UNIT.SPEARWOMAN, o: 0 },
-          { x: 17, y: 23, c: UNIT.SPEARWOMAN, o: 0 },
-          { x: 16, y: 23, c: UNIT.GOBLIN_PRIEST, o: 0 },
-          { x: 16, y: 24, c: UNIT.HOBGOBLIN, o: 0 },
-          // P1: Entrenched Fremennik / Saradomin & Waterbirth Defenders
+          // P0: 5 focused amphibious beachhead units (NO starting portal!)
+          { x: 14, y: 20, c: UNIT.MOGRE, o: 0 },
+          { x: 17, y: 20, c: UNIT.MOGRE, o: 0 },
+          { x: 15, y: 20, c: UNIT.DAGANNOTH, o: 0 },
+          { x: 15, y: 22, c: UNIT.SPEARWOMAN, o: 0 },
+          { x: 16, y: 22, c: UNIT.SPEARWOMAN, o: 0 },
+          // P1: Entrenched Fremennik / Saradomin & Waterbirth Defenders (9 units)
           { x: 6,  y: 13, c: UNIT.BARBARIAN, o: 1, guard: true },
           { x: 7,  y: 14, c: UNIT.SPEARWOMAN, o: 1, guard: true },
-          { x: 6,  y: 15, c: UNIT.PALADIN, o: 1 },
           { x: 16, y: 14, c: UNIT.DAGANNOTH, o: 1, nm: 'Dagannoth Prime', str: 30, guard: true },
           { x: 15, y: 15, c: UNIT.SARA_RANGER, o: 1, guard: true },
-          { x: 17, y: 15, c: UNIT.MOGRE, o: 1 },
           { x: 26, y: 14, c: UNIT.DAGANNOTH, o: 1, nm: 'Dagannoth Rex', str: 28, guard: true },
           { x: 25, y: 13, c: UNIT.SPEARWOMAN, o: 1 },
-          { x: 27, y: 15, c: UNIT.SEA_SLUG, o: 1 },
           { x: 14, y: 5,  c: UNIT.PALADIN, o: 1 },
           { x: 18, y: 5,  c: UNIT.SARA_RANGER, o: 1 },
           { x: 16, y: 3,  c: UNIT.MOGRE, o: 1 },
-          { x: 19, y: 3,  c: UNIT.SEA_SLUG, o: 1 },
         ],
       }),
     };
   })();
 
   // 8. [id=10] The Cannon Line (34x24 Coastal Plateau, 3★ — Cliff-Backed Artillery Puzzle!)
-  // Asymmetric hook: 8-unit Bandos artillery force (3 undeployed Dwarf Cannons + 2 Barbarians + 3 Ogre/Ork guards)
-  // races 13 marching Guthixians for the 3 mid-plateau Watchtowers between northern cliffs and southern sea!
+  // Asymmetric hook: 6-unit Bandos artillery force (3 undeployed Dwarf Cannons + 1 Ogre screen + 2 flanking Barbarians)
+  // races 11 marching Guthixians for the 3 mid-plateau Watchtowers between northern cliffs and southern sea!
   const m10 = (() => {
     const c = Object.assign(createCanvas(34, 24, '.'), { w: 34, h: 24 });
     // 1) Carve ~31% Deep Sea south + Mountain ridge north FIRST
@@ -155,7 +147,7 @@ export function buildAct2Missions() {
         id: 10, mid: 10, name: 'The Cannon Line', df: 3, w: 34, h: 24, mpt: THEMES.PLAINS, mpsz: 0, pos: 0, flg: 0,
         ngb: [4, 9, 11, 3], ptc: [-1, 7], rwd: [UNIT.ORK], tr: TRINKET.FIRE_SHOWER, mbr: 3, gt: 20, gd: 360, ach: -1, song: 4,
         objective: { kind: 'capture_portal' },
-        dsc: 'Guthix’s vanguard marches across the cliff-backed coastal plateau! With only 8 troops—3 undeployed Dwarf Cannons, 2 Barbarians, and 3 Ogre/Ork guards—sprint your Barbarians for the 3 mid-plateau watchtowers and deploy your cannon battery across the cliff lanes.',
+        dsc: 'Guthix’s vanguard marches across the cliff-backed coastal plateau! With 6 starting troops—3 undeployed Dwarf Cannons, 1 Ogre screen, and 2 flanking Barbarians—sprint your Barbarians for the watchtowers and deploy your cannon battery across the cliff lanes.',
       },
       map: buildMapFromSpec({
         name: 'The Cannon Line', w: 34, h: 24, theme: THEMES.PLAINS, rows: c.rows(),
@@ -170,16 +162,14 @@ export function buildAct2Missions() {
           { x: 29, y: 8,  name: 'Cliffside Stronghold', ownr: 1 },
         ],
         units: [
-          // P0: Compact 8-unit Bandos Artillery Force (3 undeployed Cannons + 2 Barbarians + 3 Ogre/Ork guards)
-          { x: 8,  y: 11, c: UNIT.CANNON, o: 0 },
-          { x: 9,  y: 13, c: UNIT.CANNON, o: 0 },
-          { x: 8,  y: 14, c: UNIT.CANNON, o: 0 },
-          { x: 10, y: 10, c: UNIT.BARBARIAN, o: 0 },
-          { x: 10, y: 14, c: UNIT.BARBARIAN, o: 0 },
-          { x: 9,  y: 12, c: UNIT.ORK, o: 0 },
-          { x: 10, y: 12, c: UNIT.ORK, o: 0 },
-          { x: 7,  y: 13, c: UNIT.OGRE, o: 0 },
-          // P1: 13 Marching Guthixians racing for the mid-plateau watchtowers
+          // P0: 6-unit Bandos Artillery Force (3 Cannons on defensive bluff + 1 Ogre screen + 2 flanking Barbarians)
+          { x: 11, y: 8,  c: UNIT.CANNON, o: 0 },
+          { x: 11, y: 12, c: UNIT.CANNON, o: 0 },
+          { x: 11, y: 15, c: UNIT.CANNON, o: 0 },
+          { x: 13, y: 12, c: UNIT.OGRE, o: 0 },
+          { x: 12, y: 7,  c: UNIT.BARBARIAN, o: 0 },
+          { x: 14, y: 15, c: UNIT.BARBARIAN, o: 0 },
+          // P1: 11 Marching Guthixians racing for the mid-plateau watchtowers
           { x: 22, y: 6,  c: UNIT.WOLF, o: 1 },
           { x: 21, y: 11, c: UNIT.WOLF, o: 1 },
           { x: 21, y: 14, c: UNIT.WOLF, o: 1 },
@@ -188,8 +178,6 @@ export function buildAct2Missions() {
           { x: 24, y: 8,  c: UNIT.DRUID, o: 1 },
           { x: 24, y: 12, c: UNIT.DRUID, o: 1 },
           { x: 23, y: 7,  c: UNIT.DWARF, o: 1 },
-          { x: 23, y: 11, c: UNIT.DWARF, o: 1 },
-          { x: 26, y: 10, c: UNIT.VOID_KNIGHT, o: 1 },
           { x: 26, y: 8,  c: UNIT.VOID_KNIGHT, o: 1 },
           { x: 27, y: 9,  c: UNIT.MOSS_GIANT, o: 1 },
           { x: 28, y: 7,  c: UNIT.TORTOISE, o: 1, nm: 'Shellbreaker Tortoise', str: 42 },
@@ -258,17 +246,12 @@ export function buildAct2Missions() {
           { x: 15, y: 3,  name: 'North Caldera Rim', ownr: -1 },
         ],
         units: [
-          // P0: Bandos Warband on the southern caldera arc
-          { x: 9,  y: 23, c: UNIT.ORK, o: 0 },
-          { x: 10, y: 24, c: UNIT.ORK, o: 0 },
-          { x: 20, y: 23, c: UNIT.ORK, o: 0 },
-          { x: 18, y: 24, c: UNIT.JOGRE, o: 0 },
-          { x: 14, y: 23, c: UNIT.CANNON, o: 0 },
-          { x: 12, y: 24, c: UNIT.GOBLIN_PRIEST, o: 0 },
-          { x: 16, y: 24, c: UNIT.OGRE_SHAMAN, o: 0 },
-          { x: 7,  y: 22, c: UNIT.OGRESS, o: 0 },
-          { x: 21, y: 24, c: UNIT.OGRESS, o: 0 },
-          // P1: TzTok-Jad & Obsidian Fortifications
+          // P0: 4-unit Bandos Warband (Cyclops bridgehead + Goblin High Priest + 2 outer village Barbarians)
+          { x: 15, y: 23, c: UNIT.CYCLOPS, o: 0 },
+          { x: 13, y: 24, c: UNIT.GOBLIN_PRIEST, o: 0 },
+          { x: 6,  y: 21, c: UNIT.BARBARIAN, o: 0 },
+          { x: 21, y: 24, c: UNIT.BARBARIAN, o: 0 },
+          // P1: TzTok-Jad & Obsidian Fortifications (8 units)
           { x: 15, y: 13, c: UNIT.TZHAAR_KET, o: 1, nm: 'TzTok-Jad', str: 44, objective: true, guard: true },
           { x: 13, y: 15, c: UNIT.ZAM_RANGER, o: 1, guard: true },
           { x: 17, y: 15, c: UNIT.ZAM_RANGER, o: 1, guard: true },
@@ -276,9 +259,7 @@ export function buildAct2Missions() {
           { x: 12, y: 13, c: UNIT.TZHAAR_KET, o: 1, guard: true },
           { x: 18, y: 13, c: UNIT.TZHAAR_KET, o: 1, guard: true },
           { x: 5,  y: 13, c: UNIT.HELLHOUND, o: 1 },
-          { x: 25, y: 13, c: UNIT.HELLHOUND, o: 1 },
-          { x: 11, y: 4,  c: UNIT.WEREWOLF, o: 1 },
-          { x: 19, y: 4,  c: UNIT.WEREWOLF, o: 1 },
+          { x: 25, y: 13, c: UNIT.WEREWOLF, o: 1 },
         ],
       }),
     };
@@ -344,33 +325,23 @@ export function buildAct2Missions() {
           { x: 17, y: 15, name: 'Sunken Shoal Temple', ownr: -1 },
         ],
         units: [
-          // P0: Bandos Southern Peninsula (8 units)
-          { x: 17, y: 24, c: UNIT.CYCLOPS, o: 0 },
-          { x: 15, y: 25, c: UNIT.ORK, o: 0 },
-          { x: 19, y: 25, c: UNIT.ORK, o: 0 },
-          { x: 16, y: 24, c: UNIT.TZHAAR_KET, o: 0 },
-          { x: 18, y: 24, c: UNIT.OGRE_SHAMAN, o: 0 },
-          { x: 14, y: 26, c: UNIT.OGRESS, o: 0 },
-          { x: 20, y: 26, c: UNIT.OGRESS, o: 0 },
-          { x: 17, y: 26, c: UNIT.GOBLIN_PRIEST, o: 0 },
-          // P1: Saradomin Northwest Peninsula (8 units)
-          { x: 6,  y: 6,  c: UNIT.UNICORN, o: 1 },
-          { x: 7,  y: 5,  c: UNIT.WHITE_KNIGHT, o: 1 },
-          { x: 5,  y: 7,  c: UNIT.WHITE_KNIGHT, o: 1 },
+          // P0: Bandos Southern Peninsula (4 lean units)
+          { x: 13, y: 23, c: UNIT.BARBARIAN, o: 0 },
+          { x: 21, y: 23, c: UNIT.BARBARIAN, o: 0 },
+          { x: 17, y: 23, c: UNIT.SPEARWOMAN, o: 0 },
+          { x: 17, y: 21, c: UNIT.ORK, o: 0 },
+          // P1: Saradomin Northwest Peninsula (5 lean units)
           { x: 13, y: 12, c: UNIT.SARA_RANGER, o: 1, guard: true },
           { x: 9,  y: 8,  c: UNIT.PALADIN, o: 1 },
           { x: 8,  y: 10, c: UNIT.PALADIN, o: 1 },
+          { x: 7,  y: 5,  c: UNIT.WHITE_KNIGHT, o: 1 },
           { x: 10, y: 7,  c: UNIT.SARA_MAGE, o: 1 },
-          { x: 7,  y: 8,  c: UNIT.PRIEST, o: 1 },
-          // P2: Zamorak Northeast Peninsula (8 units)
-          { x: 27, y: 6,  c: UNIT.BLACK_KNIGHT, o: 2 },
-          { x: 26, y: 5,  c: UNIT.BLACK_KNIGHT, o: 2 },
-          { x: 28, y: 7,  c: UNIT.HELLHOUND, o: 2 },
-          { x: 24, y: 8,  c: UNIT.HELLHOUND, o: 2 },
+          // P2: Zamorak Northeast Peninsula (5 lean units)
           { x: 21, y: 12, c: UNIT.ZAM_RANGER, o: 2, guard: true },
-          { x: 25, y: 10, c: UNIT.ZAM_MAGE, o: 2 },
           { x: 23, y: 7,  c: UNIT.WEREWOLF, o: 2 },
-          { x: 26, y: 8,  c: UNIT.WEREWOLF, o: 2 },
+          { x: 24, y: 8,  c: UNIT.WEREWOLF, o: 2 },
+          { x: 27, y: 6,  c: UNIT.BLACK_KNIGHT, o: 2 },
+          { x: 25, y: 10, c: UNIT.ZAM_MAGE, o: 2 },
         ],
       }),
     };
@@ -378,7 +349,7 @@ export function buildAct2Missions() {
 
   // 11. [id=12] Tomb of the Six (24x34 Subterranean Catacomb Gauntlet, 4★ — Asymmetric Tomb Raid!)
   // ~35% solid mountain rock-walls '^' carving a twisting multi-chamber crypt.
-  // Compact 8-unit Bandos raiding party with NO starting portal until capturing the outer crypt neutral portal,
+  // Compact 5-unit Bandos raiding party with NO starting portal until capturing the outer crypt neutral portal,
   // + 20 pre-placed battlefield Bones while 2 Necromancers raise Skeletons behind the 4 guarded Barrows Brothers!
   const m12 = (() => {
     const c = Object.assign(createCanvas(24, 34, '.'), { w: 24, h: 34 });
@@ -414,7 +385,7 @@ export function buildAct2Missions() {
         id: 12, mid: 12, name: 'Tomb of the Six', df: 4, w: 24, h: 34, mpt: THEMES.SWAMP, mpsz: 0, pos: 0, flg: 0,
         ngb: [11, 15, 16, 13], ptc: [-1, 11], rwd: [UNIT.GORILLA], tr: TRINKET.SHRINE_BANDOS, mbr: 4, gt: 22, gd: 440, ach: -1, song: 1,
         objective: { kind: 'defeat_boss' },
-        dsc: 'Your 8-unit elite raiding party enters the subterranean catacombs with NO starting portal! Seize the neutral Outer Crypt Portal fast, then fight through 20 bone-strewn chambers as two Necromancers raise skeletons behind Dharok, Karil, Ahrim, and Verac.',
+        dsc: 'Your 5-unit elite raiding party enters the subterranean catacombs with NO starting portal! Seize the neutral Outer Crypt Portal fast, then fight through 20 bone-strewn chambers as two Necromancers raise skeletons behind Dharok, Karil, Ahrim, and Verac.',
       },
       map: buildMapFromSpec({
         name: 'Tomb of the Six', w: 24, h: 34, theme: THEMES.SWAMP, rows: c.rows(),
@@ -437,16 +408,13 @@ export function buildAct2Missions() {
           { x: 14, y: 5,  bones: true }, { x: 16, y: 5,  bones: true },
         ],
         units: [
-          // P0: Compact 8-unit Elite Raiding Party (NO starting portal!)
-          { x: 11, y: 29, c: UNIT.CYCLOPS, o: 0 },
-          { x: 10, y: 29, c: UNIT.ORK, o: 0 },
-          { x: 12, y: 29, c: UNIT.ORK, o: 0 },
-          { x: 11, y: 30, c: UNIT.TZHAAR_KET, o: 0 },
-          { x: 10, y: 30, c: UNIT.OGRE_SHAMAN, o: 0 },
-          { x: 12, y: 30, c: UNIT.GOBLIN_PRIEST, o: 0 },
-          { x: 9,  y: 30, c: UNIT.BARBARIAN, o: 0 },
-          { x: 13, y: 30, c: UNIT.SPEARWOMAN, o: 0 },
-          // P1: 4 Guarded Barrows Brothers + 2 Necromancers + Crypt Undead
+          // P0: 5 Elite Tomb Raiders spread across the crypt entrance chamber (NO starting portal!)
+          { x: 11, y: 27, c: UNIT.BARBARIAN, o: 0 },
+          { x: 9,  y: 28, c: UNIT.CYCLOPS, o: 0 },
+          { x: 13, y: 28, c: UNIT.TZHAAR_KET, o: 0 },
+          { x: 11, y: 29, c: UNIT.OGRE_SHAMAN, o: 0 },
+          { x: 10, y: 30, c: UNIT.SPEARWOMAN, o: 0 },
+          // P1: 4 Guarded Barrows Brothers + 2 Necromancers + Crypt Undead (9 units)
           { x: 15, y: 4,  c: UNIT.DHAROK, o: 1, nm: 'Dharok the Wretched', str: 38, objective: true, guard: true },
           { x: 11, y: 6,  c: UNIT.VERAC, o: 1, nm: 'Verac the Defiled', str: 30, objective: true, guard: true },
           { x: 8,  y: 13, c: UNIT.KARIL, o: 1, nm: 'Karil the Tainted', str: 28, objective: true, guard: true },
@@ -454,8 +422,6 @@ export function buildAct2Missions() {
           { x: 13, y: 4,  c: UNIT.NECROMANCER, o: 1 },
           { x: 17, y: 11, c: UNIT.NECROMANCER, o: 1 },
           { x: 11, y: 20, c: UNIT.SKELETON, o: 1 },
-          { x: 13, y: 21, c: UNIT.SKELETON, o: 1 },
-          { x: 9,  y: 15, c: UNIT.BLACK_KNIGHT, o: 1 },
           { x: 15, y: 10, c: UNIT.BLACK_KNIGHT, o: 1 },
           { x: 14, y: 12, c: UNIT.ZAM_MAGE, o: 1 },
         ],
@@ -517,29 +483,22 @@ export function buildAct2Missions() {
           { x: 12, y: 3,  name: 'Jungle Fortress', ownr: 1 },
         ],
         units: [
-          // P0: Bandos Relief Column on the southern peninsula
-          { x: 17, y: 21, c: UNIT.CYCLOPS, o: 0 },
-          { x: 19, y: 21, c: UNIT.ORK, o: 0 },
-          { x: 16, y: 22, c: UNIT.MOGRE, o: 0 },
-          { x: 20, y: 22, c: UNIT.MOGRE, o: 0 },
-          { x: 18, y: 21, c: UNIT.OGRE_SHAMAN, o: 0 },
-          { x: 17, y: 22, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 19, y: 22, c: UNIT.HOBGOBLIN, o: 0 },
-          { x: 18, y: 22, c: UNIT.GOBLIN_PRIEST, o: 0 },
-          // P2: Besieged Ape Atoll Allies (Wounded VIP King Awowogei at 18/35 HP!)
+          // P0: 4-unit Bandos Relief Spearhead advancing up the beach road
+          { x: 18, y: 18, c: UNIT.BARBARIAN, o: 0 },
+          { x: 18, y: 19, c: UNIT.HOBGOBLIN, o: 0 },
+          { x: 18, y: 20, c: UNIT.OGRE_SHAMAN, o: 0 },
+          { x: 17, y: 21, c: UNIT.MOGRE, o: 0 },
+          // P2: Besieged Ape Atoll Allies (Wounded VIP King Awowogei at 18/35 HP + 2 beach guards)
           { x: 20, y: 14, c: UNIT.GORILLA, o: 2, nm: 'King Awowogei', str: 18, max: 35, objective: true },
           { x: 20, y: 12, c: UNIT.SPEARWOMAN, o: 2, guard: true },
           { x: 19, y: 14, c: UNIT.GORILLA, o: 2, guard: true },
-          { x: 22, y: 13, c: UNIT.JOGRE, o: 2 },
-          // P1: Gnome Gliders, Battle Tortoises & Northern Jungle Fortress Garrison
+          // P1: Gnome Gliders, Battle Tortoise & Northern Jungle Fortress Garrison (9 units)
           { x: 22, y: 8,  c: UNIT.GLIDER_GNOME, o: 1 },
           { x: 15, y: 8,  c: UNIT.GLIDER_GNOME, o: 1 },
           { x: 18, y: 8,  c: UNIT.TORTOISE, o: 1 },
-          { x: 12, y: 8,  c: UNIT.TORTOISE, o: 1 },
           { x: 9,  y: 7,  c: UNIT.CENTAUR, o: 1, guard: true },
           { x: 16, y: 7,  c: UNIT.CENTAUR, o: 1, guard: true },
           { x: 11, y: 5,  c: UNIT.WHITE_KNIGHT, o: 1 },
-          { x: 14, y: 5,  c: UNIT.WHITE_KNIGHT, o: 1 },
           { x: 8,  y: 4,  c: UNIT.PALADIN, o: 1 },
           { x: 16, y: 4,  c: UNIT.PALADIN, o: 1 },
           { x: 13, y: 4,  c: UNIT.PRIEST, o: 1 },
