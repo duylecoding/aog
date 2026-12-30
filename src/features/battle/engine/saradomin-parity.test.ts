@@ -84,4 +84,42 @@ describe('Saradomin 5-star parity fixes', () => {
     const bonesState = createBattleState(GUTHIX, guthixBones);
     expect(bonesState.bones).toHaveLength(63);
   });
+
+  it('5. Wins immediately when enemy has 0 units and cannot summon next turn (contested portal, insufficient gold, or fixedArmy)', () => {
+    const founding = SARADOMIN.missions.find((m) => m.name === 'Founding Order')!;
+    const base = createBattleState(SARADOMIN, founding);
+    const enemyPortal = findOwnedPortal(base, 1);
+    const enemyPortalIdx = enemyPortal.y * base.w + enemyPortal.x;
+
+    // Wipe all enemy units and leave a single enemy portal with 150g + income -> still playing while uncontested
+    const noEnemies = base.units.filter((u) => u.owner === 0);
+    const singlePortalOwners = base.owners.map((o, idx) => (o > 0 && idx !== enemyPortalIdx ? -1 : o));
+    const canSummonState: BattleState = {
+      ...base,
+      objective: { kind: 'capture_portal' },
+      owners: singlePortalOwners,
+      units: noEnemies,
+      gold: [150, 150],
+    };
+    expect(checkMissionOutcome(canSummonState).status).toBe('playing');
+
+    // Case A: Enemy portal is contested by a Player-0 unit -> enemy has 0 units & 0 legal actions -> instant victory!
+    const contestedState: BattleState = {
+      ...canSummonState,
+      units: noEnemies.map((u, i) => (i === 0 ? { ...u, x: enemyPortal.x, y: enemyPortal.y } : u)),
+    };
+    expect(checkMissionOutcome(contestedState).status).toBe('victory');
+
+    // Case B: Enemy has 0 units and cannot afford its cheapest unit even after next turn's income -> instant victory!
+    const brokeState: BattleState = {
+      ...canSummonState,
+      gold: [150, 0],
+      enemyRosters: { 1: [23] }, // Black Knight costs 250g > 0 + 50g/t income
+    };
+    expect(checkMissionOutcome(brokeState).status).toBe('victory');
+
+    // Case C: fixedArmy (or empty roster) with 0 enemy units -> instant victory even if portal is uncontested!
+    expect(checkMissionOutcome({ ...canSummonState, fixedArmy: true }).status).toBe('victory');
+    expect(checkMissionOutcome({ ...canSummonState, enemyRosters: { 1: [] } }).status).toBe('victory');
+  });
 });

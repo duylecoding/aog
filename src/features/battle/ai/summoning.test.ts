@@ -70,6 +70,8 @@ describe('AI portal summoning intelligence', () => {
       units: [
         { uid: 500, defId: UNIT_ID.ORK, owner: 0, x: px, y: py, hp: 30, maxHp: 30, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
         { uid: 501, defId: UNIT_ID.BARBARIAN, owner: 0, x: px, y: py + 2, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 0, blessed: false, cursed: false },
+        // Distant enemy keeps the battle active so Ork must vacate the empty portal for Barbarian
+        { uid: 502, defId: UNIT_ID.BARBARIAN, owner: 1, x: base.w - 1, y: base.h - 1, hp: 5, maxHp: 5, moved: false, acted: false, trinket: -1, flags: 8, blessed: false, cursed: false },
       ],
     };
 

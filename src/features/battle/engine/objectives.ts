@@ -140,18 +140,33 @@ export function formatObjectiveText(
   return main;
 }
 
-function canTeam0SummonNextTurn(state: BattleState): boolean {
+function canPlayerSummonNextTurn(state: BattleState, p: number): boolean {
   if (state.fixedArmy) return false;
+  const hasOpenPortal = state.terrain.some(
+    (t, i) =>
+      (t === TERRAIN.PORTAL || t === TERRAIN.TEMP_PORTAL) &&
+      state.owners[i] === p &&
+      !isPortalContested(state, i % state.w, Math.floor(i / state.w), p),
+  );
+  if (!hasOpenPortal) return false;
+  const roster = p === 0 ? state.playerRoster : (state.enemyRosters?.[p] ?? []);
+  const unlocked = roster.filter((id) => canSummonUnitByRank(state, p, id));
+  const pool = unlocked.length > 0 ? unlocked : roster;
+  if (pool.length === 0) return false;
+  const cheapestCost = Math.min(...pool.map((id) => getUnitDef(id).cost));
+  return (state.gold[p] ?? 0) + getPlayerManaIncome(state, p) >= cheapestCost;
+}
+
+function canTeam0SummonNextTurn(state: BattleState): boolean {
   for (let p = 0; p < state.numPlayers; p++) {
-    if (!areAllies(state, p, 0)) continue;
-    const hasPortal = state.terrain.some((t, i) => (t === TERRAIN.PORTAL || t === TERRAIN.TEMP_PORTAL) && state.owners[i] === p && !isPortalContested(state, i % state.w, Math.floor(i / state.w), p));
-    if (!hasPortal) continue;
-    const roster = p === 0 ? state.playerRoster : (state.enemyRosters?.[p] ?? []);
-    const unlocked = roster.filter((id) => canSummonUnitByRank(state, p, id));
-    const pool = unlocked.length > 0 ? unlocked : roster;
-    if (pool.length === 0) continue;
-    const cheapestCost = Math.min(...pool.map((id) => getUnitDef(id).cost));
-    if ((state.gold[p] ?? 0) + getPlayerManaIncome(state, p) >= cheapestCost) return true;
+    if (areAllies(state, p, 0) && canPlayerSummonNextTurn(state, p)) return true;
+  }
+  return false;
+}
+
+function canAnyEnemySummonNextTurn(state: BattleState): boolean {
+  for (let p = 0; p < state.numPlayers; p++) {
+    if (!areAllies(state, p, 0) && canPlayerSummonNextTurn(state, p)) return true;
   }
   return false;
 }
@@ -205,12 +220,8 @@ export function checkMissionOutcome(state: BattleState): { status: 'playing' | '
     }
   }
 
-  // Fallback: routing all enemy units only wins when no enemy can still summon from an owned portal (or all portals are gone)
-  const anyEnemyCanSummon = !state.fixedArmy && enemyPortalTiles.some((i) => {
-    const own = state.owners[i];
-    return (state.enemyRosters?.[own]?.length ?? 0) > 0;
-  });
-  if (enemyUnits.length === 0 && (enemyPortalTiles.length === 0 || (obj.kind !== 'capture_portal' && !anyEnemyCanSummon))) {
+  // Fallback: if all enemy units are eliminated and no enemy can legally summon on their next turn, victory is immediate
+  if (enemyUnits.length === 0 && !canAnyEnemySummonNextTurn(state)) {
     return { status: 'victory', reason: 'Victory! All enemy forces routed.' };
   }
   return { status: 'playing' };
