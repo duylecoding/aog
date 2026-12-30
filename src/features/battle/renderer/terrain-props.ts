@@ -133,7 +133,7 @@ export function drawCaptureProgressBar(
   const bw = Math.max(32, hw * 1.15);
   const bh = Math.max(5, hh * 0.3);
   const bx = cx - bw / 2;
-  const by = cy - hh * 2.55;
+  const by = cy - hh * (terrainType === TERRAIN.TOWER ? 3.85 : 2.55);
   const pct = progress / maxStructHp;
   ctx.save();
   ctx.fillStyle = 'rgba(0,0,0,0.9)';
@@ -147,7 +147,7 @@ export function drawCaptureProgressBar(
   ctx.textBaseline = 'bottom';
   ctx.strokeStyle = 'rgba(0,0,0,0.95)';
   ctx.lineWidth = 2.8;
-  const label = `⚑ ${progress}/${maxStructHp}`;
+  const label = `CAP ${progress}/${maxStructHp}`;
   ctx.strokeText(label, cx, by - 2);
   ctx.fillStyle = '#ffe588';
   ctx.fillText(label, cx, by - 2);

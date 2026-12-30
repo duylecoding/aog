@@ -1,4 +1,5 @@
 import { UNIT_ID } from '@/domain/constants';
+import { TERRAIN } from '@/domain/terrain';
 import type { UnitFacing, UnitInstance } from '@/domain/types';
 import { getUnitDef, ROLES, UNIT_FLAGS } from '@/domain/units';
 import { getUnitFigureFootFrac, getUnitFigureFootXFrac, getUnitFigureImage } from '@/shared/assets/sprite-cache';
@@ -17,13 +18,15 @@ function getRoleSymbol(role: number, defId: number): string {
 }
 
 /**
- * Quadruped / 4-legged unit adjustments:
- * - Scale down slightly because horizontal 3D quadrupeds fill the full 256px sprite width and
- *   otherwise tower over humanoids.
- * - Drop `footDrop` fraction into the shadow ellipse so the center of all 4 paws sits squarely
- *   on the ground (instead of only the single lowest front paw touching while the rear paws float).
+ * Per-unit sprite size & foot-plant tuning:
+ * - Quadrupeds scale down slightly and drop `footDrop` so all 4 paws sit on the ground.
+ * - Small creatures (Goblins, Sea Slug, Owl, Falcon, Dwarf, Gnome, Scarab) scale proportionally
+ *   below humanoids so they don't tower over Paladins or Ogres.
+ * - Wide-stance brutes (Ogres, Giants, Cyclops, Black Demon, etc.) use a subtle `footDrop`
+ *   so both wide-set feet anchor inside the tile shadow ellipse.
  */
-const QUADRUPED_TUNE: Record<number, { scale: number; footDrop: number }> = {
+const UNIT_SPRITE_TUNE: Record<number, { scale: number; footDrop: number }> = {
+  // Quadrupeds
   13: { scale: 0.78, footDrop: 0.10 }, // Unicorn
   14: { scale: 0.88, footDrop: 0.08 }, // Centaur Bowman
   15: { scale: 0.82, footDrop: 0.10 }, // Lion
@@ -38,11 +41,38 @@ const QUADRUPED_TUNE: Record<number, { scale: number; footDrop: number }> = {
   64: { scale: 0.74, footDrop: 0.11 }, // Jackal
   70: { scale: 0.80, footDrop: 0.10 }, // Crocodile
   72: { scale: 0.84, footDrop: 0.09 }, // Sphinx
+  // Small units
+  52: { scale: 0.72, footDrop: 0.055 }, // Goblin
+  53: { scale: 0.76, footDrop: 0.055 }, // Goblin High Priest
+  27: { scale: 0.66, footDrop: 0.08 },  // Sea Slug
+  9:  { scale: 0.72, footDrop: 0 },     // Saradomin Owl
+  41: { scale: 0.72, footDrop: 0 },     // Falcon
+  33: { scale: 0.80, footDrop: 0.05 },  // Black Guard Dwarf
+  38: { scale: 0.80, footDrop: 0.05 },  // Glider Gnome
+  66: { scale: 0.74, footDrop: 0.08 },  // Scarab
+  // Wide-stance large brutes
+  5:  { scale: 1.0, footDrop: 0.068 },  // TzHaar-Ket
+  24: { scale: 1.0, footDrop: 0.068 },  // Black Demon
+  29: { scale: 1.0, footDrop: 0.068 },  // Pyrelord
+  35: { scale: 1.0, footDrop: 0.068 },  // Moss Giant
+  40: { scale: 1.0, footDrop: 0.068 },  // Ent
+  54: { scale: 1.0, footDrop: 0.068 },  // Ogre
+  55: { scale: 1.0, footDrop: 0.068 },  // Jogre
+  56: { scale: 1.0, footDrop: 0.068 },  // Mogre
+  58: { scale: 1.0, footDrop: 0.068 },  // Ogre Shaman
+  59: { scale: 1.0, footDrop: 0.068 },  // Cyclops
+  60: { scale: 1.0, footDrop: 0.068 },  // Ork
+  61: { scale: 1.0, footDrop: 0.068 },  // Ogress
+  62: { scale: 1.0, footDrop: 0.068 },  // Ourg
 };
+
+export function getTerrainStandOffset(terrainType: number, hh: number): number {
+  return terrainType === TERRAIN.TOWER ? -hh * 1.78 : 0;
+}
 
 export function getUnitSpriteSizeScale(defId: number, defSize: number, isBoss: boolean): number {
   const base = defSize >= 2 ? 2.9 : defSize === 1 || isBoss ? 2.5 : 2.15;
-  const tune = QUADRUPED_TUNE[defId];
+  const tune = UNIT_SPRITE_TUNE[defId];
   return tune ? base * tune.scale : base;
 }
 
@@ -51,6 +81,8 @@ export interface UnitAnimPose {
   lungeX?: number;
   lungeY?: number;
   facing?: UnitFacing;
+  standOffsetY?: number;
+  onTower?: boolean;
 }
 
 function drawStatusRing(
@@ -102,16 +134,18 @@ export function drawUnit(
   const flipX = facing === 'sw' || facing === 'ne';
   const sizeScale = getUnitSpriteSizeScale(def.id, def.size, isBoss);
   const figSize = hw * sizeScale;
-  const footDrop = QUADRUPED_TUNE[def.id]?.footDrop ?? 0;
+  const footDrop = UNIT_SPRITE_TUNE[def.id]?.footDrop ?? (isFlying ? 0 : 0.045);
   const baseR = hw * (def.size >= 2 ? 0.56 : def.size === 1 || isBoss ? 0.48 : 0.4);
 
   const walkFrac = pose?.walkFrac ?? -1;
   const isWalking = walkFrac >= 0;
   const lungeX = pose?.lungeX ?? 0;
   const lungeY = pose?.lungeY ?? 0;
+  const standOffsetY = pose?.standOffsetY ?? 0;
+  const onTower = pose?.onTower ?? false;
   const phase = unit.uid * 1.37;
 
-  const footY = cy + hh * 0.18;
+  const footY = cy + hh * 0.18 + standOffsetY;
   const hoverLift = isFlying ? hh * 0.34 + Math.sin(timeSec * 3.2 + phase) * hh * 0.1 : 0;
   const strideLift = !isFlying && isWalking ? Math.abs(Math.sin(walkFrac * Math.PI * 2)) * hh * 0.16 : 0;
   const selectLift = 0;
@@ -126,7 +160,8 @@ export function drawUnit(
   // Keep spent units clearly readable (never ghosted out), and keep actively capturing units crisp!
   if (isSpent) ctx.globalAlpha = isCapturing ? 0.96 : 0.84;
 
-  const shadowScale = isFlying ? 0.82 - (hoverLift / Math.max(1, hh)) * 0.15 : 1;
+  const towerShadowScale = onTower ? 0.84 : 1;
+  const shadowScale = (isFlying ? 0.82 - (hoverLift / Math.max(1, hh)) * 0.15 : 1) * towerShadowScale;
   ctx.beginPath();
   ctx.ellipse(cx + lungeX * 0.5, footY + lungeY * 0.5, baseR * 1.16 * shadowScale, baseR * 0.52 * shadowScale, 0, 0, Math.PI * 2);
   ctx.fillStyle = isFlying ? 'rgba(0,0,0,0.3)' : 'rgba(0,0,0,0.56)';
@@ -221,7 +256,7 @@ export function drawUnitHud(
   const sizeScale = getUnitSpriteSizeScale(def.id, def.size, isBoss);
   const figSize = hw * sizeScale;
   const baseR = hw * (def.size >= 2 ? 0.56 : def.size === 1 || isBoss ? 0.48 : 0.4);
-  const footY = cy + hh * 0.18;
+  const footY = cy + hh * 0.18 + (pose?.standOffsetY ?? 0);
   const phase = unit.uid * 1.37;
   const hoverLift = isFlying ? hh * 0.34 + Math.sin(timeSec * 3.8 + phase) * hh * 0.12 : 0;
   const walkFrac = pose?.walkFrac ?? -1;

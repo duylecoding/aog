@@ -1,4 +1,4 @@
-import { getStructureMaxHp } from '@/domain/terrain';
+import { getStructureMaxHp, TERRAIN } from '@/domain/terrain';
 import type { BattleState, UnitFacing, UnitInstance } from '@/domain/types';
 import { areAllies, computeVisibility, facingFromDelta, getObjectiveStructureTiles, isHumanPlayer, isUnitOccupyingCapturable } from '../engine';
 import { drawActionFx, drawFloatingTexts } from './effects';
@@ -6,7 +6,7 @@ import { TILE_H, TILE_W, tileToScreen, traceDiamond, type Camera } from './iso';
 import { computeTacticalOverlay, drawRangeAimGuides, drawTileOverlays, type TacticalOverlayState } from './overlays';
 import { drawBones, drawBorderSlab, drawTileGround } from './terrain-ground';
 import { drawCaptureProgressBar, drawStructureOwnerFlag, drawTileProp } from './terrain-props';
-import { drawUnit, drawUnitHud } from './unit-draw';
+import { drawUnit, drawUnitHud, getTerrainStandOffset } from './unit-draw';
 
 const visibilityCache = new WeakMap<BattleState, Map<number, Uint8Array>>();
 let lastOverlayCache: {
@@ -173,7 +173,18 @@ export function renderBattleCanvas(
   // Pass 3: Depth-sorted 2.5D props, structures & animated units interleaved by (x + y)
   const nowMs = Date.now();
   const stepMs = opts.animationSpeed === 'fast' ? 65 : 115;
-  const unitBuckets = new Map<number, { unit: UnitInstance; drawX: number; drawY: number; walkFrac: number; lungeX: number; lungeY: number; isAlly: boolean; walkFacing?: UnitFacing }[]>();
+  const unitBuckets = new Map<number, {
+    unit: UnitInstance;
+    drawX: number;
+    drawY: number;
+    walkFrac: number;
+    lungeX: number;
+    lungeY: number;
+    isAlly: boolean;
+    walkFacing?: UnitFacing;
+    standOffsetY: number;
+    onTower: boolean;
+  }[]>();
   const act = state.lastAction;
   const actAge = act && act.type === 'attack' ? (nowMs - act.ts) / 1000 : 99;
   const actDur = opts.animationSpeed === 'fast' ? 0.2 : 0.3;
@@ -187,6 +198,9 @@ export function renderBattleCanvas(
     let drawY = unit.y;
     let walkFrac = -1;
     let walkFacing: UnitFacing | undefined;
+    const unitTerrain = state.terrain[unit.y * state.w + unit.x];
+    let standOffsetY = getTerrainStandOffset(unitTerrain, hh);
+    let onTower = unitTerrain === TERRAIN.TOWER;
     if (state.activeWalk && state.activeWalk.uid === unit.uid && state.activeWalk.path.length >= 2) {
       const elapsed = Math.max(0, nowMs - state.activeWalk.startedAt);
       const segments = state.activeWalk.path.length - 1;
@@ -200,6 +214,10 @@ export function renderBattleCanvas(
         drawY = from.y + (to.y - from.y) * frac;
         walkFrac = frac;
         walkFacing = facingFromDelta(from.x, from.y, to.x, to.y, unit.facing ?? 'se');
+        const fromTerrain = state.terrain[from.y * state.w + from.x];
+        const toTerrain = state.terrain[to.y * state.w + to.x];
+        standOffsetY = getTerrainStandOffset(fromTerrain, hh) * (1 - frac) + getTerrainStandOffset(toTerrain, hh) * frac;
+        onTower = (frac < 0.5 ? fromTerrain : toTerrain) === TERRAIN.TOWER;
       }
     }
 
@@ -224,7 +242,7 @@ export function renderBattleCanvas(
     const minDiag = -(state.w - 1);
     const maxDiag = state.h - 1;
     const d = Math.max(minDiag, Math.min(maxDiag, Math.floor(drawY - drawX)));
-    const entry = { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing };
+    const entry = { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing, standOffsetY, onTower };
     const bucket = unitBuckets.get(d);
     if (bucket) bucket.push(entry);
     else unitBuckets.set(d, [entry]);
@@ -248,11 +266,11 @@ export function renderBattleCanvas(
     if (bucket) {
       bucket.sort((a, b) => (a.drawY - a.drawX) - (b.drawY - b.drawX));
       const canShowSelected = isHumanPlayer(state, state.activePlayer) && state.selectedEquipmentId == null && !(opts.abilityTargets?.length);
-      for (const { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing } of bucket) {
+      for (const { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing, standOffsetY, onTower } of bucket) {
         const { sx, sy } = tileToScreen(drawX, drawY, cam, width, height);
         const capturing = isUnitOccupyingCapturable(state, unit);
         const isSelected = Boolean(canShowSelected && unit.uid === state.selectedUid);
-        drawUnit(ctx, unit, state.godId, sx, sy, hw, hh, isSelected, ov.attackableIds.has(unit.uid), ov.supportIds.has(unit.uid), opts.timeSec, isAlly, opts.playerColor, { walkFrac, lungeX, lungeY, facing: walkFacing }, state.factionNames?.[unit.owner], viewerPlayer, capturing);
+        drawUnit(ctx, unit, state.godId, sx, sy, hw, hh, isSelected, ov.attackableIds.has(unit.uid), ov.supportIds.has(unit.uid), opts.timeSec, isAlly, opts.playerColor, { walkFrac, lungeX, lungeY, facing: walkFacing, standOffsetY, onTower }, state.factionNames?.[unit.owner], viewerPlayer, capturing);
       }
     }
   }
@@ -276,9 +294,9 @@ export function renderBattleCanvas(
   for (let d = minDiag; d <= maxDiag; d++) {
     const bucket = unitBuckets.get(d);
     if (!bucket) continue;
-    for (const { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing } of bucket) {
+    for (const { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing, standOffsetY, onTower } of bucket) {
       const { sx, sy } = tileToScreen(drawX, drawY, cam, width, height);
-      drawUnitHud(ctx, unit, state.godId, sx, sy, hw, hh, ov.attackableIds.has(unit.uid), opts.timeSec, isAlly, opts.playerColor, { walkFrac, lungeX, lungeY, facing: walkFacing }, state.factionNames?.[unit.owner], viewerPlayer);
+      drawUnitHud(ctx, unit, state.godId, sx, sy, hw, hh, ov.attackableIds.has(unit.uid), opts.timeSec, isAlly, opts.playerColor, { walkFrac, lungeX, lungeY, facing: walkFacing, standOffsetY, onTower }, state.factionNames?.[unit.owner], viewerPlayer);
     }
   }
   for (const idx of getObjectiveStructureTiles(state)) {

@@ -152,15 +152,19 @@ export function BattleTopBar({
       )}
       </div>
       <div className={styles.bannerStack}>
-        {selectedEquipDef && !isOpponentTurn && state.status === 'playing' && (
-          <div className={barStyles.targetingBanner} role="status">
-            <span>
-              Casting <strong>{selectedEquipDef.name}</strong> — click a highlighted target (Esc / right-click to cancel)
-              {selectedEquipTargetsCount > 0 ? ` · ${selectedEquipTargetsCount} valid` : ' · No valid targets'}
-            </span>
-            {onCancelEquipment && <button type="button" className={styles.toolBtn} onClick={onCancelEquipment}>Cancel</button>}
-          </div>
-        )}
+        {selectedEquipDef && !isOpponentTurn && state.status === 'playing' && (() => {
+          const isTileAoe = Boolean(selectedEquipDef.targetMode === 'tile' && selectedEquipDef.radius && selectedEquipDef.radius > 0);
+          const side = isTileAoe ? selectedEquipDef.radius! * 2 + 1 : 0;
+          return (
+            <div className={barStyles.targetingBanner} role="status">
+              <span>
+                Casting <strong>{selectedEquipDef.name}</strong> — {isTileAoe ? 'click anywhere to target' : 'click a highlighted target'} (Esc / right-click to cancel)
+                {selectedEquipTargetsCount > 0 ? ` · ${isTileAoe ? `${side}×${side} area` : `${selectedEquipTargetsCount} valid`}` : ' · No valid targets'}
+              </span>
+              {onCancelEquipment && <button type="button" className={styles.toolBtn} onClick={onCancelEquipment}>Cancel</button>}
+            </div>
+          );
+        })()}
         {pendingAbilityLabel && !isOpponentTurn && state.status === 'playing' && (
           <div className={barStyles.targetingBanner} role="status">
             <span><strong>{pendingAbilityLabel}</strong> — click a highlighted target (Esc / right-click to cancel)</span>

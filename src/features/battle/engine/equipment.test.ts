@@ -227,4 +227,24 @@ describe('Authentic Equipment / Trinkets Engine & Save Persistence', () => {
     expect(selectTile(spentOnPortal, 3, 3).selectedPortal).toBeNull();
     expect(selectTile(spentOnPortal, 3, 3).selectedUid).toBe(1);
   });
+
+  it('allows Fireball free-floating targeting on empty visible tiles and splashes enemies within radius 1', () => {
+    let state = makeState([47]);
+    state.turn = 2;
+    state.units = [
+      unit(1, UNIT_ID.PALADIN, 0, 1, 1, 10),
+      unit(2, UNIT_ID.GOBLIN, 1, 9, 9, 5),
+      unit(3, UNIT_ID.GOBLIN, 1, 11, 11, 5),
+    ];
+
+    const targets = getEquipmentTargets(state, 47);
+    // Empty visible tile (4, 4) far from enemies AND empty center (10, 10) between two enemies are both valid
+    expect(targets.some((t) => t.x === 4 && t.y === 4)).toBe(true);
+    expect(targets.some((t) => t.x === 10 && t.y === 10)).toBe(true);
+
+    // Casting Fireball centered on empty tile (10, 10) hits both (9, 9) and (11, 11) within radius 1
+    state = useEquipment(state, 47, 10, 10);
+    expect(state.units.find((u) => u.uid === 2)?.hp).toBe(0);
+    expect(state.units.find((u) => u.uid === 3)?.hp).toBe(0);
+  });
 });

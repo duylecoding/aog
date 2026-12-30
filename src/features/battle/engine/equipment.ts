@@ -57,15 +57,10 @@ export function getEquipmentTargets(state: BattleState, trinketId: number): Tile
     return out;
   }
   if (eff === 'fireball' || eff === 'fire_shower' || eff === 'firestorm' || eff === 'earthquake' || eff === 'forestation' || eff === 'quagmire') {
-    const rad = def.radius ?? 1;
     const out: TileCoord[] = [];
     for (let y = 0; y < state.h; y++) {
       for (let x = 0; x < state.w; x++) {
-        if (!isVisible(x, y)) continue;
-        const hitEnemy = enemies.some((e) => Math.max(Math.abs(e.x - x), Math.abs(e.y - y)) <= rad);
-        const nearMtn = eff === 'earthquake' && state.terrain[y * state.w + x] === TERRAIN.MOUNTAIN;
-        const nearAlly = (eff === 'forestation' || eff === 'quagmire') && allies.some((a) => manhattan(a.x, a.y, x, y) <= 2);
-        if (hitEnemy || nearMtn || nearAlly) out.push({ x, y });
+        if (isVisible(x, y)) out.push({ x, y });
       }
     }
     return out;

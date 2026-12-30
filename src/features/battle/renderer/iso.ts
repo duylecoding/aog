@@ -1,7 +1,7 @@
 import type { BattleState, UnitInstance } from '@/domain/types';
 import { getUnitDef, ROLES, UNIT_FLAGS } from '@/domain/units';
 import { computeWalkingGrid, coordKey, getAttackableTargets, getEquipmentTargets, getSupportTargets, isHumanPlayer } from '../engine';
-import { getUnitSpriteSizeScale } from './unit-draw';
+import { getTerrainStandOffset, getUnitSpriteSizeScale } from './unit-draw';
 
 export interface Camera {
   /** World-space screen offset in pixels (pre-zoom) */
@@ -46,7 +46,7 @@ export function screenToTile(
 }
 
 function hitTestUnit(
-  unit: UnitInstance, sx: number, sy: number, cam: Camera, viewportW: number, viewportH: number,
+  unit: UnitInstance, terrainType: number, sx: number, sy: number, cam: Camera, viewportW: number, viewportH: number,
 ): boolean {
   const hw = (TILE_W / 2) * cam.zoom;
   const hh = (TILE_H / 2) * cam.zoom;
@@ -56,7 +56,7 @@ function hitTestUnit(
   const sizeScale = getUnitSpriteSizeScale(def.id, def.size, isBoss);
   const figSize = hw * sizeScale;
   const { sx: ux, sy: uy } = tileToScreen(unit.x, unit.y, cam, viewportW, viewportH);
-  const footY = uy + hh * 0.14;
+  const footY = uy + hh * 0.14 + getTerrainStandOffset(terrainType, hh);
   const hoverLift = isFlying ? hh * 0.44 : 0;
   const topRatio = isFlying || def.size >= 1 || isBoss ? 0.94 : 0.86;
   const halfHitW = figSize * (isFlying ? 0.36 : 0.32);
@@ -87,7 +87,7 @@ export function pickTileOrUnitAtScreen(
       ...getSupportTargets(state, selected).targets.map((u) => u.uid),
     ]);
     for (const unit of alive) {
-      if (targetIds.has(unit.uid) && hitTestUnit(unit, sx, sy, cam, viewportW, viewportH)) {
+      if (targetIds.has(unit.uid) && hitTestUnit(unit, state.terrain[unit.y * state.w + unit.x], sx, sy, cam, viewportW, viewportH)) {
         return { tx: unit.x, ty: unit.y };
       }
     }
@@ -100,7 +100,7 @@ export function pickTileOrUnitAtScreen(
   }
 
   for (const unit of alive) {
-    if (hitTestUnit(unit, sx, sy, cam, viewportW, viewportH)) return { tx: unit.x, ty: unit.y };
+    if (hitTestUnit(unit, state.terrain[unit.y * state.w + unit.x], sx, sy, cam, viewportW, viewportH)) return { tx: unit.x, ty: unit.y };
   }
   return ground;
 }

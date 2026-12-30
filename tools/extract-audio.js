@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { readZipEntries } from './binary/zip.js';
 import { decompressJS5, splitGroup, parseRefTable } from './binary/js5.js';
@@ -32,11 +33,17 @@ export const VORBIS_SFX_MAP = {
   victory: 280, // runewars_capture_fanfare (2.59s) — triumphant medieval fanfare
   defeat: 274,  // studio low brass dread horn (2.48s)
   summon: 267,  // studio crisp Jagex magic puff (0.29s)
-  magic: 285,   // studio shimmering arcane crystal chime (1.31s)
   curse: 284,   // trinket_vampire_blood (1.22s) — dark visceral shadow hiss
   heal: 286,    // trinket_prayer_aura (1.50s) — medieval choir chord
   power: 282,   // trinket_prayer_ray (1.50s) — shimmering heavenly harp
 };
+
+const MAGIC_MIX_FIDS = [268, 285, 282]; // #268 arcane boom + #285 crystal chime + #282 celestial harp swell
+const MAGIC_MIX_FILTER =
+  '[0:a]volume=0.85,atrim=0:1.6,afade=t=out:st=1.2:d=0.4[a0];' +
+  '[1:a]volume=0.95,atrim=0:1.5,afade=t=out:st=1.1:d=0.4[a1];' +
+  '[2:a]volume=0.55,adelay=45|45,atrim=0:1.5,afade=t=out:st=1.05:d=0.45[a2];' +
+  '[a0][a1][a2]amix=inputs=3:duration=longest:normalize=0,alimiter=limit=0.92[out]';
 
 const oggCrcTable = new Uint32Array(256);
 for (let i = 0; i < 256; i++) {
@@ -186,6 +193,28 @@ export function extractAudioSfx(jarPath = DEFAULT_JAR, outDir = path.resolve('pu
     );
     fs.writeFileSync(outPath, wav);
     extracted.push({ name, source: `0x08:#${fid}`, bytes: wav.length, outPath });
+  }
+
+  if (MAGIC_MIX_FIDS.every((fid) => files8[fid])) {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aog-magic-'));
+    try {
+      const inputArgs = [];
+      for (const fid of MAGIC_MIX_FIDS) {
+        const tmpOgg = path.join(tmpDir, `${fid}.ogg`);
+        fs.writeFileSync(tmpOgg, wrapJagVorbisToOgg(setupBuf, files8[fid], fid));
+        inputArgs.push('-f', 'ogg', '-i', tmpOgg);
+      }
+      const outPath = path.join(outDir, 'magic.wav');
+      const wav = execFileSync(
+        'ffmpeg',
+        ['-v', 'error', ...inputArgs, '-filter_complex', MAGIC_MIX_FILTER, '-map', '[out]', '-ac', '1', '-ar', '22050', '-c:a', 'pcm_s16le', '-f', 'wav', 'pipe:1'],
+        { maxBuffer: 8 * 1024 * 1024 },
+      );
+      fs.writeFileSync(outPath, wav);
+      extracted.push({ name: 'magic', source: `0x08:#${MAGIC_MIX_FIDS.join('+#')}`, bytes: wav.length, outPath });
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   }
   return extracted;
 }

@@ -1,4 +1,4 @@
-import { TERRAIN } from '@/domain/terrain';
+import { TERRAIN, THEMES } from '@/domain/terrain';
 import { getSpriteImage } from '@/shared/assets/sprite-cache';
 import { traceDiamond } from './iso';
 import { BIOME_GROUND_FID, FALLBACK_COLORS, tileAt, type MapGridRef } from './terrain-palette';
@@ -150,6 +150,80 @@ function drawIsometricBridge(
   ctx.restore();
 }
 
+function drawWaterOverlay(
+  ctx: CanvasRenderingContext2D, grid: MapGridRef, tx: number, ty: number, theme: number,
+  cx: number, cy: number, hw: number, hh: number, timeSec: number,
+): void {
+  ctx.save();
+  traceDiamond(ctx, cx, cy, hw * 0.98, hh * 0.98);
+  ctx.clip();
+
+  if (theme === THEMES.BURNT) {
+    // Molten lava: warm pulsing amber/orange glow ripples instead of white water streaks
+    for (let i = 0; i < 3; i++) {
+      const phase = timeSec * 1.6 + tx * 0.95 + ty * 0.75 + i * 2.1;
+      const alpha = 0.16 + 0.12 * Math.sin(phase);
+      const drift = Math.sin(phase * 0.65) * 0.16;
+      const lx = cx + hw * ((i - 1) * 0.24 + drift);
+      const ly = cy + hh * ((i === 1 ? -0.22 : 0.18) - drift * 0.5);
+      ctx.beginPath();
+      ctx.ellipse(lx, ly, hw * 0.26, hh * 0.22, -0.35, 0, Math.PI * 2);
+      ctx.fillStyle = i % 2 === 0 ? `rgba(255, 168, 46, ${alpha.toFixed(3)})` : `rgba(255, 92, 24, ${alpha.toFixed(3)})`;
+      ctx.fill();
+    }
+    ctx.restore();
+    return;
+  }
+
+  // Organic curved isometric wave crests drifting smoothly along the tile flow axis
+  const crestRgb = theme === THEMES.ICE ? '225, 248, 255' : theme === THEMES.SWAMP ? '184, 224, 178' : '228, 245, 255';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = Math.max(1, hw * 0.032);
+  for (let i = 0; i < 3; i++) {
+    const flow = ((timeSec * 0.26 + tx * 0.37 + ty * 0.53 + i * 0.33) % 1) - 0.5;
+    const lane = (i - 1) * 0.34;
+    const mx = cx + hw * (flow * 0.42 + lane * 0.48);
+    const my = cy + hh * (-flow * 0.42 + lane * 0.48);
+    const env = Math.sin((flow + 0.5) * Math.PI);
+    const breathe = 0.12 + 0.16 * (0.5 + 0.5 * Math.sin(timeSec * 2.1 + tx * 0.8 + ty * 0.6 + i * 2.0));
+    const alpha = Math.max(0.12, Math.min(0.28, breathe * (0.65 + 0.35 * env)));
+    const spanX = hw * 0.22;
+    const spanY = hh * 0.22;
+    const lift = Math.sin(timeSec * 2.8 + i * 1.9 + tx) * hh * 0.06;
+    ctx.strokeStyle = `rgba(${crestRgb}, ${alpha.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.moveTo(mx - spanX, my + spanY);
+    ctx.quadraticCurveTo(mx, my - hh * 0.09 + lift, mx + spanX, my - spanY);
+    ctx.stroke();
+  }
+
+  // Subtle shore-foam highlights along any diamond edge bordering a non-water tile
+  const edges: [number, number, number, number, number, number][] = [
+    [tx + 1, ty, cx + hw * 0.06, cy - hh * 0.88, cx + hw * 0.88, cy - hh * 0.06], // Top-Right
+    [tx, ty - 1, cx - hw * 0.88, cy - hh * 0.06, cx - hw * 0.06, cy - hh * 0.88], // Top-Left
+    [tx - 1, ty, cx - hw * 0.88, cy + hh * 0.06, cx - hw * 0.06, cy + hh * 0.88], // Bottom-Left
+    [tx, ty + 1, cx + hw * 0.06, cy + hh * 0.88, cx + hw * 0.88, cy + hh * 0.06], // Bottom-Right
+  ];
+  const foamAlpha = 0.16 + 0.08 * Math.sin(timeSec * 2.4 + tx * 0.7 + ty * 0.9);
+  ctx.strokeStyle = `rgba(${crestRgb}, ${foamAlpha.toFixed(3)})`;
+  ctx.lineWidth = Math.max(1.2, hw * 0.042);
+  for (let e = 0; e < edges.length; e++) {
+    const [nx, ny, x1, y1, x2, y2] = edges[e];
+    const neighbor = tileAt(grid, nx, ny);
+    if (neighbor >= 0 && !isWater(neighbor)) {
+      const mx = (x1 + x2) * 0.5;
+      const my = (y1 + y2) * 0.5;
+      const inwardX = (cx - mx) * 0.12;
+      const inwardY = (cy - my) * 0.12;
+      ctx.beginPath();
+      ctx.moveTo(x1 + inwardX * 0.4, y1 + inwardY * 0.4);
+      ctx.quadraticCurveTo(mx + inwardX, my + inwardY, x2 + inwardX * 0.4, y2 + inwardY * 0.4);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
 /** Pass 1: Flat isometric ground & 4-quadrant official Jagex autotiled roads/water/swamps. */
 export function drawTileGround(
   ctx: CanvasRenderingContext2D, grid: MapGridRef, tx: number, ty: number,
@@ -173,13 +247,7 @@ export function drawTileGround(
   if (terrainType === TERRAIN.RIVER || terrainType === TERRAIN.SEA || terrainType === TERRAIN.BRIDGE) {
     drawAutotileLayer(ctx, groundFid, terrainType === TERRAIN.SEA ? 80 : 40, grid, tx, ty, isWater, dx, dy, dw, dh);
     if (terrainType !== TERRAIN.BRIDGE) {
-      const wave = Math.sin(timeSec * 2.2 + tx * 0.8 + ty * 0.6) * hw * 0.1;
-      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-      ctx.lineWidth = Math.max(1, hw * 0.035);
-      ctx.beginPath();
-      ctx.moveTo(cx - hw * 0.22 + wave, cy - hh * 0.05);
-      ctx.lineTo(cx + hw * 0.18 + wave, cy - hh * 0.05);
-      ctx.stroke();
+      drawWaterOverlay(ctx, grid, tx, ty, theme, cx, cy, hw, hh, timeSec);
     }
   }
 

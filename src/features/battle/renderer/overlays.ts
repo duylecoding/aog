@@ -1,4 +1,5 @@
 import { OVERLAY_COLORS } from '@/domain/constants';
+import { getTrinket } from '@/domain/trinkets';
 import type { BattleState, UnitInstance } from '@/domain/types';
 import { canUnitHitFlying, getUnitDef, ROLES } from '@/domain/units';
 import {
@@ -17,6 +18,7 @@ export interface TacticalOverlayState {
   supportIds: Set<number>;
   breachTargets: Set<string>;
   equipmentTargets: Set<string>;
+  aoeEquipCursor: { radius: number; effect: string } | null;
   abilityTargets: Set<string>;
   previewPath: TileCoord[];
   autoMoveTile: TileCoord | null;
@@ -33,8 +35,12 @@ export function computeTacticalOverlay(
   abilityTargetCoords?: TileCoord[],
   visibility?: Uint8Array | null,
 ): TacticalOverlayState {
+  const selectedEquipDef = state.selectedEquipmentId != null ? getTrinket(state.selectedEquipmentId) : null;
+  const aoeEquipCursor = selectedEquipDef && selectedEquipDef.targetMode === 'tile' && selectedEquipDef.radius && selectedEquipDef.radius > 0
+    ? { radius: selectedEquipDef.radius, effect: selectedEquipDef.effect ?? 'fireball' }
+    : null;
   const equipmentTargets = new Set<string>(
-    state.selectedEquipmentId != null
+    state.selectedEquipmentId != null && !aoeEquipCursor
       ? getEquipmentTargets(state, state.selectedEquipmentId).map((t) => coordKey(t.x, t.y))
       : [],
   );
@@ -95,7 +101,7 @@ export function computeTacticalOverlay(
   }
 
   return {
-    walkingGrid, enemyThreat, attackableIds, attackableTiles, supportIds, breachTargets, equipmentTargets,
+    walkingGrid, enemyThreat, attackableIds, attackableTiles, supportIds, breachTargets, equipmentTargets, aoeEquipCursor,
     abilityTargets, previewPath, autoMoveTile, rangeOrigin, rangeBounds, hoverWalkable, previewAttackTiles, previewTargetUnits,
   };
 }
@@ -112,11 +118,31 @@ function paintDiamond(
   ctx.stroke();
 }
 
+function getAoeCursorColors(effect: string, pulse: number): { fill: string; stroke: string } {
+  if (effect === 'earthquake') {
+    return { fill: `rgba(222, 168, 52, ${(0.34 * pulse).toFixed(3)})`, stroke: '#e8b848' };
+  }
+  if (effect === 'forestation') {
+    return { fill: `rgba(56, 208, 106, ${(0.32 * pulse).toFixed(3)})`, stroke: '#4ee07a' };
+  }
+  if (effect === 'quagmire') {
+    return { fill: `rgba(172, 98, 240, ${(0.34 * pulse).toFixed(3)})`, stroke: '#c07aff' };
+  }
+  return { fill: `rgba(255, 96, 36, ${(0.36 * pulse).toFixed(3)})`, stroke: '#ff6a2b' };
+}
+
 export function drawTileOverlays(
   ctx: CanvasRenderingContext2D, state: BattleState, ov: TacticalOverlayState,
   visibility: Uint8Array | null, hoveredTile: TileCoord | null, showGridCoords: boolean | undefined,
   cam: Camera, width: number, height: number, hw: number, hh: number, timeSec: number,
 ): void {
+  const hoverVisible = Boolean(
+    hoveredTile &&
+    hoveredTile.x >= 0 && hoveredTile.y >= 0 && hoveredTile.x < state.w && hoveredTile.y < state.h &&
+    (!visibility || visibility[hoveredTile.y * state.w + hoveredTile.x] > 0),
+  );
+  const aoeColors = ov.aoeEquipCursor ? getAoeCursorColors(ov.aoeEquipCursor.effect, 0.78 + 0.22 * Math.sin(timeSec * 6.5)) : null;
+
   for (let y = 0; y < state.h; y++) {
     for (let x = 0; x < state.w; x++) {
       const { sx, sy } = tileToScreen(x, y, cam, width, height);
@@ -173,6 +199,19 @@ export function drawTileOverlays(
       if (ov.equipmentTargets.has(key) && visible) {
         const pulse = 0.78 + 0.22 * Math.sin(timeSec * 6.5);
         paintDiamond(ctx, sx, sy, hw * 0.94, hh * 0.94, `rgba(210, 145, 255, ${(0.36 * pulse).toFixed(3)})`, '#e4b8ff', Math.max(1.8, 2.5 * cam.zoom));
+      }
+      if (ov.aoeEquipCursor && aoeColors && hoveredTile && hoverVisible) {
+        const dx = Math.abs(x - hoveredTile.x);
+        const dy = Math.abs(y - hoveredTile.y);
+        if (Math.max(dx, dy) <= ov.aoeEquipCursor.radius) {
+          const isCenter = dx === 0 && dy === 0;
+          paintDiamond(
+            ctx, sx, sy, hw * 0.94, hh * 0.94,
+            aoeColors.fill,
+            isCenter ? '#ffe56b' : aoeColors.stroke,
+            Math.max(isCenter ? 2.4 : 1.6, (isCenter ? 3.2 : 2.2) * cam.zoom),
+          );
+        }
       }
       if (ov.abilityTargets.has(key) && visible) {
         const pulse = 0.78 + 0.22 * Math.sin(timeSec * 6.5);
