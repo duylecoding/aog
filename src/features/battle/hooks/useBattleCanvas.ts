@@ -48,7 +48,7 @@ interface UseBattleCanvasArgs {
   stateRef: MutableRefObject<BattleState>;
   optionsRef: MutableRefObject<GameOptions | undefined>;
   crestRef: MutableRefObject<CoatOfArmsConfig | undefined>;
-  isOpponentTurn: boolean;
+  isOpponentTurnRef: MutableRefObject<boolean>;
   pendingAbility?: PendingAbilityState | null;
   resetVersion?: number;
   onSelectAbilityTarget?: (tx: number, ty: number) => void;
@@ -66,7 +66,7 @@ const PAN_MAP: Record<string, [number, number]> = {
 };
 
 export function useBattleCanvas({
-  state, stateRef, optionsRef, crestRef, isOpponentTurn,
+  state, stateRef, optionsRef, crestRef, isOpponentTurnRef,
   pendingAbility, resetVersion, onSelectAbilityTarget, onCancelAbility, onCycleReadyUnit, onUpdateState, applyNext,
 }: UseBattleCanvasArgs) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -199,7 +199,7 @@ export function useBattleCanvas({
     if (e.button === 2) {
       if (pendingAbilityRef.current) {
         onCancelAbilityRef.current?.();
-      } else if (!isOpponentTurn && isHumanPlayer(stateRef.current, stateRef.current.activePlayer)) {
+      } else if (!isOpponentTurnRef.current && isHumanPlayer(stateRef.current, stateRef.current.activePlayer)) {
         const cur = stateRef.current;
         if (cur.selectedEquipmentId != null || cur.selectedUid !== null || cur.selectedPortal !== null) {
           onUpdateState({ ...cur, selectedEquipmentId: null, selectedUid: null, selectedPortal: null });
@@ -209,7 +209,7 @@ export function useBattleCanvas({
     }
     const wasDrag = dragRef.current.moved;
     dragRef.current.active = false;
-    if (!wasDrag && !isOpponentTurn && isHumanPlayer(stateRef.current, stateRef.current.activePlayer)) {
+    if (!wasDrag && !isOpponentTurnRef.current && isHumanPlayer(stateRef.current, stateRef.current.activePlayer)) {
       const local = toLocal(e.clientX, e.clientY);
       const { tx, ty } = pickTileOrUnitAtScreen(
         stateRef.current, local.x, local.y, camRef.current, viewport.w, viewport.h, pendingTargetSetRef.current,

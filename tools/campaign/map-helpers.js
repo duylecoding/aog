@@ -63,3 +63,37 @@ export function stampTiles(c, list) {
     c.set(x, y, ch);
   }
 }
+
+/**
+ * Carves an organic asymmetric void (Deep Sea 'W' or impassable Mountain '^') into a corner or region
+ * using a wobbly sine-modulated ellipse so maps break out of boxy rectangles into L-shapes,
+ * peninsulas, fjords, and curved coastlines.
+ */
+export function carveCornerVoid(c, corner, rx, ry, ch = 'W', seed = 1) {
+  const cx = corner.includes('e') ? c.w - 1 : 0;
+  const cy = corner.includes('s') ? c.h - 1 : 0;
+  for (let y = 0; y < c.h; y++) {
+    for (let x = 0; x < c.w; x++) {
+      const dx = (x - cx) / Math.max(1, rx);
+      const dy = (y - cy) / Math.max(1, ry);
+      const wobble = 0.14 * Math.sin((x + seed * 3) * 0.45) + 0.12 * Math.cos((y + seed * 5) * 0.42);
+      if (dx * dx + dy * dy <= 1 + wobble) {
+        c.set(x, y, ch);
+      }
+    }
+  }
+}
+
+/**
+ * Carves any tiles matching `predicate(x, y, w, h)` into `ch` ('W' Deep Sea or '^' Mountain)
+ * to create diagonal canyons, crescent islands, coastal coves, or narrow catacomb gauntlets.
+ */
+export function carveRegion(c, predicate, ch = '^') {
+  for (let y = 0; y < c.h; y++) {
+    for (let x = 0; x < c.w; x++) {
+      if (predicate(x, y, c.w, c.h)) {
+        c.set(x, y, ch);
+      }
+    }
+  }
+}

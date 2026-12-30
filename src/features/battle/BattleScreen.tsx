@@ -56,12 +56,11 @@ export function BattleScreen({
   const [equipmentOpen, setEquipmentOpen] = useState(false);
   const [muted, setMuted] = useState(() => (options?.sfxVolume ?? 0.55) === 0 && (options?.musicVolume ?? 0) === 0);
   const [tutStep, setTutStep] = useState(0);
-  const prevTurnOwnerRef = useRef({ turn: state.turn, activePlayer: state.activePlayer, gold0: state.gold[0] ?? 0 });
+  const prevTurnOwnerRef = useRef({ turn: state.turn, activePlayer: state.activePlayer, gold: [...state.gold] });
 
   const applyNext = useCallback((next: BattleState) => { playTransitionSfx(stateRef.current, next); onUpdateState(next); }, [onUpdateState]);
-  const [enemyTurnFlag, setEnemyTurnFlag] = useState(false);
   const activePlayer = state.activePlayer;
-  const isOpponentTurn = enemyTurnFlag || !isHumanPlayer(state, activePlayer);
+  const isOpponentTurnRef = useRef(!isHumanPlayer(state, activePlayer));
 
   const handleSelectAbilityTarget = useCallback((tx: number, ty: number) => {
     if (!pendingAbility) return;
@@ -83,7 +82,7 @@ export function BattleScreen({
   }, [onUpdateState]);
 
   const canvasCtrl = useBattleCanvas({
-    state, stateRef, optionsRef, crestRef, isOpponentTurn, pendingAbility, resetVersion,
+    state, stateRef, optionsRef, crestRef, isOpponentTurnRef, pendingAbility, resetVersion,
     onSelectAbilityTarget: handleSelectAbilityTarget, onCancelAbility: handleCancelAbility,
     onCycleReadyUnit: handleCycleReadyUnit, onUpdateState, applyNext,
   });
@@ -92,12 +91,13 @@ export function BattleScreen({
     stateRef, optionsRef, camRef: canvasCtrl.camRef, viewport: canvasCtrl.viewport,
     campaignId: state.campaignId, missionId: state.missionId, resetVersion, applyNext,
   });
+  const isOpponentTurn = playback.enemyTurnActive || !isHumanPlayer(state, activePlayer);
+  isOpponentTurnRef.current = isOpponentTurn;
 
-  useEffect(() => { setEnemyTurnFlag(playback.enemyTurnActive); }, [playback.enemyTurnActive]);
   useEffect(() => { setMuted((options?.sfxVolume ?? 0.55) === 0 && (options?.musicVolume ?? 0) === 0); }, [options?.sfxVolume, options?.musicVolume]);
   useEffect(() => {
     setDismissedClashId(0); setTutStep(0); setPendingAbility(null); setEquipmentOpen(false); setTurnToast(null);
-    prevTurnOwnerRef.current = { turn: stateRef.current.turn, activePlayer: stateRef.current.activePlayer, gold0: stateRef.current.gold[0] ?? 0 };
+    prevTurnOwnerRef.current = { turn: stateRef.current.turn, activePlayer: stateRef.current.activePlayer, gold: [...stateRef.current.gold] };
   }, [resetVersion]);
   useEffect(() => {
     if (pendingAbility && (isOpponentTurn || state.status !== 'playing' || state.selectedUid !== pendingAbility.unitUid)) setPendingAbility(null);
@@ -115,24 +115,35 @@ export function BattleScreen({
     const becameMyTurn = state.status === 'playing' && isHumanPlayer(state, state.activePlayer) && (prev.activePlayer !== state.activePlayer || state.turn > prev.turn);
     if (becameMyTurn) {
       const p = state.activePlayer;
-      const manaGain = Math.max(getPlayerManaIncome(state, p), p === 0 ? (state.gold[0] ?? 0) - prev.gold0 : 0);
+      const goldDelta = (state.gold[p] ?? 0) - (prev.gold[p] ?? 0);
+      const manaGain = goldDelta > 0 ? goldDelta : getPlayerManaIncome(state, p);
       setTurnToast({ id: Date.now(), turn: state.turn, manaGain });
       const owned = state.units.filter((u) => u.owner === p && u.hp > 0);
-      if (owned.length > 0) {
-        const ax = owned.reduce((s, u) => s + u.x, 0) / owned.length;
-        const ay = owned.reduce((s, u) => s + u.y, 0) / owned.length;
-        const { sx, sy } = tileToScreen(ax, ay, canvasCtrl.camRef.current, canvasCtrl.viewport.w, canvasCtrl.viewport.h);
-        if (sx < canvasCtrl.viewport.w * 0.2 || sx > canvasCtrl.viewport.w * 0.8 || sy < canvasCtrl.viewport.h * 0.2 || sy > canvasCtrl.viewport.h * 0.8) {
-          const target = cameraTargetForTile(ax, ay);
+      const ready = owned.filter((u) => !u.acted && (u.entangledTurns ?? 0) === 0);
+      const focusUnits = ready.length > 0 ? ready : owned;
+      let focusPt: { x: number; y: number } | null = null;
+      if (focusUnits.length > 0) {
+        focusPt = {
+          x: focusUnits.reduce((s, u) => s + u.x, 0) / focusUnits.length,
+          y: focusUnits.reduce((s, u) => s + u.y, 0) / focusUnits.length,
+        };
+      } else {
+        const portalIdx = state.terrain.findIndex((t, idx) => (t === TERRAIN.PORTAL || t === TERRAIN.TEMP_PORTAL) && state.owners[idx] === p);
+        if (portalIdx >= 0) focusPt = { x: portalIdx % state.w, y: Math.floor(portalIdx / state.w) };
+      }
+      if (focusPt) {
+        const { sx, sy } = tileToScreen(focusPt.x, focusPt.y, canvasCtrl.camRef.current, canvasCtrl.viewport.w, canvasCtrl.viewport.h);
+        if (sx < canvasCtrl.viewport.w * 0.3 || sx > canvasCtrl.viewport.w * 0.7 || sy < canvasCtrl.viewport.h * 0.3 || sy > canvasCtrl.viewport.h * 0.7) {
+          const target = cameraTargetForTile(focusPt.x, focusPt.y);
           canvasCtrl.camRef.current.x = target.x;
           canvasCtrl.camRef.current.y = target.y;
         }
       }
       const tid = setTimeout(() => setTurnToast(null), 1650);
-      prevTurnOwnerRef.current = { turn: state.turn, activePlayer: state.activePlayer, gold0: state.gold[0] ?? 0 };
+      prevTurnOwnerRef.current = { turn: state.turn, activePlayer: state.activePlayer, gold: [...state.gold] };
       return () => clearTimeout(tid);
     }
-    prevTurnOwnerRef.current = { turn: state.turn, activePlayer: state.activePlayer, gold0: state.gold[0] ?? 0 };
+    prevTurnOwnerRef.current = { turn: state.turn, activePlayer: state.activePlayer, gold: [...state.gold] };
   }, [state.turn, state.activePlayer, state.status, state.gold]);
 
   const selectedUnit = !isOpponentTurn && state.selectedUid !== null ? state.units.find((u) => u.uid === state.selectedUid && u.hp > 0) ?? null : null;

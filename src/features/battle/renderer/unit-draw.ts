@@ -177,7 +177,7 @@ export function drawUnit(
   }
   if (isCapturing) {
     const capPulse = 1 + Math.sin(timeSec * 6) * 0.08;
-    drawStatusRing(ctx, cx, footY, baseR * 1.42 * capPulse, baseR * 0.66 * capPulse, 'rgba(255, 206, 72, 0.94)', 2.5, [6, 3]);
+    drawStatusRing(ctx, cx, footY, baseR * 1.42 * capPulse, baseR * 0.66 * capPulse, 'rgba(245, 148, 36, 0.92)', 2.4, [4, 4]);
   }
   const figure = getUnitFigureImage(def.id, isBack);
   const pivotX = cx + lungeX;

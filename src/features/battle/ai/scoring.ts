@@ -201,14 +201,32 @@ export function scoreCandidateTile(ctx: TileScoreContext, x: number, y: number):
   const isCapturer = canUnitCapture(def);
   const isPortal = tileType === TERRAIN.PORTAL || tileType === TERRAIN.TEMP_PORTAL;
   const isRivalOrNeutral = state.owners[idx] < 0 || !areAllies(state, state.owners[idx], playerIdx);
+  const hasLivingCapturer = allies.some((a) => canUnitCapture(a.defId));
+  const isObjectiveStruct =
+    state.objective?.kind === 'dominate' ||
+    (state.objective?.kind === 'capture_structures' && tileType === state.objective.terrain);
+
   if (isPortal && !isRivalOrNeutral && !state.fixedArmy) {
     // Never park on your own/allied portal and block summoning
-    score -= 48;
+    score -= 140;
   } else if (isCapturer && CAPTURABLE_TERRAINS.has(tileType) && isRivalOrNeutral) {
     score += isPortal ? w.portalCaptureBonus : tileType === TERRAIN.TOWER || tileType === TERRAIN.TEMPLE ? w.villageCaptureBonus + 14 : w.villageCaptureBonus;
-  } else if (!isCapturer && isPortal && state.owners[idx] >= 0 && !areAllies(state, state.owners[idx], playerIdx)) {
-    // Standing on an enemy portal deals 5 damage/turn
-    score -= unit.hp <= GAME_RULES.UNOWNED_PORTAL_DAMAGE ? 44 : 18;
+  } else if (!isCapturer && isPortal && isRivalOrNeutral) {
+    if (hasLivingCapturer || enemies.length === 0) {
+      // Screen adjacent to the portal instead of camping on top of it and blocking capture
+      score -= 160;
+    } else if (state.owners[idx] >= 0 && !areAllies(state, state.owners[idx], playerIdx)) {
+      // Standing on an enemy portal deals 5 damage/turn
+      score -= unit.hp <= GAME_RULES.UNOWNED_PORTAL_DAMAGE ? 44 : 18;
+    }
+  } else if (
+    !isCapturer &&
+    CAPTURABLE_TERRAINS.has(tileType) &&
+    isRivalOrNeutral &&
+    (isObjectiveStruct || allies.some((a) => canUnitCapture(a.defId) && manhattan(x, y, a.x, a.y) <= 3))
+  ) {
+    // Yield capturable/objective tiles to nearby or objective-bound capturers
+    score -= 90;
   }
 
   // Intercept/block structures that an enemy capturer is predicted to seize next turn

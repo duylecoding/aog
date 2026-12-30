@@ -247,10 +247,12 @@ export function renderBattleCanvas(
     const bucket = unitBuckets.get(d);
     if (bucket) {
       bucket.sort((a, b) => (a.drawY - a.drawX) - (b.drawY - b.drawX));
+      const canShowSelected = isHumanPlayer(state, state.activePlayer) && state.selectedEquipmentId == null && !(opts.abilityTargets?.length);
       for (const { unit, drawX, drawY, walkFrac, lungeX, lungeY, isAlly, walkFacing } of bucket) {
         const { sx, sy } = tileToScreen(drawX, drawY, cam, width, height);
         const capturing = isUnitOccupyingCapturable(state, unit);
-        drawUnit(ctx, unit, state.godId, sx, sy, hw, hh, unit.uid === state.selectedUid, ov.attackableIds.has(unit.uid), ov.supportIds.has(unit.uid), opts.timeSec, isAlly, opts.playerColor, { walkFrac, lungeX, lungeY, facing: walkFacing }, state.factionNames?.[unit.owner], viewerPlayer, capturing);
+        const isSelected = Boolean(canShowSelected && unit.uid === state.selectedUid);
+        drawUnit(ctx, unit, state.godId, sx, sy, hw, hh, isSelected, ov.attackableIds.has(unit.uid), ov.supportIds.has(unit.uid), opts.timeSec, isAlly, opts.playerColor, { walkFrac, lungeX, lungeY, facing: walkFacing }, state.factionNames?.[unit.owner], viewerPlayer, capturing);
       }
     }
   }

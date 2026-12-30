@@ -7,8 +7,8 @@ import { UNITS, UNIT } from '../data/units.js';
  */
 export function validateMap(map, mission = {}) {
   const errors = [];
-  if (![20, 30, 40].includes(map.w) || map.w !== map.h) {
-    errors.push(`Invalid map dimensions ${map.w}x${map.h} (expected 20x20, 30x30, or 40x40)`);
+  if (map.w < 16 || map.w > 45 || map.h < 16 || map.h > 45) {
+    errors.push(`Invalid map dimensions ${map.w}x${map.h} (expected 16..45 per axis)`);
   }
   if (map.tiles.length !== map.w * map.h) {
     errors.push(`Tile count ${map.tiles.length} !== ${map.w * map.h}`);

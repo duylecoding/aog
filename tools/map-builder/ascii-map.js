@@ -54,6 +54,7 @@ export function buildMapFromSpec(spec) {
     let mf = m.mf ?? 0;
     if (m.name) mf |= MOD_FLAGS.NAMED;
     if (m.objective) mf |= MOD_FLAGS.OBJECTIVE;
+    if (m.bones) mf |= MOD_FLAGS.BONES;
     if (m.locked) mf |= MOD_FLAGS.LOCKED;
     if (m.permanent) mf |= MOD_FLAGS.PERMANENT;
     const mod = { mf, ownr: m.ownr ?? 0, tag: m.tag ?? 0, god: m.god ?? -1 };

@@ -227,6 +227,8 @@ export function applyAuthenticTurnStart(state: BattleState, nextPlayer: number):
     const curHp = captureHp[tileIdx] ?? maxHp;
     const remaining = Math.max(0, curHp - Math.max(1, getEffectiveStrength(u)));
     const uName = u.name || getUnitDef(u.defId).name;
+    const fName = state.factionNames?.[nextPlayer];
+    const actorLabel = fName ? `${uName} (${fName})` : uName;
     const sName = TERRAIN_NAMES[tile] ?? 'Structure';
     if (remaining <= 0) {
       if (owners === state.owners) owners = [...state.owners];
@@ -237,14 +239,14 @@ export function applyAuthenticTurnStart(state: BattleState, nextPlayer: number):
       const incomeBonus = getTerrainIncome(tile);
       const incomeLabel = incomeBonus > 0 ? ` (+${incomeBonus}★/turn)` : '';
       events.push({
-        log: `${uName} captured ${sName}!${incomeLabel}`,
+        log: `${actorLabel} captured ${sName}!${incomeLabel}`,
         float: { x: u.x, y: u.y, text: incomeBonus > 0 ? `+${incomeBonus}★/TURN` : 'CAPTURED!', kind: 'capture' },
       });
     } else {
       captureHp[tileIdx] = remaining;
       const progress = maxHp - remaining;
       events.push({
-        log: `${uName} is capturing ${sName} (${progress}/${maxHp}).`,
+        log: `${actorLabel} is capturing ${sName} (${progress}/${maxHp}).`,
         float: { x: u.x, y: u.y, text: `CAPTURE ${progress}/${maxHp}`, kind: 'capture' },
       });
     }
@@ -287,6 +289,7 @@ export function applyAuthenticTurnStart(state: BattleState, nextPlayer: number):
     smokeTiles: tickSmokeTiles(state.smokeTiles),
     godPower: nextPlayer === 0 ? Math.min(GAME_RULES.MAX_GOD_POWER, state.godPower + shrinePower + captureGodPower) : state.godPower,
     selectedUid: null, selectedPortal: null, selectedEquipmentId: null, undoSnapshot: null, lastAction: null, activeWalk: null,
+    floating: [],
   };
   for (const ev of events) next = addBattleEvent(next, ev.log, ev.float);
   return poisonKilled || capturedAny || portalKilled ? evaluateOutcome(next) : next;

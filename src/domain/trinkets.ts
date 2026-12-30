@@ -147,7 +147,7 @@ const RAW_TRINKETS: Record<number, RawTrinket> = {
   117: ['Pharmakos berries', 'potion', 1, 'ally', 'cure_heal', 'Cures poison & curses and restores +6 HP.', 6],
   118: ['Eye drops', 'potion', 1, 'ally', 'cure_heal', 'Cures poison & curses and restores +5 HP.', 5],
   119: ['Crystal lozenge', 'potion', 2, 'ally', 'cure_heal', 'Cures poison & curses and restores +8 HP.', 8],
-  120: ['Vampyric blood', 'potion', 2, 'ally', 'vampiric', 'Grants 30% life drain on attacks this turn.', 30],
+  120: ['Vampyric Blood', 'potion', 2, 'ally', 'vampiric', 'Grants 30% life drain on attacks this turn.', 30],
   121: ['Bind', 'spell', 1, 'enemy', 'entangle', 'Roots an enemy in place for 1 turn (cannot move or attack).', 0],
   122: ['Snare', 'spell', 2, 'enemy', 'entangle', 'Deals 2 damage and roots an enemy for 1 turn.', 2],
   123: ['Entangle', 'spell', 3, 'enemy', 'entangle', 'Deals 3 damage and roots an enemy for 1 turn.', 3],

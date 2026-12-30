@@ -80,6 +80,7 @@ export const MOD_FLAGS = {
   NONE: 0,
   OBJECTIVE: 1,       // Capture tile to win
   NAMED: 4,           // Named tile/fortress
+  BONES: 8,           // Pre-placed battlefield Bones
   LOCKED: 8,          // Portal locked
   PERMANENT: 16,      // Uncapturable / permanent structure
 };

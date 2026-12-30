@@ -108,6 +108,7 @@ export const MOD_FLAGS = {
   NONE: 0,
   OBJECTIVE: 1,
   NAMED: 4,
+  BONES: 8,
   LOCKED: 8,
   PERMANENT: 16,
 } as const;

@@ -176,7 +176,7 @@ export function BattleTopBar({
         {!isOpponentTurn && turnToast && state.status === 'playing' && (
           <div key={turnToast.id} className={styles.yourTurnToast} role="status" aria-live="polite">
             <span>⚔ {state.humanPlayers && state.humanPlayers.length > 1 ? `${activeFactionName.toUpperCase()}'S TURN` : 'YOUR TURN'} · Turn {turnToast.turn}</span>
-            {turnToast.manaGain > 0 && <span className={styles.yourTurnMana}>+{turnToast.manaGain} ★ Mana</span>}
+            {turnToast.manaGain > 0 && <span className={styles.yourTurnMana}>+{turnToast.manaGain} ★ Gold</span>}
           </div>
         )}
         {tutorialMode && TUTORIAL_STEPS[tutStep] && onTutStep && (

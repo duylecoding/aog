@@ -12,6 +12,13 @@ export function loadProgressStore(): SaveStore {
   }
 }
 
+export const EMPTY_PROGRESS: CampaignProgress = {
+  completedMissionIds: [],
+  unlockedUnitIds: [],
+  unlockedTrinketIds: [],
+  medals: {},
+};
+
 export function getCampaignProgress(
   store: SaveStore,
   campaignId: string,
@@ -93,10 +100,44 @@ export function isMissionUnlocked(
 ): boolean {
   if (progress.completedMissionIds.includes(mission.id)) return true;
   if (mission.neighbors.length === 0) return true;
-  // Also unlock the lowest-difficulty starting mission if nothing has empty neighbors
+  // Unlock lowest-difficulty starting missions when no mission has empty neighbors (e.g. Saradomin)
   const hasRoot = campaign.missions.some((m) => m.neighbors.length === 0);
-  if (!hasRoot && campaign.missions[0]?.id === mission.id) return true;
+  if (!hasRoot) {
+    const minDiff = Math.min(...campaign.missions.map((m) => m.difficulty));
+    if (mission.difficulty === minDiff) return true;
+  }
   return mission.neighbors.some((nId) => progress.completedMissionIds.includes(nId));
+}
+
+/**
+ * Resolves the effective unit & equipment unlocks for launching a campaign mission.
+ * - Normal progression (mission is organically unlocked): strictly returns earned unlocks.
+ * - Skipped ahead (dev/free-play jump to a locked mission): grants a temporary minimum-viable
+ *   baseline of all units & equipment from strictly lower-star missions (`m.difficulty < mission.difficulty`)
+ *   merged with earned progress, without mutating saved progress.
+ */
+export function getEffectiveMissionUnlocks(
+  campaign: CampaignData,
+  mission: MissionDef,
+  progress: CampaignProgress,
+): { unlockedUnits: number[]; unlockedTrinkets: number[]; isSkipped: boolean } {
+  const isSkipped = !isMissionUnlocked(campaign, mission, progress);
+  const units = new Set<number>(progress.unlockedUnitIds);
+  const trinkets = new Set<number>(progress.unlockedTrinketIds ?? []);
+
+  if (isSkipped) {
+    for (const m of campaign.missions) {
+      if (m.difficulty >= mission.difficulty) continue;
+      for (const uid of m.rewards) units.add(uid);
+      if (m.trinket >= 0) trinkets.add(m.trinket);
+    }
+  }
+
+  return {
+    unlockedUnits: [...units],
+    unlockedTrinkets: [...trinkets],
+    isSkipped,
+  };
 }
 
 export function saveQuickBattle(state: BattleState): void {

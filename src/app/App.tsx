@@ -16,7 +16,7 @@ import { TERRAIN } from '@/domain/terrain';
 import { TUTORIAL_CAMPAIGN, TUTORIAL_MISSION } from '@/domain/tutorial';
 import { createBattleState } from '@/features/battle/engine';
 import { ACHIEVEMENTS, loadProfile, recordBattleHighscore, resetAllProgress, saveProfile, unlockAchievement, type PlayerProfile } from '@/shared/storage/profile';
-import { clearQuickBattle, getCampaignProgress, loadProgressStore, loadQuickBattle, recordMissionVictory, saveQuickBattle } from '@/shared/storage/save';
+import { clearQuickBattle, getCampaignProgress, getEffectiveMissionUnlocks, loadProgressStore, loadQuickBattle, recordMissionVictory, saveQuickBattle } from '@/shared/storage/save';
 import type { BattleState, CampaignData, CampaignIndexEntry, MissionDef, SaveStore } from '@/domain/types';
 
 type Screen = 'menu' | 'campaigns' | 'overworld' | 'skirmish' | 'battle' | 'heraldry' | 'army' | 'instructions' | 'achievements' | 'models';
@@ -107,10 +107,11 @@ export function App() {
   ) => {
     const isSkirmish = skirmishDifficulty !== undefined;
     const prog = isSkirmish ? null : getCampaignProgress(progress, camp.id, camp.godId, camp.missions);
-    const unlockedUnits = prog ? prog.unlockedUnitIds : [];
-    const baseTrinkets = prog ? (prog.unlockedTrinketIds ?? []) : [];
+    const effective = prog ? getEffectiveMissionUnlocks(camp, mission, prog) : null;
+    const unlockedUnits = effective ? effective.unlockedUnits : [];
+    const baseTrinkets = effective ? effective.unlockedTrinkets : [];
     const unlockedTrinkets = extraTrinkets && extraTrinkets.length > 0
-      ? [...new Set([...(baseTrinkets ?? []), ...extraTrinkets])]
+      ? [...new Set([...baseTrinkets, ...extraTrinkets])]
       : baseTrinkets;
     const created = createBattleState(camp, mission, unlockedUnits, unlockedTrinkets);
     const nextBattle: BattleState = {

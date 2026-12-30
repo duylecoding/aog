@@ -1,4 +1,4 @@
-import { GAME_RULES } from '@/domain/constants';
+import { GAME_RULES, MOD_FLAGS } from '@/domain/constants';
 import { getGodInfo } from '@/domain/gods';
 import { getTrinket } from '@/domain/trinkets';
 import type { BattleState, CampaignData, MissionDef, UnitFacing, UnitInstance } from '@/domain/types';
@@ -78,11 +78,21 @@ export function createBattleState(
   const availableEquipment = [...equipSet].sort((a, b) => (getTrinket(a)?.turnUnlocked ?? 1) - (getTrinket(b)?.turnUnlocked ?? 1) || a - b);
 
   const fogOfWar = (mission.flags & 1) !== 0;
+  const boneSeen = new Set<string>();
+  const bones: { x: number; y: number }[] = [];
+  for (const mod of map.mods ?? []) {
+    if ((mod.mf & MOD_FLAGS.BONES) === 0 || mod.x < 0 || mod.y < 0 || mod.x >= map.w || mod.y >= map.h) continue;
+    const key = `${mod.x},${mod.y}`;
+    if (!boneSeen.has(key)) {
+      boneSeen.add(key);
+      bones.push({ x: mod.x, y: mod.y });
+    }
+  }
 
   return {
     campaignId: campaign.id, missionId: mission.id, missionName: mission.name, missionDesc: mission.desc,
     godId: campaign.godId, w: map.w, h: map.h, theme: map.theme, terrain: [...map.terrain], owners, captureHp: {},
-    mods: map.mods, bones: [], units, nextUid, turn: 1, activePlayer: 0, numPlayers, teams,
+    mods: map.mods, bones, units, nextUid, turn: 1, activePlayer: 0, numPlayers, teams,
     // Official FunOrb campaigns mark portal-enabled missions (Brothers - Bridge the Lum, End of an Age) with flags bit 1;
     // only treat (mission.flags & 2) as fixedArmy for non-official/custom missions.
     fixedArmy: !campaign.official && (mission.flags & 2) !== 0, fogEnabled: fogOfWar, fogOfWar,

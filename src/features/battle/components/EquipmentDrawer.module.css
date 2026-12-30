@@ -3,7 +3,7 @@
   bottom: 3.7rem;
   left: 0.85rem;
   width: min(680px, calc(100vw - 1.7rem));
-  max-height: 62vh;
+  max-height: min(540px, 74vh);
   z-index: 12;
   display: flex;
   flex-direction: column;
@@ -75,7 +75,7 @@
 }
 .tabCount { padding: 0.05rem 0.35rem; border-radius: 999px; background: rgba(0, 0, 0, 0.35); font-size: 0.68rem; }
 
-.gridWrap { padding: 0.8rem 0.95rem 0.95rem; overflow-y: auto; }
+.gridWrap { padding: 0.85rem 0.95rem 1.35rem; overflow-y: auto; scroll-padding-bottom: 1rem; scrollbar-gutter: stable; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.6rem; }
 
 .card {

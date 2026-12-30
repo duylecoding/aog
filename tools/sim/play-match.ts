@@ -3,6 +3,7 @@ import path from 'node:path';
 import { endPlayerTurn, executeAiTurnActions } from '@/features/battle/ai/ai';
 import type { AiWeights } from '@/features/battle/ai/weights';
 import { createBattleState } from '@/features/battle/engine/state';
+import { EMPTY_PROGRESS, getEffectiveMissionUnlocks } from '@/shared/storage/save';
 import type { CampaignData, CampaignIndexEntry, MissionDef } from '@/domain/types';
 
 export interface MatchResult {
@@ -33,13 +34,7 @@ export function loadAllCampaigns(dataDir = path.resolve('public/data')): Campaig
  * Computes the natural unlocked unit roster a player would have when reaching `mission` in `campaign`.
  */
 export function getExpectedUnlocks(campaign: CampaignData, mission: MissionDef): number[] {
-  const unlocks = new Set<number>(campaign.startingUnits);
-  for (const m of campaign.missions) {
-    if (m.difficulty < mission.difficulty) {
-      for (const r of m.rewards) if (r >= 0) unlocks.add(r);
-    }
-  }
-  return [...unlocks];
+  return getEffectiveMissionUnlocks(campaign, mission, EMPTY_PROGRESS).unlockedUnits;
 }
 
 /**
@@ -52,8 +47,8 @@ export function playHeadlessMatch(
   enemyWeights: AiWeights,
   maxTurns = 40,
 ): MatchResult {
-  const unlocks = getExpectedUnlocks(campaign, mission);
-  let state = createBattleState(campaign, mission, unlocks);
+  const { unlockedUnits, unlockedTrinkets } = getEffectiveMissionUnlocks(campaign, mission, EMPTY_PROGRESS);
+  let state = createBattleState(campaign, mission, unlockedUnits, unlockedTrinkets);
 
   for (let step = 0; step < maxTurns && state.status === 'playing'; step++) {
     state = executeAiTurnActions(state, 0, playerWeights);

@@ -3,60 +3,21 @@ import { CAPTURABLE_TERRAINS, TERRAIN } from '@/domain/terrain';
 import type { BattleState, UnitDef, UnitInstance } from '@/domain/types';
 import { canUnitCapture, getUnitDef, ROLES, UNIT_FLAGS } from '@/domain/units';
 import {
-  areAllies, attackUnit, canSummonUnitByRank,
-  computeWalkingGrid, getPlayerManaIncome,
+  areAllies, attackUnit,
+  computeWalkingGrid,
   getSupportTargets, isHumanPlayer, isUnitOccupyingCapturable, moveUnit, previewCombat, startTurnForPlayer,
-  summonUnitAtPortal, useSupportAbility, willSummonRankUp,
+  useSupportAbility,
 } from '../engine';
 import { buildEnemyStrikeEnvelopes, findThreatenedStructures, predictNextTurnDamage } from './predictor';
 import { buildGoalDistanceField, pickBestTarget, pickMatchupFocusTargets, scoreCandidateTile } from './scoring';
 import { tryAiEquipment, tryAiSpecialAbility } from './specials';
+import { summonAtOwnedPortals } from './summoning';
 import { TRAINED_WEIGHTS, type AiWeights } from './weights';
 
 function hasFactionPresence(state: BattleState, p: number): boolean {
   if (state.units.some((u) => u.hp > 0 && u.owner === p)) return true;
   if (state.fixedArmy) return false;
   return state.terrain.some((t, idx) => (t === TERRAIN.PORTAL || t === TERRAIN.TEMP_PORTAL) && state.owners[idx] === p);
-}
-
-function summonAtOwnedPortals(
-  state: BattleState, playerIdx: number, w: AiWeights, onStep?: (next: BattleState) => void,
-): BattleState {
-  if (state.fixedArmy || (w.portalCaptureBonus <= 5 && playerIdx === 0)) return state;
-  let next = state;
-  const roster = playerIdx === 0 ? next.playerRoster : (next.enemyRosters[playerIdx] ?? []);
-  if (roster.length === 0) return next;
-
-  const hasNeutralStructs = next.terrain.some((t, idx) => {
-    if (!CAPTURABLE_TERRAINS.has(t) || next.owners[idx] >= 0) return false;
-    const occ = next.units.find((u) => u.hp > 0 && u.x === idx % next.w && u.y === Math.floor(idx / next.w));
-    return !occ || areAllies(next, occ.owner, playerIdx);
-  });
-  const hasRivalPortals = next.numPlayers > 2 && next.terrain.some((t, idx) => (t === TERRAIN.PORTAL || t === TERRAIN.TEMP_PORTAL) && next.owners[idx] >= 0 && !areAllies(next, next.owners[idx], playerIdx));
-  const income = getPlayerManaIncome(next, playerIdx);
-  for (let i = 0; i < next.terrain.length; i++) {
-    const t = next.terrain[i];
-    if ((t !== TERRAIN.PORTAL && t !== TERRAIN.TEMP_PORTAL) || next.owners[i] !== playerIdx) continue;
-    const unlockedDefs = roster
-      .filter((id) => canSummonUnitByRank(next, playerIdx, id))
-      .map((id) => getUnitDef(id))
-      .sort((a, b) => Number(willSummonRankUp(next, playerIdx, b.id)) - Number(willSummonRankUp(next, playerIdx, a.id)) || b.level - a.level || b.cost - a.cost);
-    const hasCapturer = next.units.some((u) => u.hp > 0 && u.owner === playerIdx && canUnitCapture(u.defId));
-    const aliveCount = next.units.filter((u) => u.hp > 0 && u.owner === playerIdx).length;
-    const needsCapturer = (hasNeutralStructs && aliveCount >= 2) || (hasRivalPortals && aliveCount >= 3 && next.gold[playerIdx] >= 200);
-    const capturerDef = needsCapturer && !hasCapturer ? unlockedDefs.find((u) => canUnitCapture(u) && u.cost <= next.gold[playerIdx]) : undefined;
-    const topTarget = unlockedDefs[0];
-    const shouldSave =
-      !capturerDef && w.terrainDefenseBonus > 0 && aliveCount >= 2 &&
-      topTarget && topTarget.cost > next.gold[playerIdx] && topTarget.cost <= next.gold[playerIdx] + income * 2;
-    if (shouldSave) continue;
-    const pick = capturerDef ?? unlockedDefs.find((u) => u.cost <= next.gold[playerIdx]);
-    if (pick) {
-      const after = summonUnitAtPortal(next, i % next.w, Math.floor(i / next.w), pick.id);
-      if (after !== next) { next = after; onStep?.(next); }
-    }
-  }
-  return next;
 }
 
 function unitTurnPriority(u: UnitInstance): number {

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 
 import type { BattleState } from '@/domain/types';
 import type { GameOptions } from '@/shared/storage/profile';
 import { collectEnemyTurnPlayback, executeAiTurnActions, type AiWeights } from '../ai';
+import { isHumanPlayer } from '../engine';
 import { cameraTargetForTile, tileToScreen, type Camera } from '../renderer';
 
 interface UseEnemyPlaybackArgs {
@@ -15,11 +16,27 @@ interface UseEnemyPlaybackArgs {
   applyNext: (next: BattleState) => void;
 }
 
+function refreshPlaybackStep(raw: BattleState, seenIds: Set<number>): BattleState {
+  const now = Date.now();
+  const floating = raw.floating.map((f) => (seenIds.has(f.id) ? f : { ...f, createdAt: now }));
+  for (const f of raw.floating) seenIds.add(f.id);
+  return {
+    ...raw,
+    lastAction: raw.lastAction ? { ...raw.lastAction, ts: now } : null,
+    activeWalk: raw.activeWalk ? { ...raw.activeWalk, startedAt: now } : null,
+    floating,
+  };
+}
+
 export function useEnemyPlayback({
   stateRef, optionsRef, camRef, viewport, campaignId, missionId, resetVersion, applyNext,
 }: UseEnemyPlaybackArgs) {
   const [enemyTurnActive, setEnemyTurnActive] = useState(false);
-  const playbackRef = useRef<{ queue: BattleState[]; timer: ReturnType<typeof setTimeout> | null }>({ queue: [], timer: null });
+  const playbackRef = useRef<{ queue: BattleState[]; timer: ReturnType<typeof setTimeout> | null; seenFloatIds: Set<number> }>({
+    queue: [],
+    timer: null,
+    seenFloatIds: new Set(),
+  });
   const sessionRef = useRef(0);
 
   const stopPlayback = useCallback(() => {
@@ -29,6 +46,7 @@ export function useEnemyPlayback({
       playbackRef.current.timer = null;
     }
     playbackRef.current.queue = [];
+    playbackRef.current.seenFloatIds = new Set();
     setEnemyTurnActive(false);
   }, []);
 
@@ -38,23 +56,21 @@ export function useEnemyPlayback({
     stopPlayback();
     const mySession = sessionRef.current;
     if (steps.length === 0) return;
-    if (steps.length === 1) { applyNext(steps[0]); return; }
+    const seenIds = new Set(stateRef.current.floating.map((f) => f.id));
+    if (steps.length === 1) {
+      applyNext(refreshPlaybackStep(steps[0], seenIds));
+      return;
+    }
     playbackRef.current.queue = steps;
+    playbackRef.current.seenFloatIds = seenIds;
     setEnemyTurnActive(true);
 
     const advance = () => {
       if (mySession !== sessionRef.current) return;
       const nextRaw = playbackRef.current.queue.shift();
       if (!nextRaw) { setEnemyTurnActive(false); return; }
-      const now = Date.now();
-      const prevIds = new Set(stateRef.current.floating.map((f) => f.id));
-      const refreshed: BattleState = {
-        ...nextRaw,
-        lastAction: nextRaw.lastAction ? { ...nextRaw.lastAction, ts: now } : null,
-        activeWalk: nextRaw.activeWalk ? { ...nextRaw.activeWalk, startedAt: now } : null,
-        floating: nextRaw.floating.map((f) => (prevIds.has(f.id) ? f : { ...f, createdAt: now })),
-      };
-      if (refreshed.lastAction) {
+      const refreshed = refreshPlaybackStep(nextRaw, playbackRef.current.seenFloatIds);
+      if (refreshed.lastAction && !isHumanPlayer(refreshed, refreshed.activePlayer)) {
         const { sx, sy } = tileToScreen(refreshed.lastAction.toX, refreshed.lastAction.toY, camRef.current, viewport.w, viewport.h);
         if (sx < viewport.w * 0.16 || sx > viewport.w * 0.84 || sy < viewport.h * 0.18 || sy > viewport.h * 0.82) {
           const target = cameraTargetForTile(refreshed.lastAction.toX, refreshed.lastAction.toY);
@@ -96,8 +112,9 @@ export function useEnemyPlayback({
 
   const skipEnemyPlayback = useCallback(() => {
     const finalStep = playbackRef.current.queue[playbackRef.current.queue.length - 1];
+    const seenIds = playbackRef.current.seenFloatIds;
     stopPlayback();
-    if (finalStep) applyNext(finalStep);
+    if (finalStep) applyNext(refreshPlaybackStep(finalStep, seenIds));
   }, [applyNext, stopPlayback]);
 
   return { enemyTurnActive, startEnemyPlayback, startAiTurnPlayback, skipEnemyPlayback, stopPlayback };

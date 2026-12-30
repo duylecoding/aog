@@ -74,4 +74,14 @@ describe('Saradomin 5-star parity fixes', () => {
     expect(checkMissionOutcome(captured)).toEqual({ status: 'victory', reason: 'Victory! Captured Highground!' });
     expect(getObjectiveStructureTiles(captured)).not.toContain(highgroundIdx);
   });
+
+  it('4. Pre-placed battlefield bones (MOD_FLAGS.BONES) spawn on graveyard missions', () => {
+    const armyOfDarkness = SARADOMIN.missions.find((m) => m.name === 'Army of Darkness')!;
+    const aodState = createBattleState(SARADOMIN, armyOfDarkness);
+    expect(aodState.bones).toHaveLength(114);
+
+    const guthixBones = GUTHIX.missions.find((m) => m.name === 'Bones')!;
+    const bonesState = createBattleState(GUTHIX, guthixBones);
+    expect(bonesState.bones).toHaveLength(63);
+  });
 });

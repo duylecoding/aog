@@ -63,6 +63,8 @@ export function applyCaptureStructure(
   const owners = [...state.owners];
   const units = state.units.map((u) => (u.uid === unitUid ? { ...u, moved: true, acted: true, capturedThisTurn: true } : u));
   const unitName = unit.name || getUnitDef(unit.defId).name;
+  const fName = state.factionNames?.[unit.owner];
+  const actorLabel = fName ? `${unitName} (${fName})` : unitName;
   const structName = TERRAIN_NAMES[terrainType] ?? 'Structure';
 
   if (remaining <= 0) {
@@ -76,7 +78,7 @@ export function applyCaptureStructure(
         godPower: Math.min(GAME_RULES.MAX_GOD_POWER, state.godPower + (unit.owner === 0 ? 12 : 0)),
         lastAction: { type: 'ability', fromX: unit.x, fromY: unit.y, toX: unit.x, toY: unit.y, ts: Date.now() },
       },
-      `${unitName} captured ${structName}!${incomeLabel}`,
+      `${actorLabel} captured ${structName}!${incomeLabel}`,
       { x: unit.x, y: unit.y, text: incomeBonus > 0 ? `+${incomeBonus}★/TURN` : 'CAPTURED!', kind: 'capture' },
     );
   }
@@ -88,7 +90,7 @@ export function applyCaptureStructure(
       ...state, captureHp, units, selectedUid: null, selectedPortal: null, undoSnapshot: null,
       lastAction: { type: 'ability', fromX: unit.x, fromY: unit.y, toX: unit.x, toY: unit.y, ts: Date.now() },
     },
-    `${unitName} is capturing ${structName} (${progress}/${maxHp}).`,
+    `${actorLabel} is capturing ${structName} (${progress}/${maxHp}).`,
     { x: unit.x, y: unit.y, text: `CAPTURE ${progress}/${maxHp}`, kind: 'capture' },
   );
 }
