@@ -17,6 +17,7 @@
       "id": 0,
       "name": "Goblin Rebels",
       "units": [
+        0,
         52,
         57,
         54
@@ -42,6 +43,7 @@
       "id": 1,
       "name": "Saradomin Guard",
       "units": [
+        0,
         8,
         10,
         16
@@ -67,6 +69,7 @@
       "id": 2,
       "name": "Armadyl Vanguard",
       "units": [
+        0,
         1,
         9,
         16,
@@ -93,6 +96,7 @@
       "id": 3,
       "name": "Slug-Lord Brood",
       "units": [
+        0,
         27,
         19,
         25,
@@ -119,6 +123,7 @@
       "id": 4,
       "name": "Isafdar Elves",
       "units": [
+        0,
         41,
         42,
         47,
@@ -145,6 +150,7 @@
       "id": 5,
       "name": "Black Guard",
       "units": [
+        0,
         33,
         34,
         36
@@ -170,6 +176,7 @@
       "id": 6,
       "name": "Waterbirth Brood",
       "units": [
+        0,
         52,
         27,
         6,
@@ -196,6 +203,7 @@
       "id": 7,
       "name": "Kalphite Swarm",
       "units": [
+        0,
         68,
         66,
         71,
@@ -223,6 +231,7 @@
       "id": 8,
       "name": "TzHaar Legion",
       "units": [
+        0,
         19,
         25,
         26,
@@ -249,6 +258,7 @@
       "id": 9,
       "name": "Menaphos",
       "units": [
+        0,
         68,
         67,
         69,
@@ -275,6 +285,7 @@
       "id": 10,
       "name": "Zamorak Raiders",
       "units": [
+        0,
         19,
         25,
         23,
@@ -301,6 +312,7 @@
       "id": 11,
       "name": "Barrows Crypt",
       "units": [
+        0,
         20,
         21,
         22,
@@ -353,6 +365,7 @@
       "id": 13,
       "name": "Gnome & Saradomin",
       "units": [
+        0,
         8,
         38,
         37,
@@ -380,6 +393,7 @@
       "id": 14,
       "name": "Dragonkin",
       "units": [
+        0,
         19,
         25,
         22,
@@ -407,6 +421,7 @@
       "id": 15,
       "name": "Zemouregal Host",
       "units": [
+        0,
         20,
         21,
         23,
@@ -434,6 +449,7 @@
       "id": 16,
       "name": "Armadyl Eyrie",
       "units": [
+        0,
         9,
         8,
         1,
@@ -462,6 +478,7 @@
       "id": 17,
       "name": "Saradomin Citadel",
       "units": [
+        0,
         8,
         10,
         12,
@@ -492,6 +509,7 @@
       "id": 18,
       "name": "Zamorak God Wars",
       "units": [
+        0,
         19,
         20,
         23,
@@ -522,6 +540,7 @@
       "id": 19,
       "name": "Allied Coalition",
       "units": [
+        0,
         8,
         12,
         48,

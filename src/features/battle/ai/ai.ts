@@ -1,4 +1,4 @@
-import { ABILITY_ID, GOD_ID, UNIT_CAPABILITY, UNIT_ID } from '@/domain/constants';
+import { ABILITY_ID, GOD_ID, UNIT_CAPABILITY } from '@/domain/constants';
 import { CAPTURABLE_TERRAINS, TERRAIN } from '@/domain/terrain';
 import type { BattleState, UnitDef, UnitInstance } from '@/domain/types';
 import { canUnitCapture, getUnitDef, ROLES, UNIT_FLAGS } from '@/domain/units';
@@ -8,6 +8,7 @@ import {
   getSupportTargets, isHumanPlayer, isUnitOccupyingCapturable, moveUnit, previewCombat, startTurnForPlayer,
   useSupportAbility,
 } from '../engine';
+import { buildCaptureFields, reserveCapturerGoal } from './capture-plan';
 import { buildEnemyStrikeEnvelopes, findThreatenedStructures, predictNextTurnDamage } from './predictor';
 import { buildGoalDistanceField, pickBestTarget, pickMatchupFocusTargets, scoreCandidateTile } from './scoring';
 import { tryAiEquipment, tryAiSpecialAbility } from './specials';
@@ -20,9 +21,14 @@ function hasFactionPresence(state: BattleState, p: number): boolean {
   return state.terrain.some((t, idx) => (t === TERRAIN.PORTAL || t === TERRAIN.TEMP_PORTAL) && state.owners[idx] === p);
 }
 
-function unitTurnPriority(u: UnitInstance): number {
+function unitTurnPriority(state: BattleState, u: UnitInstance): number {
   if ((u.flags & UNIT_FLAGS.OBJECTIVE) !== 0) return 4;
   const def = getUnitDef(u.defId);
+  // Non-capturers sitting on an unowned/rival structure vacate FIRST so allied capturers can step in on the same turn!
+  const tileIdx = u.y * state.w + u.x;
+  if (!canUnitCapture(def) && CAPTURABLE_TERRAINS.has(state.terrain[tileIdx]) && (state.owners[tileIdx] < 0 || !areAllies(state, state.owners[tileIdx], u.owner))) {
+    return -1;
+  }
   // Sea Slugs move AFTER ranged/melee damage dealers so teammates soften enemies into Brainwash range (<= 4 HP)!
   if (def.abilityId === ABILITY_ID.BRAINWASH) return 3;
   if (def.role === ROLES.SUPPORT || canUnitCapture(def)) return 0;
@@ -41,23 +47,27 @@ export function executeAiTurnActions(
 
   const unitIds = state.units
     .filter((u) => u.hp > 0 && u.owner === playerIdx && !u.acted)
-    .sort((a, b) => unitTurnPriority(a) - unitTurnPriority(b))
+    .sort((a, b) => unitTurnPriority(state, a) - unitTurnPriority(state, b))
     .map((u) => u.uid);
 
-  const capGoals: { x: number; y: number }[] = [];
   const portalGoals: { x: number; y: number }[] = [];
   const anchorTiles: { x: number; y: number }[] = [];
+  const reservedCapTiles = new Set<number>();
+  for (const u of state.units) {
+    if (u.hp > 0 && areAllies(state, u.owner, playerIdx) && canUnitCapture(u.defId) && isUnitOccupyingCapturable(state, u)) {
+      reservedCapTiles.add(u.y * state.w + u.x);
+    }
+  }
   for (let i = 0; i < state.terrain.length; i++) {
     const t = state.terrain[i];
     const pt = { x: i % state.w, y: Math.floor(i / state.w) };
-    if (CAPTURABLE_TERRAINS.has(t) && (state.owners[i] < 0 || !areAllies(state, state.owners[i], playerIdx))) {
-      capGoals.push(pt);
-      if (t === TERRAIN.PORTAL || t === TERRAIN.TEMP_PORTAL) portalGoals.push(pt);
+    if ((t === TERRAIN.PORTAL || t === TERRAIN.TEMP_PORTAL) && (state.owners[i] < 0 || !areAllies(state, state.owners[i], playerIdx))) {
+      portalGoals.push(pt);
     } else if (state.owners[i] >= 0 && areAllies(state, state.owners[i], playerIdx) && (t === TERRAIN.TEMPLE || t === TERRAIN.TOWER || t === TERRAIN.PORTAL)) {
       anchorTiles.push(pt);
     }
   }
-  const captureField = capGoals.length > 0 ? buildGoalDistanceField(state, getUnitDef(UNIT_ID.BARBARIAN), capGoals) : null;
+  let capFields = buildCaptureFields(state, playerIdx, reservedCapTiles, buildGoalDistanceField);
   const fieldCache = new Map<string, Int16Array>();
   let enemyEnvelopes = buildEnemyStrikeEnvelopes(state, playerIdx);
   let threatenedStructures = findThreatenedStructures(state, playerIdx, enemyEnvelopes);
@@ -144,7 +154,17 @@ export function executeAiTurnActions(
       }
     }
     if ((unit.entangledTurns ?? 0) > 0) continue;
-    if (isGuard) continue;
+    // Allow a GUARD sitting on a NEUTRAL structure to step 1 tile aside when an allied capturer is waiting right next to it
+    const curIdx = unit.y * state.w + unit.x;
+    const ux = unit.x;
+    const uy = unit.y;
+    const guardYieldingNeutral =
+      isGuard &&
+      !canUnitCapture(def) &&
+      CAPTURABLE_TERRAINS.has(state.terrain[curIdx]) &&
+      state.owners[curIdx] < 0 &&
+      allies.some((a) => canUnitCapture(a.defId) && Math.abs(a.x - ux) + Math.abs(a.y - uy) <= 3);
+    if (isGuard && !guardYieldingNeutral) continue;
 
     const liveEnemies = state.units.filter((u) => u.hp > 0 && !areAllies(state, u.owner, playerIdx));
     const enemyTeams = new Set(liveEnemies.map((e) => state.teams[e.owner] ?? e.owner));
@@ -158,7 +178,9 @@ export function executeAiTurnActions(
     const grid = computeWalkingGrid(state, unit);
     const scoreCtx = {
       state, unit, def, playerIdx, w, isVipBoss, hasLivingGuards,
-      allies, enemies: liveEnemies, focusList, groundField, captureField,
+      allies, enemies: liveEnemies, focusList, groundField,
+      priorityCaptureField: capFields.priorityField,
+      captureField: capFields.allField,
       enemyEnvelopes, threatenedStructures, anchorTiles,
     };
 
@@ -176,6 +198,9 @@ export function executeAiTurnActions(
       state = moveUnit(state, uid, bestTile.x, bestTile.y);
       onStep?.(state);
       unit = state.units.find((u) => u.uid === uid && u.hp > 0);
+    }
+    if (unit && canUnitCapture(def) && reserveCapturerGoal(state, playerIdx, unit, capFields, reservedCapTiles)) {
+      capFields = buildCaptureFields(state, playerIdx, reservedCapTiles, buildGoalDistanceField);
     }
 
     if (unit && !unit.acted && state.status === 'playing') {

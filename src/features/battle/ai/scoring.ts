@@ -4,6 +4,7 @@ import { CAPTURABLE_TERRAINS, getMoveCost, getTerrainDefenseBonusPct, TERRAIN } 
 import type { BattleState, UnitDef, UnitInstance } from '@/domain/types';
 import { canUnitCapture, canUnitHitFlying, getUnitDef, ROLES, UNIT_FLAGS } from '@/domain/units';
 import { areAllies, getAoGClassPct, getAttackableTargets, getEffectiveRange, isTileSmoked, manhattan, previewCombat } from '../engine';
+import { scoreStructureControl } from './capture-plan';
 import { predictNextTurnDamage } from './predictor';
 import { assessTileThreat, estimateTileThreat, scoreCombatSafety, scoreSupportSafety, scoreVipBossSafety, type TileSafetyContext } from './threat';
 import type { AiWeights } from './weights';
@@ -64,8 +65,15 @@ export function scoreAttack(state: BattleState, unit: UnitInstance, target: Unit
   const targetIdx = target.y * state.w + target.x;
   const targetTile = state.terrain[targetIdx];
   const targetOnAlliedStruct = state.owners[targetIdx] >= 0 && areAllies(state, state.owners[targetIdx], unit.owner);
+  const isHighValStruct = targetTile === TERRAIN.TOWER || targetTile === TERRAIN.TEMPLE;
+  const isObjStruct = state.objective?.kind === 'capture_structures' && targetTile === state.objective.terrain;
   const defendPortalBonus = targetOnAlliedStruct && (targetTile === TERRAIN.PORTAL || targetTile === TERRAIN.TEMP_PORTAL)
-    ? 48 : targetOnAlliedStruct && CAPTURABLE_TERRAINS.has(targetTile) ? 24 : 0;
+    ? 48
+    : targetOnAlliedStruct && CAPTURABLE_TERRAINS.has(targetTile)
+      ? 24
+      : !targetOnAlliedStruct && (isHighValStruct || isObjStruct)
+        ? (isObjStruct ? 34 : 22)
+        : 0;
 
   return (
     p.damageToDefender * w.damageWeight + (p.defenderDies ? w.killBonus : 0) -
@@ -113,12 +121,13 @@ export interface TileScoreContext extends TileSafetyContext {
   allies: UnitInstance[];
   focusList: UnitInstance[];
   groundField: Int16Array | null;
+  priorityCaptureField?: Int16Array | null;
   captureField: Int16Array | null;
   threatenedStructures?: Set<number>;
 }
 
 export function scoreCandidateTile(ctx: TileScoreContext, x: number, y: number): number {
-  const { state, unit, def, playerIdx, w, isVipBoss, hasLivingGuards, allies, enemies, focusList, groundField, captureField, enemyEnvelopes, threatenedStructures } = ctx;
+  const { state, unit, def, playerIdx, w, isVipBoss, hasLivingGuards, allies, enemies, focusList, groundField, priorityCaptureField, captureField, enemyEnvelopes, threatenedStructures } = ctx;
   const idx = y * state.w + x;
   const tileType = state.terrain[idx];
   const { pred, threat } = assessTileThreat(state, unit, x, y, playerIdx, enemyEnvelopes);
@@ -134,19 +143,7 @@ export function scoreCandidateTile(ctx: TileScoreContext, x: number, y: number):
   const isCapturer = canUnitCapture(def);
   const isPortal = tileType === TERRAIN.PORTAL || tileType === TERRAIN.TEMP_PORTAL;
   const isRivalOrNeutral = state.owners[idx] < 0 || !areAllies(state, state.owners[idx], playerIdx);
-  const hasLivingCapturer = allies.some((a) => canUnitCapture(a.defId));
-  const isObjectiveStruct = state.objective?.kind === 'dominate' || (state.objective?.kind === 'capture_structures' && tileType === state.objective.terrain);
-
-  if (isPortal && !isRivalOrNeutral && !state.fixedArmy) {
-    score -= 140;
-  } else if (isCapturer && CAPTURABLE_TERRAINS.has(tileType) && isRivalOrNeutral) {
-    score += isPortal ? w.portalCaptureBonus : tileType === TERRAIN.TOWER || tileType === TERRAIN.TEMPLE ? w.villageCaptureBonus + 14 : w.villageCaptureBonus;
-  } else if (!isCapturer && isPortal && isRivalOrNeutral) {
-    if (hasLivingCapturer || enemies.length === 0) score -= 160;
-    else if (state.owners[idx] >= 0 && !areAllies(state, state.owners[idx], playerIdx)) score -= unit.hp <= GAME_RULES.UNOWNED_PORTAL_DAMAGE ? 44 : 18;
-  } else if (!isCapturer && CAPTURABLE_TERRAINS.has(tileType) && isRivalOrNeutral && (isObjectiveStruct || allies.some((a) => canUnitCapture(a.defId) && manhattan(x, y, a.x, a.y) <= 3))) {
-    score -= 90;
-  }
+  score += scoreStructureControl(state, unit, def, playerIdx, w, x, y, allies, enemies);
 
   if (threatenedStructures?.has(idx) && !(isPortal && !isRivalOrNeutral && !state.fixedArmy)) {
     score += isCapturer && isRivalOrNeutral ? 34 : 20;
@@ -174,18 +171,28 @@ export function scoreCandidateTile(ctx: TileScoreContext, x: number, y: number):
   }
 
   const bestHere = pickBestTarget(state, { ...unit, x, y }, w, isVipBoss, hasLivingGuards);
+  const isPureCapturer = isCapturer && def.maxStr <= 6 && def.maxRange <= 1;
+  const capGoalDist = isCapturer
+    ? (priorityCaptureField && priorityCaptureField[idx] >= 0
+      ? { dist: priorityCaptureField[idx], mult: Math.max(9, w.advanceWeight * 2.1) }
+      : captureField && captureField[idx] >= 0
+        ? { dist: captureField[idx], mult: Math.max(6, w.advanceWeight * 1.4) }
+        : null)
+    : null;
   let targetWorth = 0;
   let postAttackPred = pred;
   if (bestHere) {
-    score += bestHere.score;
     const p = previewCombat(state, { ...unit, x, y }, bestHere.target);
     const tDef = getUnitDef(bestHere.target.defId);
+    const cleanKill = p.defenderDies && !p.attackerDies;
+    score += isPureCapturer && capGoalDist && !cleanKill ? bestHere.score * 0.2 : bestHere.score;
     targetWorth = p.defenderDies ? tDef.cost + ((bestHere.target.flags & UNIT_FLAGS.OBJECTIVE) !== 0 ? 500 : 0) : 0;
     if (enemyEnvelopes) {
       postAttackPred = predictNextTurnDamage(state, unit, x, y, enemyEnvelopes, Math.max(0, unit.hp - p.damageToAttacker), p.defenderDies ? bestHere.target.uid : -1);
     }
-  } else if (isCapturer && captureField && captureField[idx] >= 0) {
-    score -= captureField[idx] * Math.max(6, w.advanceWeight * 1.4);
+    if (isPureCapturer && capGoalDist) score -= capGoalDist.dist * capGoalDist.mult;
+  } else if (capGoalDist) {
+    score -= capGoalDist.dist * capGoalDist.mult;
   } else if (focusList.length > 0) {
     const bfsDist = def.role !== ROLES.FLYING && groundField ? groundField[idx] : -1;
     const dist = bfsDist >= 0 ? bfsDist : Math.min(...focusList.map((e) => manhattan(x, y, e.x, e.y)));

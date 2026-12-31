@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { endPlayerTurn, executeAiTurnActions } from '@/features/battle/ai/ai';
 import type { AiWeights } from '@/features/battle/ai/weights';
+import { getPlayerManaIncome } from '@/features/battle/engine/capture';
 import { createBattleState } from '@/features/battle/engine/state';
 import { EMPTY_PROGRESS, getEffectiveMissionUnlocks } from '@/shared/storage/save';
 import type { CampaignData, CampaignIndexEntry, MissionDef } from '@/domain/types';
@@ -19,6 +20,8 @@ export interface MatchResult {
   enemiesDefeated: number;
   playerHpRemaining: number;
   enemyHpRemaining: number;
+  playerIncome: number;
+  enemyIncome: number;
 }
 
 export function loadAllCampaigns(dataDir = path.resolve('public/data')): CampaignData[] {
@@ -63,6 +66,10 @@ export function playHeadlessMatch(
     .filter((u) => u.owner > 0 && u.hp > 0)
     .reduce((s, u) => s + u.hp, 0);
 
+  const playerIncome = getPlayerManaIncome(state, 0);
+  let enemyIncome = 0;
+  for (let p = 1; p < state.numPlayers; p++) enemyIncome += getPlayerManaIncome(state, p);
+
   return {
     campaignId: campaign.id,
     missionId: mission.id,
@@ -76,5 +83,7 @@ export function playHeadlessMatch(
     enemiesDefeated: state.enemiesDefeated,
     playerHpRemaining,
     enemyHpRemaining,
+    playerIncome,
+    enemyIncome,
   };
 }

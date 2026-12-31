@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  MACRO_BENCHMARK_WEIGHTS,
   TACTICAL_WEIGHTS,
   TRAINED_WEIGHTS,
   WEIGHT_KEYS,
@@ -46,13 +47,11 @@ interface CurriculumItem {
 function buildCurriculum(campaigns: CampaignData[]): CurriculumItem[] {
   const picks: CurriculumItem[] = [];
   for (const c of campaigns) {
-    // Pick 4 representative missions per campaign across difficulty tiers (16 diverse maps total)
+    // Pick 2 representative economy/macro missions per campaign (8 maps x 2 opponents x 2 sides = 32 long-horizon matches/eval)
     const sorted = [...c.missions].sort((a, b) => a.difficulty - b.difficulty || a.id - b.id);
     const indices = [
-      0,
-      Math.floor(sorted.length * 0.33),
-      Math.floor(sorted.length * 0.66),
-      sorted.length - 1,
+      Math.floor(sorted.length * 0.35),
+      Math.floor(sorted.length * 0.8),
     ];
     const seen = new Set<number>();
     for (const idx of indices) {
@@ -83,28 +82,30 @@ function evaluateCandidate(
   let turnSum = 0;
 
   for (const { campaign, mission } of curriculum) {
-    // 1. Candidate as Player 0
-    const off = playHeadlessMatch(campaign, mission, candidate, opponent, 30);
+    // 1. Candidate as Player 0 (long 45-turn horizon so tower/temple Mana snowballing plays out!)
+    const off = playHeadlessMatch(campaign, mission, candidate, opponent, 45);
+    const offEcon = off.playerIncome - off.enemyIncome;
     if (off.outcome === 'victory') {
       offWins++;
-      fitness += 120 + Math.max(0, 25 - off.turns) * 2.5 - off.unitsLost * 4;
+      fitness += 130 + Math.max(0, 35 - off.turns) * 2.0 - off.unitsLost * 3.5 + offEcon * 0.08;
     } else if (off.outcome === 'stalemate') {
-      fitness += 10 + (off.damageDealt - off.damageTaken) * 0.25;
+      fitness += 10 + (off.damageDealt - off.damageTaken) * 0.2 + offEcon * 0.16;
     } else {
-      fitness -= 40 - off.enemiesDefeated * 3;
+      fitness -= 45 - off.enemiesDefeated * 3 - offEcon * 0.06;
     }
     turnSum += off.turns;
 
-    // 2. Candidate as Enemy Defense
-    const def = playHeadlessMatch(campaign, mission, opponent, candidate, 26);
+    // 2. Candidate as Enemy Defense (42-turn horizon against an aggressive opponent)
+    const def = playHeadlessMatch(campaign, mission, opponent, candidate, 42);
+    const defEcon = def.enemyIncome - def.playerIncome;
     if (def.outcome === 'defeat') {
       defStops++;
-      fitness += 95;
+      fitness += 105 + defEcon * 0.08;
     } else if (def.outcome === 'stalemate') {
       defStops++;
-      fitness += 45 + def.damageTaken * 0.2;
+      fitness += 45 + def.damageTaken * 0.18 + defEcon * 0.16;
     } else {
-      fitness += def.turns * 1.4 + def.unitsLost * 5 + def.damageTaken * 0.15;
+      fitness += def.turns * 1.4 + def.unitsLost * 5 + def.damageTaken * 0.15 + defEcon * 0.06;
     }
   }
 
@@ -125,14 +126,26 @@ export function trainAiLocally(options?: { generations?: number; population?: nu
   const curriculum = buildCurriculum(campaigns);
   const t0 = Date.now();
 
+  const evalMixed = (cand: AiWeights) => {
+    const vsTac = evaluateCandidate(cand, TACTICAL_WEIGHTS, curriculum);
+    const vsMacro = evaluateCandidate(cand, MACRO_BENCHMARK_WEIGHTS, curriculum);
+    return {
+      fitness: Number(((vsTac.fitness + vsMacro.fitness) / 2).toFixed(2)),
+      offWins: vsTac.offWins + vsMacro.offWins,
+      defStops: vsTac.defStops + vsMacro.defStops,
+      avgTurns: Number(((vsTac.avgTurns + vsMacro.avgTurns) / 2).toFixed(1)),
+    };
+  };
+
   let champion: AiWeights = { ...TRAINED_WEIGHTS };
-  let champEval = evaluateCandidate(champion, TACTICAL_WEIGHTS, curriculum);
+  let champEval = evalMixed(champion);
+  const totalMatches = curriculum.length * 2;
 
   console.log(
-    `Training AI locally via (1+${population})-ES over ${generations} gens on ${curriculum.length} curriculum maps (0 LLM tokens)...`,
+    `Training AI locally via (1+${population})-ES over ${generations} gens on ${curriculum.length} curriculum maps x 2 opponents (45t macro horizon)...`,
   );
   console.log(
-    `Gen 00 [baseline]: fitness=${champEval.fitness} offWins=${champEval.offWins}/${curriculum.length} defStops=${champEval.defStops}/${curriculum.length} avgTurns=${champEval.avgTurns}`,
+    `Gen 00 [baseline]: fitness=${champEval.fitness} offWins=${champEval.offWins}/${totalMatches} defStops=${champEval.defStops}/${totalMatches} avgTurns=${champEval.avgTurns}`,
   );
 
   for (let g = 1; g <= generations; g++) {
@@ -141,17 +154,16 @@ export function trainAiLocally(options?: { generations?: number; population?: nu
 
     for (let k = 0; k < population; k++) {
       const cand = mutateWeights(champion, sigma, rng);
-      // Mix baseline + champion evaluation to avoid cyclic overfitting
-      const vsBase = evaluateCandidate(cand, TACTICAL_WEIGHTS, curriculum);
-      if (vsBase.fitness > champEval.fitness) {
+      const vsMixed = evalMixed(cand);
+      if (vsMixed.fitness > champEval.fitness) {
         champion = cand;
-        champEval = vsBase;
+        champEval = vsMixed;
         improved = true;
       }
     }
 
     console.log(
-      `Gen ${String(g).padStart(2, '0')} ${improved ? '[NEW BEST]' : '[kept]    '}: fitness=${champEval.fitness} offWins=${champEval.offWins}/${curriculum.length} defStops=${champEval.defStops}/${curriculum.length} avgTurns=${champEval.avgTurns}`,
+      `Gen ${String(g).padStart(2, '0')} ${improved ? '[NEW BEST]' : '[kept]    '}: fitness=${champEval.fitness} offWins=${champEval.offWins}/${totalMatches} defStops=${champEval.defStops}/${totalMatches} avgTurns=${champEval.avgTurns}`,
     );
   }
 

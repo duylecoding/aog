@@ -10,7 +10,7 @@ import { NAIVE_WEIGHTS, TRAINED_WEIGHTS, WEIGHT_KEYS } from './weights';
 const BANDOS = bandosRaw as unknown as CampaignData;
 
 describe('Trained Local AI & BFS Pathfinding', () => {
-  it('loads a valid trained weight vector with all 14 tactical features', () => {
+  it('loads a valid trained weight vector with all tactical & macro features', () => {
     for (const k of WEIGHT_KEYS) {
       expect(typeof TRAINED_WEIGHTS[k]).toBe('number');
       expect(Number.isFinite(TRAINED_WEIGHTS[k])).toBe(true);

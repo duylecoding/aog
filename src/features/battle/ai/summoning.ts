@@ -2,7 +2,7 @@ import { ABILITY_ID, UNIT_CAPABILITY, UNIT_ID } from '@/domain/constants';
 import { CAPTURABLE_TERRAINS, TERRAIN } from '@/domain/terrain';
 import type { BattleState, UnitDef } from '@/domain/types';
 import { canUnitCapture, canUnitHitFlying, getUnitDef, ROLES } from '@/domain/units';
-import { areAllies, canSummonUnitByRank, getPlayerManaIncome, summonUnitAtPortal, willSummonRankUp } from '../engine';
+import { areAllies, canSummonUnitByRank, getPlayerManaIncome, manhattan, summonUnitAtPortal, willSummonRankUp } from '../engine';
 import type { AiWeights } from './weights';
 
 function isUtilityUnit(def: UnitDef): boolean {
@@ -79,30 +79,74 @@ export function pickSummonCandidate(
   };
 
   const ranked = [...unlockedDefs].sort((a, b) => scoreDef(b) - scoreDef(a) || b.cost - a.cost);
+  const ownedPortals: { x: number; y: number }[] = [];
+  for (let idx = 0; idx < state.terrain.length; idx++) {
+    const t = state.terrain[idx];
+    if ((t === TERRAIN.PORTAL || t === TERRAIN.TEMP_PORTAL) && state.owners[idx] === playerIdx) {
+      ownedPortals.push({ x: idx % state.w, y: Math.floor(idx / state.w) });
+    }
+  }
+  const distToOwnPortal = (x: number, y: number) =>
+    ownedPortals.length > 0 ? Math.min(...ownedPortals.map((p) => manhattan(x, y, p.x, p.y))) : 0;
 
-  const hasNeutralStructs = state.terrain.some((t, idx) => {
-    if (!CAPTURABLE_TERRAINS.has(t) || state.owners[idx] >= 0) return false;
-    const occ = state.units.find((u) => u.hp > 0 && u.x === idx % state.w && u.y === Math.floor(idx / state.w));
-    return !occ || areAllies(state, occ.owner, playerIdx);
-  });
-  const hasEnemyPortals = state.terrain.some(
-    (t, idx) =>
-      (t === TERRAIN.PORTAL || t === TERRAIN.TEMP_PORTAL) &&
-      state.owners[idx] >= 0 &&
-      !areAllies(state, state.owners[idx], playerIdx),
-  );
+  let neutralTotal = 0;
+  let nearbyHighValue = 0;
+  let nearbyTotal = 0;
+  let hasEnemyPortals = false;
+  for (let idx = 0; idx < state.terrain.length; idx++) {
+    const t = state.terrain[idx];
+    if (!CAPTURABLE_TERRAINS.has(t)) continue;
+    const own = state.owners[idx];
+    const isPortal = t === TERRAIN.PORTAL || t === TERRAIN.TEMP_PORTAL;
+    if (isPortal && own >= 0 && !areAllies(state, own, playerIdx)) hasEnemyPortals = true;
+    if (own >= 0 && areAllies(state, own, playerIdx)) continue;
+    const x = idx % state.w;
+    const y = Math.floor(idx / state.w);
+    const occ = state.units.find((u) => u.hp > 0 && u.x === x && u.y === y);
+    if (occ && areAllies(state, occ.owner, playerIdx) && canUnitCapture(occ.defId)) continue;
+    const isHighValue = t === TERRAIN.TOWER || t === TERRAIN.TEMPLE || isPortal;
+    if (own < 0) neutralTotal++;
+    const nearDist = distToOwnPortal(x, y);
+    if (nearDist <= 14) {
+      nearbyTotal++;
+      if (isHighValue && (own < 0 || !occ)) nearbyHighValue++;
+    }
+  }
+
   const hasObjectiveStructures =
     state.objective?.kind === 'capture_structures' || state.objective?.kind === 'dominate';
-  const hasCapturer = ownUnits.some((u) => canUnitCapture(u.defId));
-  const needsCapturer =
-    ((hasNeutralStructs && aliveCount >= 2) ||
-      ((hasEnemyPortals || hasObjectiveStructures) && aliveCount >= 2)) &&
-    !(wantsAntiAir && ourAntiAir === 0 && ranked.some((u) => isAntiAirCounter(u)));
-
-  const capturerDef = needsCapturer && !hasCapturer ? ranked.find((u) => canUnitCapture(u) && u.cost <= gold) : undefined;
-  if (capturerDef) return { pick: capturerDef, shouldSave: false };
-
+  const capturerCount = ownUnits.filter((u) => canUnitCapture(u.defId)).length;
+  const targetCapturers =
+    neutralTotal === 0 && !hasEnemyPortals && !hasObjectiveStructures
+      ? 0
+      : Math.min(3, 1 + (nearbyHighValue >= 2 || nearbyTotal >= 4 ? 1 : 0) + (nearbyHighValue >= 4 || nearbyTotal >= 7 ? 1 : 0));
   const topTarget = ranked[0];
+  const antiAirEmergency = wantsAntiAir && ourAntiAir === 0 && ranked.some((u) => isAntiAirCounter(u));
+  const affordableCapturer = [...unlockedDefs]
+    .filter((u) => canUnitCapture(u) && u.cost <= gold)
+    .sort((a, b) => a.cost - b.cost || scoreDef(b) - scoreDef(a))[0];
+
+  let maxEnemyIncome = 0;
+  for (let p = 0; p < state.numPlayers; p++) {
+    if (!areAllies(state, p, playerIdx)) maxEnemyIncome = Math.max(maxEnemyIncome, getPlayerManaIncome(state, p));
+  }
+
+  const needsFirstCapturer = capturerCount === 0 && targetCapturers > 0 && aliveCount >= 1;
+  const wantsExtraCapturer =
+    capturerCount > 0 &&
+    capturerCount < targetCapturers &&
+    (nearbyHighValue >= 1 || nearbyTotal >= 3) &&
+    (
+      // Spend 50g on an extra capturer early instead of sitting idle saving, or when economy lags / multiple portals exist
+      (topTarget && gold < topTarget.cost && state.turn <= 8) ||
+      (ownedPortals.length >= 2 && topTarget && gold >= topTarget.cost + (affordableCapturer?.cost ?? 50)) ||
+      (aliveCount >= 4 && income <= maxEnemyIncome && !(topTarget && gold >= topTarget.cost && willSummonRankUp(state, playerIdx, topTarget.id)))
+    );
+
+  if (!antiAirEmergency && affordableCapturer && (needsFirstCapturer || wantsExtraCapturer)) {
+    return { pick: affordableCapturer, shouldSave: false };
+  }
+
   const shouldSave =
     w.terrainDefenseBonus > 0 &&
     (aliveCount >= 2 || (wantsAntiAir && ourAntiAir === 0 && isAntiAirCounter(topTarget))) &&
